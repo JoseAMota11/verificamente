@@ -471,3 +471,65 @@ Owner manual checklist for G03:
 - With assistive technology, verify platform and field labels, processing announcements when observable, recovery focus and the claim-map table. Successful result states require the test-only mock or approved production examples when available.
 
 **Independent review request for AGY (owner handoff).** Audit G03 against the main baseline and the local candidate under [AUDIT_STANDARD.md](AUDIT_STANDARD.md), [QA_PLAN.md](QA_PLAN.md) and the [G03 gate](IMPLEMENTATION_PLAN.md#e03--verification-engine). Independently probe exact matching, server authorization, the score oracle, accessibility, cancellation and the browser/server boundary. The candidate is ready for technical audit. Full G03 acceptance remains blocked by missing reviewed examples and qualified evidence, and the live check remains blocked by B05. No gate decision has been recorded.
+
+### G03 — Independent Audit Closure and Owner Decision
+
+#### Audit record
+
+- Approved main baseline: `f5b17e3`.
+- Audited implementation candidate: `8fb7a8198b00ee72af63bbdbe3951a8749cece1d`.
+- Scope: E03-A, E03-B and E03-C — T022–T032.
+- G03 Technical verdict: PASS WITH OBSERVATIONS.
+- Full G03 canonical acceptance: BLOCKED.
+- Critical, High and Medium defects: 0.
+- Low observations: 4.
+- Required corrections before technical integration: none.
+
+#### Verification evidence
+
+- Independent lint and strict typecheck: PASS.
+- Independent unit and integration tests: 224/224.
+- Independent scoring oracle: 15/15.
+- Independent adversarial probe groups: 10/10.
+- Independent targeted Chromium E2E: 12/12.
+- Implementer-reported full Chromium E2E: 23/23.
+- Implementer-reported production build and prebuild validation: PASS.
+- Owner-reported manual verification: 7/7 PASS.
+- Client bundle and prerendered HTML isolation: PASS, zero matches across 36 forbidden markers.
+- Git integrity and attribution compliance: PASS.
+
+#### Prior finding closure
+
+- AUD-E01-02: CLOSED.
+- AUD-E02-01: CLOSED.
+
+#### Accepted non-blocking observations
+
+- OBS-E03-01: OPEN. Reassess evidence excerpt relevance, claim atomicity and overlapping-span inflation before any live scientific analysis activation.
+- OBS-E03-02: OPEN. Refine abstention and missing-source copy during E05.
+- OBS-E03-03: CONDITIONAL. Resolve accessible-name ambiguity if multiple examples per platform are introduced.
+- OBS-E03-04: INFORMATIONAL. Empty ANALYSIS_MODE remains fail-closed; no immediate correction required.
+
+#### Owner decision
+
+G03 Technical is approved for integration into main, subject to successful hosted GitHub Actions CI.
+
+Full G02 and G03 canonical acceptance requirements remain unchanged.
+
+B02, B03 and B05 remain OPEN / BLOCKED. QA01–QA03 and live-provider verification remain blocked. Full manual screen-reader verification remains assigned to E05.
+
+The production fail-closed state must be preserved:
+
+- 18 draft scientific criteria.
+- Zero professionally approved criteria.
+- Empty reviewed production example inventory.
+- Controlled AI analysis authorization disabled.
+- No live OpenAI execution.
+
+Bounded E04 technical and draft educational development is authorized after E03 integration into main.
+
+E04 must not represent draft educational content as professionally approved or publish unconfirmed institutional orientation channels.
+
+B01, B02 and B04 remain applicable to E04. Full G04 acceptance remains subject to professional review and confirmed institutional services.
+
+Hosted CI and merge: pending.
