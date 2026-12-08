@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { analysisResultSchema, platformSchema } from "../../types/analysis";
+import { analysisResultSchema, MAX_CLAIMS, platformSchema } from "../../types/analysis";
 import { analyzeRequestSchema, exampleIdSchema, MAX_TEXT_LENGTH } from "../validation/analyze-request";
+import { claimTextKey } from "./claim-text";
 
 const text = z.string().trim().min(1);
 const fixtureSchema = z.strictObject({
@@ -52,19 +53,23 @@ export function validateReviewedFixtures(input: unknown, evidence: FixtureEviden
     const { id, canonicalUrl, content, platform, reviewedResult } = fixture;
     const textKey = `${platform}:${content}`;
     if (ids.has(id) || (canonicalUrl && urls.has(canonicalUrl)) || texts.has(textKey)
-        || reviewedResult.evidenceVersion !== evidence.evidenceVersion) return null;
+        || reviewedResult.evidenceVersion !== evidence.evidenceVersion
+        || reviewedResult.claims.length > MAX_CLAIMS) return null;
     ids.add(id);
     if (canonicalUrl) urls.add(canonicalUrl);
     texts.add(textKey);
 
     const claimIds = new Set<string>();
+    const claimTexts = new Set<string>();
     for (const claim of reviewedResult.claims) {
-      if (claimIds.has(claim.id) || !content.includes(claim.originalText)
+      const key = claimTextKey(claim.originalText);
+      if (claimIds.has(claim.id) || claimTexts.has(key) || !content.includes(claim.originalText)
           || (claim.status === "UNSUPPORTED") !== (claim.unsupportedReason !== null)
           || (claim.status !== "INSUFFICIENT_EVIDENCE" && claim.evidenceIds.length === 0)
           || new Set(claim.evidenceIds).size !== claim.evidenceIds.length
           || claim.evidenceIds.some((id) => topics.get(id) !== claim.topic)) return null;
       claimIds.add(claim.id);
+      claimTexts.add(key);
     }
   }
   return parsed.data;

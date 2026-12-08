@@ -2,6 +2,7 @@ import "server-only";
 import reviewedExamples from "../../data/examples/reviewed.json";
 import { loadApprovedEvidence } from "../evidence/catalog";
 import type { AnalyzeRequest } from "../validation/analyze-request";
+import { buildAnalysisResult } from "./analysis-result";
 import { resolveReviewedContent } from "./resolve-content";
 import { validateReviewedFixtures } from "./reviewed-fixtures";
 
@@ -15,16 +16,16 @@ const unavailable = {
 
 /** Accept only a validated request and the bundled, reviewed production inventory. */
 export function resolveDemoAnalysis(request: AnalyzeRequest) {
-  const fixtures = validateReviewedFixtures(reviewedExamples, loadApprovedEvidence());
+  const evidence = loadApprovedEvidence();
+  const fixtures = validateReviewedFixtures(reviewedExamples, evidence);
   const match = fixtures && resolveReviewedContent(request, fixtures);
   if (!match) return unavailable;
 
   const inputOrigin = request.inputType === "url" ? "transcript" : request.inputType;
-  return {
-    ok: true,
+  const result = buildAnalysisResult({
     mode: "demo",
     inputOrigin,
     claims: match.reviewedResult.claims,
-    evidenceVersion: match.reviewedResult.evidenceVersion,
-  } as const;
+  }, evidence);
+  return result ? { ok: true, ...result } as const : unavailable;
 }
