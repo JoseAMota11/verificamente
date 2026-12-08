@@ -62,6 +62,23 @@ Technical Lead: contracts, dependencies, integration and scope. Frontend/UX: ide
 - Outstanding blockers and requested owner decisions.
 - Independent review status and recommended next action.
 
-## Immediate instruction
+## Current assignment
 
-Execute **E00 only** when the owner assigns it. Inspect the directory; preserve this planning pack. Initialize the project safely in the existing non-empty root (use a temporary scaffold and review/copy only intended files if the scaffolder refuses existing files). Set up dependencies, strict TypeScript, lint, tests, CI, environment example and minimal scaffold. Do not implement final UI, evidence content, analysis logic or live services. Stop at G00 and request independent review.
+Execute only work the owner has explicitly authorized. Before starting, consult [PROJECT_STATUS.md](PROJECT_STATUS.md) for the active stage and open decisions and [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for that stage's tasks and gate. Stop at each designated checkpoint or gate, request independent review where required, and do not advance, merge, release or deploy without owner approval.
+
+## Execution Planning and Progress Tracking
+
+For non-trivial, multi-step implementation and audit tasks:
+
+- Create a concise, visible execution plan before making changes.
+- Use the agent's native task-planning or TODO tracking capability when available (e.g., Codex `update_plan`).
+- Keep the plan aligned with the authorized scope and acceptance criteria.
+- Maintain pending, in-progress and completed task states throughout execution.
+- Update progress as milestones are completed.
+- Clearly identify blocked or deferred tasks.
+- Do not mark tasks as completed without supporting evidence.
+- Avoid unnecessary planning overhead for trivial or single-step tasks.
+
+The execution plan does not replace `IMPLEMENTATION_PLAN.md`, `PROJECT_STATUS.md` or the independent audit requirements.
+
+Do not introduce additional approval checkpoints unless required by the existing project governance.
