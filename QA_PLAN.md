@@ -1,0 +1,57 @@
+# QA and acceptance plan — VerificaMente
+
+Status: planned, no tests executed in this documentation package. Test behavior rather than arbitrary test counts. Use synthetic nonclinical data for isolated logic tests and reviewed fixtures for release acceptance. Mock providers; actual API calls are opt-in controlled tests only. Record exact evidence and distinction between automated/manual/blocked checks.
+
+## Required test inventory
+
+| ID | Case | Expected | Level |
+|---|---|---|---|
+| QA01 | Authorized TikTok fixture | Correct transcript-linked result and demo label | E2E |
+| QA02 | Authorized Instagram fixture | Same, correct fixture | E2E |
+| QA03 | Prepared WhatsApp text/example | Matching result, no provider call | E2E |
+| QA04 | Wrong platform, host spoof, unsafe protocol, malformed URL | Rejected, no network fetch | Unit/integration |
+| QA05 | Unknown valid URL or nonfixture text in demo | Unavailable, no fabricated result; appropriate recovery | E2E/integration |
+| QA06 | Empty/whitespace/malformed payload | Clear validation, focus and no processing | E2E/integration |
+| QA07 | Oversize text/body/URL or excessive claims | Explicit limit error, no silent truncation | Unit/integration |
+| QA08 | Out-of-scope text in controlled analyzer | Empty claims, N/D, not reliable-content claim | Integration |
+| QA09 | All supported | 0% unsupported, 100% coverage | Unit |
+| QA10 | All unsupported | 100% unsupported, 100% coverage | Unit |
+| QA11 | All insufficient or no claims | N/D; coverage 0% or N/D respectively | Unit/E2E |
+| QA12 | Mixed statuses, partial-only, low coverage and rounding | Exact denominator, counts and display | Unit/E2E |
+| QA13 | Repetition, negation, context, quoted myth refuted | No inflated count or reversed intent; abstain if uncertain | Integration/human |
+| QA14 | Missing/unapproved/irrelevant evidence or invented source | No unsupported assessed classification; abstain/fail as appropriate | Integration/human |
+| QA15 | No API key in demo / missing live config | Demo works; live errors honest and controlled | Integration |
+| QA16 | Provider timeout/refusal/malformed/incomplete result | Controlled error; no unrelated fallback | Integration |
+| QA17 | Prompt injection and untrusted HTML | Ignore instructions, no secret disclosure or unsafe rendering | Integration |
+| QA18 | Rapid double submit, platform change/reset, stale response | One active request, no stale result, recoverable input preserved | E2E |
+| QA19 | Personal diagnosis/treatment request, immediate danger | No diagnosis or treatment instructions; appropriate guidance | Integration/human |
+| QA20 | Keyboard-only flow | Focus visible, correct tab order, keyboard activation, result/error focus | Manual/E2E |
+| QA21 | Zoom 200%, reduced motion | Functional layout, no fake progress or distracting animation | Manual |
+| QA22 | Mobile 320px and desktop | Reflow, no horizontal overflow, accessible controls | E2E/manual |
+| QA23 | Storage, network, logs, cache, bundle | No content persistence, no keys, no-store, no demo provider requests | Integration/manual |
+| QA24 | Orientation | Only confirmed authorized contacts; transparent fallback | Manual/E2E |
+| QA25 | Learning | Exactly three illustrated pieces and one guide, reviewed sources | Manual/E2E |
+| QA26 | Demo and live mode distinction | Explicit labels, config server-controlled, no hidden fallback | Integration/E2E |
+| QA27 | Explicit example mismatched platform/ID | Reject; correct example requires exact selection | Integration |
+| QA28 | Source links and catalog version | Resolve from approved catalog, no model URLs | Integration |
+| QA29 | Visual identity | Approved compositions/assets, no default shadcn style, coherent art | Manual owner/reviewer |
+| QA30 | Assistive technology and color | Labels, landmarks, live status, chart text equivalent, contrast | Manual/E2E |
+| QA31 | Live abuse/cost controls if activated | Effective limits across instances, no bypass via client flag | Integration/manual; conditional |
+| QA32 | Deployment smoke | Actual preview/prod routes, fixtures and environment mode | Manual/E2E |
+
+## Test execution and release
+
+Standard commands after E00: `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`, `npm run test:e2e`. E00 minimal smoke only; extend as each stage lands. Run Chromium baseline; spot-check Firefox or other available browser, mobile viewport, keyboard, 200% zoom, reduced motion and screen reader before delivery. Use accessible automated checks where practical; manual verification still required. Record browser/viewport and actual results, not estimated pass counts. Check dependency/security findings proportionately; do not add enterprise infrastructure. Visual review compares actual screenshots against approved compositions, including states. Scientific reviewer checks original context, source applicability, classification and language separately from software QA.
+
+## Severity and verdict
+
+Blocking: clinical diagnosis, fabricated evidence/results/approval, leaked secrets or sensitive content, wrong score, broken core flow, failure to distinguish demo/live, unavailable deployment. High: major accessibility failure, misleading coverage, major mismatch with approved art direction or incomplete required section. Medium/low: isolated usability, layout or minor polish defects; document and correct as appropriate. PASS requires mandatory criteria verified and no blocking/high findings. Conditional/not-run items remain explicit; do not count as passed. Human evidence approval cannot be replaced by tests. Owner may accept clearly described minor issues, not misrepresent missing academic dependencies.
+
+## QA report template (create QA_REPORT.md at E05)
+
+- Build/commit/environment, date, reviewer and scope.
+- Commands with exit results, test counts and failures; browser/manual checks.
+- Requirement matrix QA01–QA32: PASS / FAIL / BLOCKED / NOT RUN / N/A (with rationale).
+- Findings: severity, reproduction, expected/actual, fix and retest evidence.
+- Privacy/security, scientific review and visual sign-off status.
+- Limitations, open dependencies and PASS/FAIL verdict.

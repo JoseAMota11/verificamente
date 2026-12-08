@@ -1,0 +1,59 @@
+# AGENTS.md — VerificaMente
+
+## Mission and authority
+
+Build a distinctive, accessible, scientifically transparent academic prototype, not a clinical system or commercial product. The owner has approved the planning direction, not completed implementation, final artwork or clinical evidence. Read this file first, then the active stage in [PROJECT_STATUS.md](PROJECT_STATUS.md).
+
+Root documents and responsibilities:
+
+| Document | Authority |
+|---|---|
+| [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | Spanish summary of the original academic PDF; source of academic requirements and limitations |
+| [PROJECT_SCOPE.md](PROJECT_SCOPE.md) | Approved product boundaries and functional traceability |
+| [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md) | Architecture, contracts, operational controls |
+| [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | Mandatory creative direction and visual acceptance |
+| [EVIDENCE_METHODOLOGY.md](EVIDENCE_METHODOLOGY.md) | Classification, review workflow, calculation and evidence rules |
+| [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | Stages, dependencies, gates and work items |
+| [QA_PLAN.md](QA_PLAN.md) | Acceptance and testing requirements |
+| [PROJECT_STATUS.md](PROJECT_STATUS.md) | Current factual project state and handoff log |
+
+The original PDF prevails for academic requirements; approved technical scope defines how the prototype demonstrates them. If these documents conflict, record the conflict, stop the affected work and request owner resolution. Do not silently reinterpret scope. Keep root docs as the canonical copies; do not create duplicate specifications under `docs/`.
+
+## Non-negotiable rules
+
+- No added product features without explicit owner approval. No accounts, database, history, chatbot, clinical diagnosis, appointments, payments or additional social platforms.
+- Public demo first, no live processing of arbitrary user content by default. Clearly distinguish prepared examples from AI output. Never present an unrelated fixture as analysis of user input.
+- No unofficial scraping or arbitrary remote downloads. Unknown URLs are unavailable, not fabricated results.
+- Never invent evidence, findings, institutional services, professional approval, test results or deployment status. Agents cannot self-approve clinical content.
+- No personal identifiers or clinical histories; no query/result persistence, content logs, analytics capturing input, or client secrets. Do not commit secrets or private academic attachments.
+- Original visual system is mandatory. Do not ship a default shadcn/ui look. The owner must approve creative direction and page compositions before final UI implementation.
+- English for code, identifiers, commits and technical documentation; Spanish for visible product copy and the source-derived academic summary.
+- Use stable compatible dependencies, TypeScript strict, npm lockfile, narrow changes, deterministic tests and minimal infrastructure. Do not pin guessed latest versions in advance.
+
+## Operating protocol
+
+1. Inspect repository, Git status, current branch, current stage and all relevant root docs. Never overwrite existing owner work or reset/delete changes without authorization.
+2. State assignment and acceptance criteria; implement only the authorized stage and role. If the directory is new, E00 is the only authorized implementation stage.
+3. Work in a dedicated feature branch; coordinate concurrent work on separate branches/worktrees from the same approved baseline. Do not create branches until a Git baseline exists; establish a documentation-only baseline if required and owner-authorized.
+4. Run relevant checks. Record exact commands, counts, exit outcomes, failures, skipped checks and commit identifiers if present. Tests must not call live providers by default.
+5. Request independent review (AGY or another designated reviewer). Reviewer inspects diff, requirements, runs checks independently where possible, reports findings with severity, and issues PASS/FAIL for the stage; missing evidence is not a PASS.
+6. Owner approves or requests corrections; no automatic next stage, merge, release or deployment without approval. Owner approval cannot substitute for professional review.
+7. Update PROJECT_STATUS.md truthfully; do not change baseline decisions without recording an owner-approved decision. Keep reports brief and useful.
+
+## Roles (logical, not assumed agents)
+
+Technical Lead: contracts, dependencies, integration and scope. Frontend/UX: identity, illustrations, UI and accessibility. Backend/AI: input validation, analysis, provider and scoring. Research/Content: traceable draft evidence, examples and materials. Independent QA/reviewer: audit and verdict. Owner: gates, decisions, release authorization. Qualified Psychology professional: evidence/material/example validation and ethical review. These roles may be assigned to available agents; review must remain independent of implementation.
+
+## Required handoff format
+
+- Stage, branch, baseline and current commit (or not yet created).
+- Summary and files changed.
+- Acceptance criteria: PASS / FAIL / BLOCKED / NOT RUN with evidence.
+- Exact test/build commands and actual results.
+- Decisions, assumptions, limitations, security/privacy and design observations.
+- Outstanding blockers and requested owner decisions.
+- Independent review status and recommended next action.
+
+## Immediate instruction
+
+Execute **E00 only** when the owner assigns it. Inspect the directory; preserve this planning pack. Initialize the project safely in the existing non-empty root (use a temporary scaffold and review/copy only intended files if the scaffolder refuses existing files). Set up dependencies, strict TypeScript, lint, tests, CI, environment example and minimal scaffold. Do not implement final UI, evidence content, analysis logic or live services. Stop at G00 and request independent review.
