@@ -7,14 +7,14 @@ Planning baseline: 2026-12-08.
 - Product planning direction: owner agreed to the technical proposal and emphasized original art direction.
 - Workspace: local WSL checkout. The branch started with a clean working tree.
 - Repository: public `JoseAMota11/verificamente`, verified against GitHub's repository API. The local fetch and push remote is `https://github.com/JoseAMota11/verificamente.git`.
-- Current stage: **E01 — STOPPED AT G01**. The owner approved the E01-A/B/C creative proposal at commit `7561d3e`. E01-D is implemented and committed on `feat/01-interface`, which is not pushed. It awaits independent review under AUDIT_STANDARD.md and owner visual sign-off.
+- Current stage: **E01 — STOPPED AT G01 (CORRECTIVE RE-REVIEW)**. The independent G01 audit of `588cb54` returned **FAIL** because of a Firefox SVG icon defect. Corrections are committed locally on `feat/01-interface`, which is not pushed. They await AGY re-review and owner manual verification in Firefox.
 - E00 merged to `main` through pull request #1 as merge commit `304b57d344634ec5436c74034fe85013aa695bd5`. The tip of the merged branch was `9364e0d`.
 - E01 baseline: `main` and `origin/main` at `304b57d`, verified with a clean working tree before branching.
 
 | Stage | Status | Gate |
 |---|---|---|
 | E00 Foundation | Merged to `main` (`304b57d`). Hosted CI passed on the PR and after the merge. | G00 closed per owner-supplied AGY closure verdict PASS WITH OBSERVATIONS and owner merge |
-| E01 Design | E01-A/B/C approved (`7561d3e`). E01-D implemented and committed on `feat/01-interface`, not pushed. | G01 pending: independent review and owner visual sign-off |
+| E01 Design | E01-D committed (`588cb54`). G01 audit FAIL. Corrective commit made, not pushed. | G01 pending: AGY re-review, owner Firefox check and visual sign-off |
 | E02 Evidence | Not started | G02 pending |
 | E03 Verification | Not started | G03 pending |
 | E04 Education | Not started | G04 pending |
@@ -56,9 +56,12 @@ Planning baseline: 2026-12-08.
 
 | ID | Observation | State |
 |---|---|---|
-| OBS-E01-01 | `eslint-plugin-jsx-a11y` 6.10.2 and `eslint-plugin-react` 7.37.5 declare ESLint ≤9 peer ranges and cannot be installed against ESLint 10 with strict peers. JSX accessibility and React static lint rules are therefore absent. axe-core end-to-end checks are a partial compensating control (D14). | Open. Reassess when compatible releases exist. |
-| OBS-E01-02 | Firefox 159 (Playwright build 1572) crashes its content process when six axe-core 4.14.1 rules run after text is typed into a form field. The rules are `aria-allowed-attr`, `aria-conditional-attr`, `aria-prohibited-attr`, `label-content-name-mismatch`, `nested-interactive` and `target-size`. A minimal static page does not reproduce the crash, so its exact trigger is unconfirmed. The six rules pass in Chromium. The CI suite runs in Chromium only. | Open, tooling observation. No product change made. |
-| OBS-E01-03 | Screen reader verification has not been performed. | Pending manual review before G05 delivery. |
+| AUD-E01-02 | Client pre-validation accepts URLs with userinfo (`https://user@www.tiktok.com/…`) and has no input length limit. | Deferred to E03 T022 (server schema and limits). |
+| OBS-E01-01 | `eslint-plugin-jsx-a11y` 6.10.2 and `eslint-plugin-react` 7.37.5 declare ESLint ≤9 peer ranges and cannot be installed against ESLint 10 with strict peers. JSX accessibility and React static lint rules are therefore absent. axe-core end-to-end checks are a partial compensating control (D14). | Open. Reassess in E05. |
+| OBS-E01-02 | Firefox 159 (Playwright build 1572) crashes its content process when six axe-core 4.14.1 rules run after text is typed into a form field. The rules are `aria-allowed-attr`, `aria-conditional-attr`, `aria-prohibited-attr`, `label-content-name-mismatch`, `nested-interactive` and `target-size`. A minimal static page does not reproduce the crash, so its exact trigger is unconfirmed. The six rules pass in Chromium. The CI suite runs in Chromium only. | Open, tooling observation. Reassess in E05. No further investigation now. |
+| OBS-E01-03 | Screen reader verification has not been performed. | Owner-led manual verification in E05. |
+| DEF-E01-01 | Standalone logo exports (`design/e01/assets/brand/logo*.svg`) use live text. | Outline before any external asset distribution. |
+| DEF-E01-02 | Open Graph image (DESIGN_SYSTEM.md §3) | E06. |
 
 B01–B04 do not prevent foundation work. They may prevent full academic release or require transparent incomplete delivery; never fabricate completion. B05 is needed only for controlled live integration tests/activation.
 
@@ -269,3 +272,23 @@ Targeted checks ran with scripted Playwright against the unchanged production bu
 **Commit composition note.** The governance commit (`docs(governance): …`) unintentionally includes the deletion of the E00 test `tests/unit/home-page.test.tsx`, which had been staged earlier during E01-D. The test asserted the old foundation screen, so it would no longer pass. The E01-D commit adds its replacement, `tests/unit/pages.test.tsx`. Neither commit is pushed. Moving the deletion into the E01-D commit would rewrite local history and requires owner authorization.
 
 **Audit readiness.** The branch is ready for an independent G01 audit under AUDIT_STANDARD.md. The scope is `304b57d..feat/01-interface`, with the E01-D implementation commit and the separate governance commit. Mandatory owner visual sign-off remains separate. Reviewers should treat OBS-E01-01 to OBS-E01-03 as open observations. Nothing is pushed, merged or deployed, and E02 has not started.
+
+### G01 independent audit and corrective implementation — 2026-12-08
+
+- **Verdict:** AGY's independent G01 audit of `588cb54` returned **FAIL**, as reported by the owner. The audit report is not in this repository. The confirmed defect: Firefox ignores the `<style>` element inside an externally referenced SVG sprite (`<use href="/icons.svg#…">`). Icons styled by the sprite's `.s` class therefore rendered with default fill and no stroke. AGY also raised AUD-E01-01 (icon resilience) and AUD-E01-02 (input hardening, deferred).
+- **OWNER-E01-01 correction:** `public/icons.svg` no longer embeds a stylesheet. Each of the 29 elements that used `class="s"` now carries `fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"`. Geometry, colors, filled accents, the claim-status symbols and the elements that already had explicit attributes are unchanged, and the file parses as valid XML. `design/e01/assets/icons.svg` is synchronized with it. The approved renders in `design/e01/renders/` are kept unchanged as historical evidence.
+- **AUD-E01-01 correction:** the `Icon` host `<svg>` now declares `viewBox="0 0 24 24"` with fallback `width="24" height="24"`. The CSS sizing (`.icon`, 1.25em) still takes precedence, and `aria-hidden="true"` and `focusable="false"` are unchanged.
+- **Font licensing:** [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) adds the upstream copyright notices, and `licenses/` holds verbatim OFL 1.1 texts from google/fonts, with source commits recorded.
+- **Governance:** `AGENTS.md` adds the owner-led manual verification rule.
+- **Deferred, not implemented:** AUD-E01-02 → E03 T022; OBS-E01-01, OBS-E01-02, OBS-E01-03 → E05; logo outlining (DEF-E01-01) → before external distribution; Open Graph image (DEF-E01-02) → E06. See *Open observations*.
+
+| Command (Node 26.14.0, `ANALYSIS_MODE=demo`, telemetry off) | Result |
+|---|---|
+| `npm run lint` | PASS (0). Zero warnings. |
+| `npm run typecheck` | PASS (0) |
+| `npm run test` | PASS (0). 5 files, 32 tests, including 5 new sprite and `Icon` regression tests. |
+| `npm run build` | PASS (0). All routes prerendered as static. |
+| `env -u NO_COLOR CI=1 npm run test:e2e` (Chromium, targeted regression) | PASS (0). 18 of 18 Chromium tests, including axe WCAG A/AA checks on every route. |
+| Firefox icon rendering, Edge, 200% zoom and screen reader | NOT RUN by the agent, per the manual verification rule. Owner verification pending. |
+
+AUD-E01-01 and OWNER-E01-01 are implemented but not formally closed. Closure requires AGY re-review. G01 remains open, and E02 has not started.

@@ -62,6 +62,10 @@ Technical Lead: contracts, dependencies, integration and scope. Frontend/UX: ide
 - Outstanding blockers and requested owner decisions.
 - Independent review status and recommended next action.
 
+## Manual verification
+
+The owner performs routine manual verification: Firefox, Edge, 200% zoom, visual comparison and assistive-technology checks. Agents run the automated suites and the targeted automated regression checks for their changes. They do not duplicate the owner's manual checks unless a change specifically affects that area or the owner asks. Record which manual checks remain for the owner.
+
 ## Current assignment
 
 Execute only work the owner has explicitly authorized. Before starting, consult [PROJECT_STATUS.md](PROJECT_STATUS.md) for the active stage and open decisions and [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for that stage's tasks and gate. Stop at each designated checkpoint or gate, request independent review where required, and do not advance, merge, release or deploy without owner approval.
