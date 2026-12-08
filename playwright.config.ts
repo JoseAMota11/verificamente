@@ -12,9 +12,7 @@ export default defineConfig({
     env: {
       ANALYSIS_MODE: "demo",
       NEXT_TELEMETRY_DISABLED: "1",
-      OPENAI_API_KEY: "",
-      OPENAI_ANALYSIS_MODEL: "",
-      OPENAI_TRANSCRIPTION_MODEL: "",
+      GEMINI_API_KEY: "",
     },
   },
 });

@@ -57,9 +57,9 @@ Branch `feat/03-verification`; gate G03. Backend/AI + frontend integration.
 |---|---|
 | T022 | Validate all inputs and content limits |
 | T023 | Resolve exact known URL and explicit example selection, no arbitrary fetching |
-| T024 | Authorized local transcription script; verify provider requirements |
+| T024 | Validate authorized local media and prepare a transcript through the documented offline workflow. Actual transcript generation and human fidelity review remain pending. |
 | T025 | Demo adapter uses prepared fixtures, no API calls |
-| T026 | Isolated OpenAI SDK adapter, structured output, timeout and no store where supported |
+| T026 | Isolated Gemini text analysis adapter, fixed model, strict structured output, deadline and one attempt |
 | T027 | Extract/classify distinct claims using approved evidence and validate references |
 | T028 | Pure deterministic score and coverage functions |
 | T029 | API endpoint, mode config, status/error contracts and no-store |
@@ -68,6 +68,8 @@ Branch `feat/03-verification`; gate G03. Backend/AI + frontend integration.
 | T032 | Show all claims, explanations, citations, disclaimer and source version |
 
 G03: all three reviewed demo examples work with correct score and matching input; unknown content not fabricated; errors handled; mocked AI adapter tests pass; controlled real provider test only with credentials/permission and record if not run. No unreviewed clinical content publicly represented as valid. Stop.
+
+The owner selected Gemini after the two bounded evaluations and approved offline fixture preparation for T024. The validator does not generate a transcript. The remaining local transcription and human review evidence blocks video fixture acceptance under B03 and full G03. Automated in-app transcription remains outside the approved prototype implementation and incomplete against the academic requirement. B05 still gates any live verification and activation. The historical G03 technical verdict applies to its audited revision. E04 remains pending. [Gemini authorization](TECHNICAL_SPEC.md#gemini-analysis-and-authorization) · [Consolidation checkpoint](PROJECT_STATUS.md#gemini-provider-consolidation-checkpoint--2026-12-08)
 
 ## E04 — Education and orientation
 

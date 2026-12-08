@@ -74,13 +74,15 @@ export const analyzeRequestSchema = z.discriminatedUnion("inputType", [
   let message: string | undefined;
   if (input.inputType === "url") {
     message = urlError(input.platform, value);
+  } else if (!input.content.isWellFormed()) {
+    message = "Revisa los caracteres del texto ingresado.";
   } else if (!value) {
     message = "Pega el texto del mensaje que quieres revisar.";
   } else if (input.platform === "whatsapp" && /^https?:\/\/\S+$/i.test(value)) {
     message = "Para WhatsApp, pega el texto del mensaje, no un enlace.";
   }
   if (message) ctx.addIssue({ code: "custom", path: ["content"], message });
-}).transform((input) => input.inputType === "example" ? input : { ...input, content: input.content.trim() });
+}).transform((input) => input.inputType === "url" ? { ...input, content: input.content.trim() } : input);
 
 export type AnalyzeRequest = z.infer<typeof analyzeRequestSchema>;
 

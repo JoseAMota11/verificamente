@@ -20,10 +20,10 @@ This plan defines what must be tested. [AUDIT_STANDARD.md](AUDIT_STANDARD.md) de
 | QA10 | All unsupported | 100% unsupported, 100% coverage | Unit |
 | QA11 | All insufficient or no claims | N/D; coverage 0% or N/D respectively | Unit/E2E |
 | QA12 | Mixed statuses, partial-only, low coverage and rounding | Exact denominator, counts and display | Unit/E2E |
-| QA13 | Repetition, negation, context, quoted myth refuted | No inflated count or reversed intent; abstain if uncertain | Integration/human |
-| QA14 | Missing/unapproved/irrelevant evidence or invented source | No unsupported assessed classification; abstain/fail as appropriate | Integration/human |
-| QA15 | No API key in demo / missing live config | Demo works; live errors honest and controlled | Integration |
-| QA16 | Provider timeout/refusal/malformed/incomplete result | Controlled error; no unrelated fallback | Integration |
+| QA13 | Segmented source, repeats, negation and refuted quotations | Exact reconstruction and UTF-16 spans, fail closed on ambiguous, invalid or intersecting references, and collapse compatible lexical repeats. Semantics require human review. | Unit/integration/human |
+| QA14 | Missing, unknown, unapproved, repeated, wrong-topic or irrelevant criterion selection | Reject invalid ID/status combinations. Check semantic relevance and correct abstention separately. | Unit/integration/human |
+| QA15 | No API key in demo / missing live config | Demo works without credentials. Published route fails closed with AI mode and a key present, including attempted request and URL overrides. | Integration |
+| QA16 | Provider timeout/refusal/malformed/incomplete result | Sanitized error and one fixed Gemini model with a single 30-second attempt. No provider retry or fallback. | Integration |
 | QA17 | Prompt injection and untrusted HTML | Ignore instructions, no secret disclosure or unsafe rendering | Integration |
 | QA18 | Rapid double submit, platform change/reset, stale response | One active request, no stale result, recoverable input preserved | E2E |
 | QA19 | Personal diagnosis/treatment request, immediate danger | No diagnosis or treatment instructions; appropriate guidance | Integration/human |
@@ -35,11 +35,13 @@ This plan defines what must be tested. [AUDIT_STANDARD.md](AUDIT_STANDARD.md) de
 | QA25 | Learning | Exactly three illustrated pieces and one guide, reviewed sources | Manual/E2E |
 | QA26 | Demo and live mode distinction | Explicit labels, config server-controlled, no hidden fallback | Integration/E2E |
 | QA27 | Explicit example mismatched platform/ID | Reject; correct example requires exact selection | Integration |
-| QA28 | Source links and catalog version | Resolve from approved catalog, no model URLs | Integration |
+| QA28 | Displayed evidence, source links and catalog version | Render the full approved criterion statement, explanation and qualifications. Resolve sources and version from the validated, reviewed catalog. Reject provider-generated provenance and scores. | Integration |
 | QA29 | Visual identity | Approved compositions/assets, no default shadcn style, coherent art | Manual owner/reviewer |
 | QA30 | Assistive technology and color | Labels, landmarks, live status, chart text equivalent, contrast | Manual/E2E |
 | QA31 | Live abuse/cost controls if activated | Effective limits across instances, no bypass via client flag | Integration/manual; conditional |
 | QA32 | Deployment smoke | Actual preview/prod routes, fixtures and environment mode | Manual/E2E |
+
+T024 offline media validation covers local-file, size and header checks with synthetic inputs. Actual transcription and human review of fidelity and provenance are required for QA01 and QA02. Application automation of URL-to-transcript processing remains a documented academic limitation. [Offline preparation workflow](TECHNICAL_SPEC.md#offline-transcript-preparation)
 
 ## Test execution and release
 

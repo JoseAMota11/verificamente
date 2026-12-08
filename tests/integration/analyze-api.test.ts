@@ -1,4 +1,3 @@
-import OpenAI from "openai";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/analyze/route";
 import reviewedExamples from "@/data/examples/reviewed.json";
@@ -7,21 +6,9 @@ import * as catalog from "@/lib/evidence/catalog";
 import { blue, projection, source } from "../fixtures/analysis/approved-library";
 import { syntheticFixture } from "../fixtures/analysis/reviewed-shape";
 
-const sdk = vi.hoisted(() => ({ construct: vi.fn(), create: vi.fn() }));
 vi.mock("server-only", () => ({}));
-vi.mock("openai", async (importOriginal) => {
-  const { default: Original } = await importOriginal<typeof import("openai")>();
-  class MockOpenAI extends Original {
-    constructor(options: ConstructorParameters<typeof Original>[0]) {
-      super(options);
-      sdk.construct(options);
-      this.responses.create = sdk.create;
-    }
-  }
-  return { default: MockOpenAI };
-});
 
-const outbound = vi.fn(() => { throw new Error("Unexpected outbound request"); });
+const outbound = vi.fn<(url: string, options: RequestInit) => Promise<Response>>();
 const endpoint = "http://localhost/api/analyze";
 const text = { platform: "whatsapp", inputType: "text", content: blue.statement };
 const url = { platform: "tiktok", inputType: "url", content: "https://www.tiktok.com/@test/video/123" };
@@ -34,12 +21,12 @@ function request(payload: unknown, signal?: AbortSignal) {
   return new Request(endpoint, { method: "POST", body: JSON.stringify(payload), headers, signal });
 }
 
-function providerReply(part: object) {
-  return { status: "completed", output: [{ type: "message", role: "assistant", status: "completed", content: [part] }] };
+function providerReply(text: string, finishReason = "STOP") {
+  return Response.json({ candidates: [{ finishReason, content: { role: "model", parts: [{ text }] } }] });
 }
 
 function output(claims: unknown[], limitExceeded = false) {
-  return providerReply({ type: "output_text", text: JSON.stringify({ claims, limitExceeded }) });
+  return providerReply(JSON.stringify({ claims, limitExceeded }));
 }
 
 function authorizeMockEvidence() {
@@ -53,18 +40,17 @@ async function expectError(response: Response, status: number, code: string) {
   expect([...response.headers.keys()]).not.toContain("set-cookie");
   const result = await response.json();
   expect(result).toEqual({ status: "error", code, message: expect.any(String) });
-  expect(result.message).not.toMatch(/private-marker|test-placeholder|El estante azul|https:\/\//);
+  expect(result.message).not.toMatch(/private-marker|synthetic-gemini-key|El estante azul|https:\/\//);
 }
 
 beforeEach(() => {
   vi.stubEnv("ANALYSIS_MODE", undefined);
-  vi.stubEnv("OPENAI_API_KEY", "test-placeholder");
-  vi.stubEnv("OPENAI_ANALYSIS_MODEL", "test-model");
+  vi.stubEnv("GEMINI_API_KEY", "synthetic-gemini-key");
+  outbound.mockRejectedValue(new Error("Unexpected outbound request"));
   vi.stubGlobal("fetch", outbound);
 });
 
 afterEach(() => {
-  expect(outbound).not.toHaveBeenCalled();
   inventory.length = 0;
   vi.resetAllMocks();
   vi.restoreAllMocks();
@@ -82,7 +68,7 @@ it.each([
 ])("rejects malformed or unsupported request %s (%s)", async (body, contentType) => {
   await expectError(await POST(new Request(endpoint, { method: "POST", body, headers: { "Content-Type": contentType } })),
     400, "INVALID_INPUT");
-  expect(sdk.construct).not.toHaveBeenCalled();
+  expect(outbound).not.toHaveBeenCalled();
 });
 
 it("rejects an absent content type and invalid UTF-8", async () => {
@@ -102,7 +88,7 @@ it.each([
   const evidence = vi.spyOn(catalog, "loadApprovedEvidence");
   await expectError(await POST(request(payload)), 400, "INVALID_INPUT");
   expect(evidence).not.toHaveBeenCalled();
-  expect(sdk.construct).not.toHaveBeenCalled();
+  expect(outbound).not.toHaveBeenCalled();
 });
 
 it("rejects an oversized declared body and cancels an oversized stream even with a misleading length", async () => {
@@ -132,9 +118,9 @@ it("allows a fully escaped maximum-length field and rejects an oversized decoded
 });
 
 it.each([text, url, example])("fails closed against the empty demo inventory (%j)", async (input) => {
-  vi.stubEnv("OPENAI_API_KEY", "");
+  vi.stubEnv("GEMINI_API_KEY", "");
   await expectError(await POST(request(input)), 422, "CONTENT_UNAVAILABLE");
-  expect(sdk.construct).not.toHaveBeenCalled();
+  expect(outbound).not.toHaveBeenCalled();
 });
 
 it("requires authorization independently of server mode and ignores unknown URLs and example IDs in AI mode", async () => {
@@ -144,7 +130,7 @@ it("requires authorization independently of server mode and ignores unknown URLs
   await expectError(await controlled(request(example)), 422, "CONTENT_UNAVAILABLE");
   vi.stubEnv("ANALYSIS_MODE", "typo");
   await expectError(await controlled(request(text)), 503, "SERVICE_UNAVAILABLE");
-  expect(sdk.construct).not.toHaveBeenCalled();
+  expect(outbound).not.toHaveBeenCalled();
 });
 
 it("returns only the matching prepared fixture, labeled demo even in controlled AI mode", async () => {
@@ -173,29 +159,50 @@ it("returns only the matching prepared fixture, labeled demo even in controlled 
     claims: [{ originalText: blue.statement, evidenceIds: [source.id] }],
     sources: [{ id: source.id, url: source.url }],
   });
-  expect(sdk.construct).not.toHaveBeenCalled();
+  expect(outbound).not.toHaveBeenCalled();
 });
 
 it("returns service unavailable without approved evidence or a valid provider configuration", async () => {
   vi.stubEnv("ANALYSIS_MODE", "ai");
   await expectError(await controlled(request(text)), 503, "SERVICE_UNAVAILABLE");
   authorizeMockEvidence();
-  vi.stubEnv("OPENAI_API_KEY", "");
+  vi.stubEnv("GEMINI_API_KEY", "");
   await expectError(await controlled(request(text)), 503, "SERVICE_UNAVAILABLE");
-  expect(sdk.construct).not.toHaveBeenCalled();
+  expect(outbound).not.toHaveBeenCalled();
+});
+
+it("ignores URL and legacy environment switches and rejects client provider/model fields", async () => {
+  authorizeMockEvidence();
+  vi.stubEnv("ANALYSIS_PROVIDER", "gemini");
+  vi.stubEnv("GEMINI_ANALYSIS_MODEL", "gemini-3.1-flash-lite");
+
+  await expectError(await POST(new Request(
+    `${endpoint}?mode=ai&provider=gemini&model=gemini-3.1-flash-lite&controlledAnalysisAuthorized=true`,
+    { method: "POST", headers, body: JSON.stringify(text) },
+  )), 503, "SERVICE_UNAVAILABLE");
+  await expectError(await POST(request({ ...text, provider: "gemini" })), 400, "INVALID_INPUT");
+  await expectError(await POST(request({ ...text, model: "gemini-3.1-flash-lite" })), 400, "INVALID_INPUT");
+  expect(outbound).not.toHaveBeenCalled();
+});
+
+it("serves the production demo with no provider credentials", async () => {
+  vi.stubEnv("ANALYSIS_MODE", "demo");
+  vi.stubEnv("GEMINI_API_KEY", undefined);
+  await expectError(await POST(request(text)), 422, "CONTENT_UNAVAILABLE");
+  expect(outbound).not.toHaveBeenCalled();
 });
 
 it("assembles the controlled result from exact spans and trusted evidence, computing scores on the server", async () => {
   authorizeMockEvidence();
   const undecidable = "El estante verde tiene una caja.";
-  const content = `${blue.statement} ${undecidable}`;
-  sdk.create.mockResolvedValue(output([{
-    start: 0, end: blue.statement.length, originalText: blue.statement,
+  const content = `  ${blue.statement} ${undecidable}  `;
+  outbound.mockResolvedValue(output([{
+    originalText: blue.statement,
     topic: blue.topic, status: "SUPPORTED", explanation: "substantiated",
-    evidence: [{ criterionId: blue.id, excerpt: blue.statement }],
+    segmentIds: ["s1"], criterionIds: [blue.id],
   }, {
-    start: content.indexOf(undecidable), end: content.length, originalText: undecidable,
-    topic: blue.topic, status: "INSUFFICIENT_EVIDENCE", explanation: "no_applicable_evidence", evidence: [],
+    originalText: undecidable,
+    topic: blue.topic, status: "INSUFFICIENT_EVIDENCE", explanation: "no_applicable_evidence", segmentIds: ["s2"], criterionIds: [],
   }]));
   const response = await controlled(request({ ...text, platform: "instagram", content }));
   expect(response.status).toBe(200);
@@ -209,16 +216,38 @@ it("assembles the controlled result from exact spans and trusted evidence, compu
     },
     sources: [{ id: source.id, url: source.url, title: source.title, organization: source.organization }],
     claims: [
-      expect.objectContaining({ originalText: blue.statement, evidenceIds: [source.id] }),
-      expect.objectContaining({ originalText: undecidable, evidenceIds: [] }),
+      expect.objectContaining({
+        id: `claim-2-${2 + blue.statement.length}`, originalText: blue.statement, evidenceIds: [source.id],
+      }),
+      expect.objectContaining({
+        id: `claim-${3 + blue.statement.length}-${content.length - 2}`, originalText: undecidable, evidenceIds: [],
+      }),
     ],
   });
-  expect(sdk.create).toHaveBeenCalledWith(expect.objectContaining({ store: false }), expect.anything());
+  expect(outbound).toHaveBeenCalledOnce();
+  const [url, options] = outbound.mock.calls[0];
+  expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent");
+  const { contents } = JSON.parse(String(options.body));
+  expect(contents).toMatchObject([{ role: "user", parts: [{ text: expect.any(String) }] }]);
+  expect(JSON.parse(contents[0].parts[0].text)).toMatchObject({
+    sourceSegments: [{ id: "s1", text: `  ${blue.statement} ` }, { id: "s2", text: `${undecidable}  ` }],
+    approvedCriteria: expect.arrayContaining([expect.objectContaining({ id: blue.id, limitations: blue.limitations })]),
+  });
+});
+
+it("rejects legacy provider offsets even when the quotation is exact", async () => {
+  authorizeMockEvidence();
+  outbound.mockResolvedValue(output([{
+    originalText: blue.statement, start: 1, end: 2,
+    topic: blue.topic, status: "SUPPORTED", explanation: "substantiated",
+    segmentIds: ["s1"], criterionIds: [blue.id],
+  }]));
+  await expectError(await controlled(request({ ...text, content: blue.statement })), 502, "PROVIDER_ERROR");
 });
 
 it("returns completed null percentages for zero claims and refuses a claim-limit result", async () => {
   authorizeMockEvidence();
-  sdk.create.mockResolvedValueOnce(output([])).mockResolvedValueOnce(output([], true));
+  outbound.mockResolvedValueOnce(output([])).mockResolvedValueOnce(output([], true));
   const response = await controlled(request(text));
   expect(response.status).toBe(200);
   expect(await response.json()).toMatchObject({
@@ -228,21 +257,29 @@ it("returns completed null percentages for zero claims and refuses a claim-limit
 });
 
 it.each([
-  providerReply({ type: "refusal", refusal: "private-marker" }),
-  providerReply({ type: "output_text", text: "private-marker" }),
-  { ...output([]), status: "incomplete" },
+  () => Response.json({ promptFeedback: { blockReason: "SAFETY", blockReasonMessage: "private-marker" } }),
+  () => providerReply("private-marker"),
+  () => providerReply('{"claims":[],"limitExceeded":false}', "MAX_TOKENS"),
 ])("maps unusable provider responses to a sanitized 502", async (reply) => {
   authorizeMockEvidence();
-  sdk.create.mockResolvedValue(reply);
+  outbound.mockResolvedValue(reply());
   await expectError(await controlled(request(text)), 502, "PROVIDER_ERROR");
 });
 
 it("maps provider timeouts and sanitizes unexpected failures without application logs", async () => {
   authorizeMockEvidence();
-  sdk.create.mockRejectedValueOnce(new OpenAI.APIConnectionTimeoutError()).mockRejectedValueOnce(new Error("private-marker"));
+  const deadline = new AbortController();
+  const actualTimeout = AbortSignal.timeout.bind(AbortSignal);
+  const timeout = vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => ms === 30_000 ? deadline.signal : actualTimeout(ms));
+  outbound.mockImplementationOnce(async () => {
+    deadline.abort(new Error("private-marker"));
+    throw deadline.signal.reason;
+  }).mockRejectedValueOnce(new Error("private-marker"));
   const logs = [vi.spyOn(console, "log"), vi.spyOn(console, "warn"), vi.spyOn(console, "error")];
   await expectError(await controlled(request(text)), 504, "ANALYSIS_TIMEOUT");
+  timeout.mockRestore();
   await expectError(await controlled(request(text)), 502, "PROVIDER_ERROR");
+  expect(outbound).toHaveBeenCalledTimes(2);
   vi.mocked(catalog.loadApprovedEvidence).mockImplementation(() => { throw new Error("private-marker"); });
   await expectError(await controlled(request(text)), 503, "SERVICE_UNAVAILABLE");
   for (const log of logs) expect(log).not.toHaveBeenCalled();
@@ -263,9 +300,9 @@ it("cancels both a stalled request body and active provider work when the caller
   authorizeMockEvidence();
   const abort = new AbortController();
   const started = Promise.withResolvers<AbortSignal>();
-  sdk.create.mockImplementation((_input, { signal }: { signal: AbortSignal }) => new Promise((_resolve, reject) => {
-    signal.addEventListener("abort", () => reject(signal.reason), { once: true });
-    started.resolve(signal);
+  outbound.mockImplementation((_url, { signal }) => new Promise((_resolve, reject) => {
+    signal!.addEventListener("abort", () => reject(signal!.reason), { once: true });
+    started.resolve(signal!);
   }));
   const analyzing = controlled(request(text, abort.signal));
   const providerSignal = await started.promise;

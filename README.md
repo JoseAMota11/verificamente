@@ -6,7 +6,7 @@ Academic prototype for critical verification of social media information on anxi
 
 ## Current state
 
-E01-D implements the four routes (`/`, `/verificar`, `/aprender`, `/orientacion`) in the owner-approved visual system. There is no analysis service yet: valid input is reported as unavailable, and the example buttons show clearly labeled illustrative result shells, not analyses. Educational and orientation copy is provisional and pending professional review. The public target is a Next.js demo on Vercel using authorized, professionally reviewed examples. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for verification results, gate status and open dependencies.
+E03 implements the verification engine and credential-free public demo. The production example inventory is empty, so unmatched inputs return unavailable. Educational and orientation content is pending professional review. The owner selected Google Gemini with `gemini-3.5-flash-lite` as the sole intended text analysis model after a controlled synthetic evaluation. Public live analysis remains disabled and professional validation is pending. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for results and open gates.
 
 ## Root documentation
 
@@ -38,9 +38,13 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. The app runs without environment setup or external API credentials. [.env.example](.env.example) records the planned demo default and the server-side variable names. Keep local values in an ignored `.env.local` file when configuration is needed.
+Open `http://localhost:3000`. The app runs without environment setup or external API credentials. [.env.example](.env.example) lists `ANALYSIS_MODE=demo` (also the default when unset) and the optional server-only `GEMINI_API_KEY`. A key and `ANALYSIS_MODE=ai` cannot enable live processing through the published route. The model ID is fixed in server code.
 
 For design review, the development server alone accepts `/verificar?estado=<state>` with `inicial`, `invalido`, `procesando`, `no-disponible`, `sin-afirmaciones`, `error`, `resultado` or `insuficiente`. Production builds compile this hook out.
+
+## Preparing reviewed video examples
+
+Use owner-authorized local media and prepare a transcript manually or with externally installed offline transcription tools. The local validation command checks the media file before preparation. Follow the [offline preparation and review workflow](TECHNICAL_SPEC.md#offline-transcript-preparation).
 
 ## Verification
 

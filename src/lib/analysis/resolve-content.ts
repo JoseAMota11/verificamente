@@ -9,7 +9,7 @@ export function resolveReviewedContent(request: AnalyzeRequest, fixtures: Review
     switch (request.inputType) {
       case "example": return fixture.id === request.exampleId;
       case "url": return fixture.canonicalUrl === request.content;
-      case "text": return fixture.content === request.content;
+      case "text": return fixture.content === request.content.trim();
     }
   });
 }
