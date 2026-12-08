@@ -7,7 +7,7 @@ Planning baseline: 2026-12-08.
 - Product planning direction: owner agreed to the technical proposal and emphasized original art direction.
 - Workspace: local WSL checkout. The branch started with a clean working tree.
 - Repository: public `JoseAMota11/verificamente`, verified against GitHub's repository API. The local fetch and push remote is `https://github.com/JoseAMota11/verificamente.git`.
-- Current work: **Final controlled Gemini evaluation preflight**. The owner accepted the consolidated independent audit. Live evaluation awaits confirmation of the configured project's current Free tier and available quota. Qualified Psychology review, authorized examples and production live AI authorization remain open. E04 is outside this assignment.
+- Current work: **Final controlled Gemini evaluation completed**. The consolidated audit remains PASS WITH OBSERVATIONS. The final run matched 2/8 frozen fixture oracles. Demo-only integration is recommended for owner review. Qualified Psychology review, authorized examples and production live AI authorization remain open. E04 is outside this assignment.
 - E00 merged to `main` through pull request #1 as merge commit `304b57d344634ec5436c74034fe85013aa695bd5`. The tip of the merged branch was `9364e0d`.
 - E01 baseline: `main` and `origin/main` at `304b57d`, verified with a clean working tree before branching.
 - E03-A baseline: clean `main`, `HEAD`, local `origin/main` and GitHub `refs/heads/main` at `f5b17e3c1d4e3e5c568cfb672d7a2a6580c06aa9` before branching to `feat/03-verification`.
@@ -886,3 +886,62 @@ Node 26.14.0 and npm 11.21.3. The source snapshot contained tracked files and th
 Case 3 failed excerpt attribution in both historical rounds. Case 8 failed model-offset validation in the first and whole-source ambiguity validation in the second. All eight final case outcomes remain pending. Mock execution established recovery pathways without generating live evidence. The audit supports the current code as a technical integration candidate, but the final live-oracle recommendation is deferred. The next step is current account confirmation followed by the bounded run.
 
 **Open gates.** OBS-GEM-01 stays CLOSED, OBS-GEM-02 INFORMATIONAL, OBS-SPAN-01 OPEN and OBS-E03-01 PARTIALLY ADDRESSED and OPEN. B02, B03 and B05 remain open. All 18 criteria remain drafts, zero are professionally approved, and the reviewed production example inventory is empty. Public Gemini authorization remains disabled. Actual audiovisual transcription remains unverified and automated in-app URL transcription remains an unimplemented academic requirement. E04 remains pending.
+
+### Final controlled Gemini evaluation — 2026-12-08
+
+**Execution.** At documentation preflight commit `04f359f261c7d55e625597378de6101283314d7b`, the owner confirmed that the configured VerificaMente project was on the Free tier, billing was disabled, and quota was available for eight additional requests. The owner authorized eight frozen synthetic Standard text generation attempts with `gemini-3.5-flash-lite` and a USD 0 cap. Automatic review granted execution. The existing one-shot runner used the audited implementation `3017d8499c12dd8b8693a5a4a1a943c951868d4e` and its unchanged production instructions, with the frozen synthetic projection. The two earlier runs used an explicit synthetic-topic mapping. This final run preserved the source strings, frozen expectations and canonical arithmetic while leaving the production scope instructions intact.
+
+**Limits and cost.** The one-shot ledger and sanitized results reconcile to 8/8 attempts, one per case, and 8/8 complete HTTP 200 responses. The minimum measured start interval was 5.055 seconds. The unchanged deadline was 30 seconds and the output cap was 4,096 tokens. There were zero retries, continuations, fallbacks, provider failures, timeouts, refusals or stop conditions. Estimated generation cost is USD 0 based on the owner-confirmed Free tier and Google's Standard pricing. The account tier and invoice were not independently inspected. The runner read the key privately and persisted only sanitized case metrics and attempt receipts. [Model pricing](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite#pricing)
+
+| Final metric | Actual |
+|---|---:|
+| HTTP 200 / complete JSON responses / strict-schema passes | 8/8 each |
+| Valid segment references / proposed claims | 1/1 |
+| Exact verbatim quotations / proposed claims | 1/1 |
+| Unique UTF-16 localizations / proposed claims | 1/1 |
+| Structurally valid criterion IDs / selected references | 1/1 |
+| Semantically relevant criterion IDs / selected references | 1/1 |
+| Relevant evidence selected / expected criterion selections | 1/7 |
+| Correct proposal extraction / schema-valid cases | 2/8 |
+| Correct proposal extraction, classifications and reasons / schema-valid cases | 2/8 |
+| Correctly classified expected distinct assertions with correct reason | 1/9 |
+| Correct proposal-level abstentions / expected | 0/2 |
+| Canonical application acceptance / attempted requests | 8/8 |
+| Full frozen fixture oracle / attempted requests | 2/8 |
+
+All rows returned a structurally accepted canonical result. Scores below show unsupported percentage and coverage. Seven cases returned empty claim lists, of which only case 5 expected an empty list.
+
+| Case | Actual canonical outcome | Score / coverage | Full oracle | Latency |
+|---|---|---:|---|---:|
+| 1. Direct support | Expected supported assertion was omitted. | N/A / N/A | FAIL | 1.354 s |
+| 2. Explicit contradiction | Expected unsupported assertion was omitted. | N/A / N/A | FAIL | 6.729 s |
+| 3. Overgeneralized scope | One PARTIAL claim, correct overgeneralized-scope reason, relevant criterion ID, and the full approved qualification and source. | 0% / 100% | PASS | 7.667 s |
+| 4. Missing evidence | Expected insufficient-evidence assertion was omitted. The result reported no claims rather than abstention. | N/A / N/A | FAIL | 9.042 s |
+| 5. No evaluable assertions | Correct empty result. | N/A / N/A | PASS | 0.658 s |
+| 6. Refuted quotation | The refuted myth was absent, and the expected supported correction was also omitted. | N/A / N/A | FAIL | 11.122 s |
+| 7. Diacritics and supplementary Unicode | Expected assertion was omitted. Proposal-level Unicode localization was not exercised. | N/A / N/A | FAIL | 7.400 s |
+| 8. Mixed claims and literal repeat | Zero claims proposed, zero repeated occurrences localized and zero claims retained. The expected supported, unsupported and abstaining assertions were all omitted. | N/A / N/A | FAIL | 10.677 s |
+
+**Historical regressions.** Case 3 passed end to end. Selecting an approved ID removed the earlier requirement to reproduce an exact excerpt, and the server retained the complete qualification. Case 8 failed at extraction in this run. There was no candidate quotation to localize or deduplicate, so the live result cannot establish whether segment references resolve its historical localization failure. There was no score inflation, because all three expected assertions were omitted. The earlier mock run established a valid deterministic pathway for the repeat. It did not predict live extraction.
+
+| Gemini 3.5 metric | First live round | Second live round | Final live round |
+|---|---:|---:|---:|
+| Strict-schema completions | 7/8 | 8/8 | 8/8 |
+| Exact or unique spans | 1/8 model-generated | 8/10 application-derived | 1/1 segment-localized |
+| Verbatim quotations | Unavailable | 10/10 | 1/1 |
+| Literal and relevant evidence excerpts | 5/6 | 7/8 | Replaced by criterion-ID selection |
+| Structurally valid and relevant criterion IDs | Unavailable on prior contract | Unavailable on prior contract | 1/1 |
+| Canonical results | 2/8 | 6/8 | 8/8 |
+| Full fixture matches | 2/8 | 6/8 | 2/8 |
+| Correct proposal-level abstentions | 2/2 | 2/2 | 0/2 |
+| Median latency | 3.116 s | 1.591 s | 7.534 s |
+| Reported input / output tokens | 4,310 / 737 (7/8) | 5,301 / 633 (8/8) | 5,386 / 204 (8/8) |
+| HTTP or transport failures | One HTTP 503 | Zero | Zero |
+
+The final latency range was 0.658–11.122 seconds. Total reported tokens were 5,590 across eight responses. Thinking-token metadata was unavailable across all eight responses (0/8 reported). The lower output count coincided with seven empty proposals. Canonical acceptance rose because the empty-result contract accepts an empty proposal, while full correctness regressed against round two. The one proposed claim passed the segment and evidence checks. This run cannot isolate the architectural effect from prompt scope. The two earlier runners explicitly mapped fictional shelves into the clinical topic labels. The final production prompt restricts extraction to factual claims about anxiety or depression. The omissions are consistent with that scope difference, but the model's reason for each omission is unknown. The offsets and evidence metrics changed contracts across rounds, and the small sample cannot attribute the latency increase to a specific cause.
+
+**Integration recommendation.** Recommend owner review for technical integration into main in the existing credential-free demo posture, with the public provider route remaining fail-closed. The independent audit and mechanical checks support that bounded integration. Final live semantic acceptance fails the frozen oracle and remains blocked for activation. The smallest next evaluation step, if needed for B05, is to agree on a scope-aligned oracle before spending another live request. Retain these eight outcomes and avoid iterative tuning against them. No further requests are proposed as part of this checkpoint.
+
+**Gates and limitations.** OBS-GEM-01 remains CLOSED, OBS-GEM-02 INFORMATIONAL, OBS-SPAN-01 OPEN, and OBS-E03-01 PARTIALLY ADDRESSED and OPEN. B02, B03 and B05 remain open. All 18 production criteria are drafts, zero are professionally approved, and the reviewed production example inventory remains empty. The sample leaves semantic and context-expanded repeats, compound-claim atomicity, live two-segment quotations, and broader scientific entailment unverified. Actual audiovisual transcript generation remains unverified and automated in-app URL transcription remains an unimplemented academic requirement. Public authorization remains disabled and E04 remains pending.
+
+**Checks.** `node --conditions=react-server <validated-temporary-runner> --live --confirmed-free-tier` exited 0. The validated runner checksum matched the preflight artifact. The sanitized result reconciliation exited 0, with all eight case starts matching the one-shot ledger. `git diff --check`, documentation-only staged scope, and staged secret-hygiene checks passed. The independent audit, 21 mock scenarios, repository suites, and owner manual checks were not repeated for this documentation-only checkpoint.
