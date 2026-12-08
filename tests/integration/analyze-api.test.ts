@@ -58,6 +58,7 @@ async function expectError(response: Response, status: number, code: string) {
 
 beforeEach(() => {
   vi.stubEnv("ANALYSIS_MODE", undefined);
+  vi.stubEnv("ANALYSIS_PROVIDER", undefined);
   vi.stubEnv("OPENAI_API_KEY", "test-placeholder");
   vi.stubEnv("OPENAI_ANALYSIS_MODEL", "test-model");
   vi.stubGlobal("fetch", outbound);
@@ -182,6 +183,27 @@ it("returns service unavailable without approved evidence or a valid provider co
   authorizeMockEvidence();
   vi.stubEnv("OPENAI_API_KEY", "");
   await expectError(await controlled(request(text)), 503, "SERVICE_UNAVAILABLE");
+  expect(sdk.construct).not.toHaveBeenCalled();
+});
+
+it.each(["gemini", "", "unknown"])("fails closed with server provider selection %j", async (provider) => {
+  authorizeMockEvidence();
+  vi.stubEnv("ANALYSIS_PROVIDER", provider);
+  vi.stubEnv("GEMINI_API_KEY", "synthetic-gemini-key");
+  vi.stubEnv("GEMINI_ANALYSIS_MODEL", "gemini-3.1-flash-lite");
+
+  await expectError(await POST(request(text)), 503, "SERVICE_UNAVAILABLE");
+  await expectError(await controlled(request(text)), 503, "SERVICE_UNAVAILABLE");
+  await expectError(await controlled(request({ ...text, provider: "openai" })), 400, "INVALID_INPUT");
+  expect(sdk.construct).not.toHaveBeenCalled();
+});
+
+it("serves the production demo with no provider credentials", async () => {
+  vi.stubEnv("ANALYSIS_MODE", "demo");
+  vi.stubEnv("ANALYSIS_PROVIDER", "gemini");
+  vi.stubEnv("GEMINI_API_KEY", undefined);
+  vi.stubEnv("OPENAI_API_KEY", undefined);
+  await expectError(await POST(request(text)), 422, "CONTENT_UNAVAILABLE");
   expect(sdk.construct).not.toHaveBeenCalled();
 });
 

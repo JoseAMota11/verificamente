@@ -69,6 +69,8 @@ Branch `feat/03-verification`; gate G03. Backend/AI + frontend integration.
 
 G03: all three reviewed demo examples work with correct score and matching input; unknown content not fabricated; errors handled; mocked AI adapter tests pass; controlled real provider test only with credentials/permission and record if not run. No unreviewed clinical content publicly represented as valid. Stop.
 
+The owner authorized a bounded follow-up to T026 after the E03 merge to evaluate Gemini with mocked, synthetic inputs. See [TECHNICAL_SPEC.md §6](TECHNICAL_SPEC.md#gemini-candidate-evaluation) and the [evaluation checkpoint](PROJECT_STATUS.md#gemini-provider-evaluation--2026-12-08). Provider selection and controlled live verification remain under B05. This checkpoint does not reopen the historical G03 technical verdict or start E04.
+
 ## E04 — Education and orientation
 
 Branch `feat/04-education`; gate G04. Content + frontend.

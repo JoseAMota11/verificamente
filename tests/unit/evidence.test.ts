@@ -1,11 +1,22 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import catalogData from "@/data/evidence/catalog.json";
+import reviewedExamples from "@/data/examples/reviewed.json";
 import { loadApprovedEvidence, loadEvidenceCatalog, selectApprovedEvidence, validateEvidenceCatalog } from "@/lib/evidence/catalog";
 import referenceData from "../fixtures/evidence/reference-cases.json";
 import { referenceSuite } from "../fixtures/evidence/reference-cases";
 
 describe("evidence catalog", () => {
+  it("keeps the Gemini evaluation baseline in the draft-only production state", () => {
+    const { criteria } = loadEvidenceCatalog();
+    const approved = loadApprovedEvidence();
+    expect(criteria).toHaveLength(18);
+    expect(criteria.every(({ reviewStatus }) => reviewStatus === "draft")).toBe(true);
+    expect(approved.criteria).toEqual([]);
+    expect(approved.sources).toEqual([]);
+    expect(reviewedExamples).toEqual([]);
+  });
+
   it("loads verified sources for each in-scope topic and keeps drafts and contextual criteria out of analysis", () => {
     const { criteria, sources, evidenceVersion } = loadEvidenceCatalog();
     expect(new Set(criteria.map(({ topic }) => topic))).toEqual(new Set([

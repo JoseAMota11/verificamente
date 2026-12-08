@@ -23,7 +23,7 @@ flowchart TD
   T[Local authorized transcription script] --> D
 ```
 
-The local script produces a transcript for review and fixture preparation; no arbitrary URL audio fetching or upload endpoint. The provider never computes the final percentage. Use one provider integration, not a fallback chain.
+The local script produces a transcript for review and fixture preparation; no arbitrary URL audio fetching or upload endpoint. The provider never computes the final percentage. OpenAI is the approved E03 technical integration, with live execution disabled. Gemini is a server-only candidate for a separate controlled evaluation. There is no runtime provider fallback.
 
 ## 2. Target repository layout
 
@@ -166,12 +166,27 @@ E00 creates `.env.example` with placeholder values, no real key:
 
 ```dotenv
 ANALYSIS_MODE=demo
+ANALYSIS_PROVIDER=openai
 OPENAI_API_KEY=
 OPENAI_ANALYSIS_MODEL=
 OPENAI_TRANSCRIPTION_MODEL=
+GEMINI_API_KEY=
+GEMINI_ANALYSIS_MODEL=gemini-3.1-flash-lite
 ```
 
 Choose concrete supported model identifiers at E03 after checking documentation and owner budget. Keep server-only; do not use NEXT_PUBLIC_ for secrets. Demo build and tests must run without credentials. Proposed operational limits: URL 2,048 chars; text 5,000 chars; 20 distinct claims maximum; 60s upper request budget subject to current Vercel runtime limits; one in-flight request per form; live limit 5 requests per IP/10 minutes. Enforce body limit before expensive processing, shorter provider timeout within actual hosting budget and reasonable token ceilings. Do not implement unreliable process-local rate limiting for serverless as production protection. Live public mode requires verified distributed/platform rate limit, spending enforcement/alerts and owner approval; if unavailable, keep AI off publicly. No added infrastructure for demo.
+
+### Gemini candidate evaluation
+
+`ANALYSIS_PROVIDER` is server-owned and defaults to `openai` when unset for E03 compatibility. Explicit `gemini`, empty and unknown values fail closed on the application analysis path. The route has live authorization disabled independently of configuration. The isolated `requestGeminiAnalysis` adapter requires explicit `ANALYSIS_MODE=ai`, `ANALYSIS_PROVIDER=gemini`, a server key and a configured model. No application route or CLI imports it. Environment settings alone cannot send submitted content to Gemini or enable a live evaluation.
+
+The candidate uses the Gemini Developer API's `generateContent` endpoint via the official `@google/genai` Node SDK. Its JSON Schema uses the existing strict Zod schema with the top-level dialect marker removed. The original schema validates decoded output before domain processing. Instructions and submitted text occupy distinct roles. The request allows one candidate, up to 4,096 output tokens and 30 seconds, propagates caller cancellation and uses one attempt with a fixed HTTPS origin and redirects disabled. The adapter requires a completed text candidate and rejects prompt/candidate blocks, incomplete output and schema violations using the E03 sanitized error contract. Provider quota and upstream failures map to `PROVIDER_ERROR`; application abuse limits are a separate B05 control. Trusted sources, evidence versions, review state and calculation remain owned by the server verification pipeline.
+
+### Candidate privacy and B05
+
+An initial free-tier evaluation requires a separately authorized, isolated runner with a fixed synthetic, non-sensitive input inventory. Do not submit private WhatsApp messages, personal health information, confidential information or identifiable user data. A client acknowledgment does not authorize submission. Google may use unpaid inputs and outputs for product improvement and human review, and the service has separate abuse-monitoring retention. The free tier is not privacy-equivalent to the existing OpenAI integration. Authorized educational material also requires terms and privacy review before any future provider submission. See [the compatibility assessment and evaluation criteria](PROJECT_STATUS.md#gemini-provider-evaluation--2026-12-08).
+
+B05 requires owner authorization, provider/model selection, applicable terms and privacy review, consent and content authorization where required, server-only credentials, verified account eligibility, a bounded budget with spend controls, operational rate limits and controlled verification. Default demo access is independent of these controls. The Gemini candidate does not authorize a change to the reviewed evidence or fixture inventories.
 
 ## 7. Security and privacy
 

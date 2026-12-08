@@ -1,28 +1,16 @@
 import "server-only";
 import OpenAI from "openai";
+import { ProviderError } from "./analysis-provider.ts";
 
-type ProviderErrorCode = "SERVICE_UNAVAILABLE" | "ANALYSIS_TIMEOUT" | "ANALYSIS_CANCELLED" | "PROVIDER_ERROR";
-type ProviderFailure = "failed" | "refused" | "invalid_output";
-
-export class ProviderError extends Error {
-  readonly code: ProviderErrorCode;
-  readonly reason?: ProviderFailure;
-
-  constructor(code: ProviderErrorCode, reason?: ProviderFailure) {
-    super(code);
-    this.code = code;
-    this.reason = reason;
-    this.name = "ProviderError";
-  }
-}
+export { ProviderError } from "./analysis-provider.ts";
 
 const TIMEOUT_MS = 30_000;
 
 export function createOpenAIClient(purpose: "analysis" | "transcription") {
-  const { ANALYSIS_MODE, OPENAI_API_KEY, OPENAI_ANALYSIS_MODEL, OPENAI_TRANSCRIPTION_MODEL } = process.env;
+  const { ANALYSIS_MODE, ANALYSIS_PROVIDER, OPENAI_API_KEY, OPENAI_ANALYSIS_MODEL, OPENAI_TRANSCRIPTION_MODEL } = process.env;
   const apiKey = OPENAI_API_KEY?.trim();
   const model = (purpose === "analysis" ? OPENAI_ANALYSIS_MODEL : OPENAI_TRANSCRIPTION_MODEL)?.trim();
-  if ((purpose === "analysis" && ANALYSIS_MODE !== "ai")
+  if ((purpose === "analysis" && (ANALYSIS_MODE !== "ai" || (ANALYSIS_PROVIDER ?? "openai") !== "openai"))
       || !apiKey || !/^[\x21-\x7e]+$/.test(apiKey)
       || !model || !/^[a-zA-Z0-9][a-zA-Z0-9_.:-]*$/.test(model)) {
     throw new ProviderError("SERVICE_UNAVAILABLE");

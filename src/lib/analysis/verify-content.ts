@@ -21,7 +21,7 @@ const explanations = {
   insufficient_context: { status: "INSUFFICIENT_EVIDENCE", text: "El contexto disponible es insuficiente para interpretar la afirmación." },
 } as const satisfies Record<string, { status: ClaimStatus; text: string }>;
 
-const providerOutputSchema = z.strictObject({
+export const providerOutputSchema = z.strictObject({
   limitExceeded: z.boolean(),
   claims: z.array(z.strictObject({
     start: z.int().nonnegative(),

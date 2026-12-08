@@ -2,13 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { zodTextFormat } from "openai/helpers/zod";
 import { createOpenAIClient, ProviderError, runProviderRequest } from "./openai-client";
-
-type StructuredAnalysisInput<Schema extends z.ZodObject> = {
-  instructions: string;
-  content: string;
-  schema: Schema;
-  signal?: AbortSignal;
-};
+import type { StructuredAnalysisInput } from "./analysis-provider";
 
 const outputItem = z.looseObject({ type: z.string() });
 const responseEnvelope = z.object({ status: z.string(), output: z.array(outputItem) });
