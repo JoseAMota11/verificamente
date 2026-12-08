@@ -2,7 +2,7 @@
 
 ## 1. Architecture and stack
 
-One modular Next.js application on Vercel, with App Router, React, strict TypeScript, Tailwind CSS, selected shadcn/ui primitives, Lucide as supporting iconography, custom SVG/CSS visuals, Fraunces + Geist Sans, Zod, official OpenAI Node SDK, Vitest, Playwright, GitHub Actions and npm. Use stable mutually compatible versions at E00; record actual installed versions and Node runtime in README/package metadata and commit package-lock.json. No experimental dependencies. Verify current official provider/runtime documentation when integrating. No database, external backend, vector index, Python service, Docker or orchestration framework.
+One modular Next.js application on Vercel, with App Router, React, strict TypeScript, Tailwind CSS, selected shadcn/ui primitives, Lucide as supporting iconography, custom SVG/CSS visuals, Fraunces + Geist Sans, Zod, official Google Gen AI Node SDK, Vitest, Playwright, GitHub Actions and npm. Use stable mutually compatible versions at E00; record actual installed versions and Node runtime in README/package metadata and commit package-lock.json. No experimental dependencies. Verify current official provider/runtime documentation when integrating. No database, external backend, vector index, Python service, Docker or orchestration framework.
 
 Server Components by default; client components only for interactive UI. Use Node runtime for provider calls, server-only modules for secrets/catalog access, and a single Route Handler for analysis. The catalog is small, version-controlled JSON. Keep deterministic domain functions independent of React/provider. Never trust client-side validation alone.
 
@@ -13,17 +13,17 @@ flowchart TD
   A --> I[Validate and resolve input]
   I --> D[Demo fixture adapter]
   I --> L[Authorized AI text adapter]
-  L --> P[OpenAI structured output]
+  L --> P[Gemini structured output]
   L --> E[Approved evidence catalog]
   D --> C[Validated claims]
   P --> C
   E --> C
   C --> S[Deterministic scoring]
   S --> V
-  T[Local authorized transcription script] --> D
+  T[Offline transcript preparation and human review] --> D
 ```
 
-The local script produces a transcript for review and fixture preparation; no arbitrary URL audio fetching or upload endpoint. The provider never computes the final percentage. OpenAI is the approved E03 technical integration, with live execution disabled. Gemini is a server-only candidate for a separate controlled evaluation. There is no runtime provider fallback.
+The offline workflow supplies reviewed transcripts for fixture preparation. The app has no media upload or arbitrary URL fetching. The server computes the final percentage. The owner selected Google Gemini for text analysis. Public live execution is disabled.
 
 ## 2. Target repository layout
 
@@ -57,7 +57,7 @@ verificamente/
 │   ├── icons/
 │   ├── patterns/
 │   └── examples/
-├── scripts/transcribe-example.ts
+├── scripts/validate-example-media.ts
 ├── src/
 │   ├── app/
 │   │   ├── layout.tsx
@@ -149,7 +149,7 @@ Zero relevant claims is HTTP 200 with empty claims and null percentages; not an 
 
 ### Deterministic claim spans
 
-The owner authorized this refinement after the [controlled Gemini evaluation](PROJECT_STATUS.md#live-evaluation-completion-after-direct-owner-authorization). Both adapters use a shared strict proposal schema. The provider supplies a verbatim `originalText` quotation and the existing classification and evidence fields. Provider-supplied position fields are outside the schema and cause rejection.
+The owner authorized this refinement after the [controlled Gemini evaluation](PROJECT_STATUS.md#live-evaluation-completion-after-direct-owner-authorization). The Gemini adapter uses the strict proposal schema. The provider supplies a verbatim `originalText` quotation and the existing classification and evidence fields. Provider-supplied position fields are outside the schema and cause rejection.
 
 The server analyzes the original decoded text field, preserving its whitespace and Unicode composition. Demo fixture comparison retains its existing outer-whitespace trim. The server requires well-formed source text and nonblank, well-formed quotations. It finds exactly one literal occurrence of each quotation, counting overlapping occurrences when checking uniqueness. The server computes zero-based UTF-16 start and exclusive end offsets, confirms the slice against the exact quotation, and retains the trusted internal position and `claim-<start>-<end>` ID format.
 
@@ -168,35 +168,35 @@ Missing key or invalid config must not cause hidden fallback to an unrelated dem
 
 E03 consumes `loadApprovedEvidence()` from `src/lib/evidence/catalog.ts` on the Node server. It validates the bundled catalog and returns `{ evidenceVersion, criteria, sources }` for approved clinical evidence. Reject invalid or out-of-topic criterion IDs when validating classifications. Resolve result sources through each accepted criterion's `sourceIds` and the server-returned sources, and propagate the catalog version. An empty approved catalog prevents assessed classifications. E03 still needs reviewed, authorized fixture inputs and results before enabling prepared demo examples. The E02 synthetic reference suite is limited to tests. The project build command verifies catalog and reference fixture contracts before compiling the app.
 
-Local script `scripts/transcribe-example.ts`: accepts a local authorized media/audio path (convert locally to supported audio when needed), validates type/size against current provider requirements, sends only authorized content, saves the draft transcript to an explicitly selected local path outside public assets by default. Never log full transcript or upload private material. Record fixture provenance and review manually. No ffmpeg/yt-dlp dependency in deployed app.
+### Offline transcript preparation
+
+1. Confirm and record owner authorization and permission to use the local media, prepare a transcript, and publish the reviewed educational example. Establish the media provenance and permitted publication scope before processing. Exclude personal identifiers, private messages and clinical histories. Keep the source file in private local storage outside the checkout.
+2. Run `npm run validate:example-media -- --authorized <local-media>`. The check accepts regular local files up to 25,000,000 bytes with a supported extension and matching container header (FLAC, MP3, MPGA, MPEG, MP4, M4A, OGG, WAV, WebM). Confirm the media decodes in the offline tool. The CLI reads only the local file, writes no output file, and reports neither its path nor contents.
+3. Transcribe manually or use an externally installed Whisper-compatible tool with a local model, local decoding and network access disabled. Use a fresh, access-restricted output path outside the repository and public assets. Keep source media, drafts, and full transcript logs out of Git. Record the preparation method and, if applicable, tool and model versions.
+4. A human compares the transcript to the source and corrects errors or flags unresolved ambiguity. Ingest only the authorized, reviewed material under the existing fixture schema. Record media provenance, permission, extraction method, reviewer decision/date/reference, reviewed claims and approved evidence. [Reviewed-example methodology](EVIDENCE_METHODOLOGY.md#6-demo-fixtures-and-validation-workflow)
+
+The validator and documented workflow support offline fixture preparation. Actual transcription and transcript fidelity remain unverified until an authorized video has been transcribed and reviewed. Automated transcription of submitted media in the application remains unimplemented. The academic URL-to-transcript requirement and the prototype limitation remain documented in [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) and [PROJECT_SCOPE.md](PROJECT_SCOPE.md).
 
 ## 6. Configuration and limits
 
-E00 creates `.env.example` with placeholder values, no real key:
-
 ```dotenv
 ANALYSIS_MODE=demo
-ANALYSIS_PROVIDER=openai
-OPENAI_API_KEY=
-OPENAI_ANALYSIS_MODEL=
-OPENAI_TRANSCRIPTION_MODEL=
 GEMINI_API_KEY=
-GEMINI_ANALYSIS_MODEL=gemini-3.1-flash-lite
 ```
 
-Choose concrete supported model identifiers at E03 after checking documentation and owner budget. Keep server-only; do not use NEXT_PUBLIC_ for secrets. Demo build and tests must run without credentials. Proposed operational limits: URL 2,048 chars; text 5,000 chars; 20 distinct claims maximum; 60s upper request budget subject to current Vercel runtime limits; one in-flight request per form; live limit 5 requests per IP/10 minutes. Enforce body limit before expensive processing, shorter provider timeout within actual hosting budget and reasonable token ceilings. Do not implement unreliable process-local rate limiting for serverless as production protection. Live public mode requires verified distributed/platform rate limit, spending enforcement/alerts and owner approval; if unavailable, keep AI off publicly. No added infrastructure for demo.
+The key is optional for demo, build and tests. Keep it server-only, without a `NEXT_PUBLIC_` prefix. Operational boundaries are 2,048 characters for URLs, 5,000 for text, 20 distinct claims and a 60-second upper request budget. The endpoint enforces the body limit before analysis. Future live activation requires effective rate limits across instances, enforced spending controls and owner approval.
 
-### Gemini candidate evaluation
+### Gemini analysis and authorization
 
-`ANALYSIS_PROVIDER` is server-owned and defaults to `openai` when unset for E03 compatibility. Explicit `gemini`, empty and unknown values fail closed on the application analysis path. The route has live authorization disabled independently of configuration. The isolated `requestGeminiAnalysis` adapter requires explicit `ANALYSIS_MODE=ai`, `ANALYSIS_PROVIDER=gemini`, a server key and a configured model. No application route or CLI imports it. Environment settings alone cannot send submitted content to Gemini or enable a live evaluation.
+`gemini-3.5-flash-lite` is the single model fixed in server code. The server-only handler uses the Gemini adapter after server-owned authorization, text-input and mode checks. The published route passes `controlledAnalysisAuthorized: false`. Environment variables, keys, request bodies and query parameters cannot change the authorization. A server-side analysis dependency can be injected for isolated tests. An empty approved evidence catalog also prevents the verification engine from contacting the provider. [Google model documentation](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite)
 
-The candidate uses the Gemini Developer API's `generateContent` endpoint via the official `@google/genai` Node SDK. Its JSON Schema uses the existing strict Zod schema with the top-level dialect marker removed. The original schema validates decoded output before domain processing. Instructions and submitted text occupy distinct roles. The request allows one candidate, up to 4,096 output tokens and 30 seconds, propagates caller cancellation and uses one attempt with a fixed HTTPS origin and redirects disabled. The adapter requires a completed text candidate and rejects prompt/candidate blocks, incomplete output and schema violations using the E03 sanitized error contract. Provider quota and upstream failures map to `PROVIDER_ERROR`; application abuse limits are a separate B05 control. Trusted sources, evidence versions, review state and calculation remain owned by the server verification pipeline.
+The adapter uses the Gemini Developer API's `generateContent` endpoint via the official `@google/genai` Node SDK. Its JSON Schema is derived from the existing strict Zod schema with the top-level dialect marker removed. The original schema validates decoded output before domain processing. Instructions and submitted text occupy distinct roles. The request allows one candidate, up to 4,096 output tokens and 30 seconds, propagates caller cancellation and uses one attempt with a fixed HTTPS origin and redirects disabled. There is no fallback model or provider. The adapter requires a completed text candidate and rejects prompt/candidate blocks, incomplete output and schema violations using the E03 sanitized error contract. Provider quota and upstream failures map to `PROVIDER_ERROR`. Trusted sources, evidence versions, UTF-16 span resolution and scoring remain owned by the server verification pipeline.
 
-### Candidate privacy and B05
+### Privacy and B05
 
-An initial free-tier evaluation requires a separately authorized, isolated runner with a fixed synthetic, non-sensitive input inventory. Do not submit private WhatsApp messages, personal health information, confidential information or identifiable user data. A client acknowledgment does not authorize submission. Google may use unpaid inputs and outputs for product improvement and human review, and the service has separate abuse-monitoring retention. The free tier is not privacy-equivalent to the existing OpenAI integration. Authorized educational material also requires terms and privacy review before any future provider submission. See [the compatibility assessment and evaluation criteria](PROJECT_STATUS.md#gemini-provider-evaluation--2026-12-08).
+Unpaid Gemini inputs and outputs may be used for product improvement and processed by human reviewers under the applicable terms. Provider abuse-monitoring retention must be assessed separately from application storage. Do not submit personal, sensitive or confidential material, including private WhatsApp messages and personal health information. Assess applicable eligibility and terms, including age and regional restrictions, before any further use. A client acknowledgment cannot authorize provider submission. [Gemini API terms](https://aistudio.google.com/docs/terms)
 
-B05 requires owner authorization, provider/model selection, applicable terms and privacy review, consent and content authorization where required, server-only credentials, verified account eligibility, a bounded budget with spend controls, operational rate limits and controlled verification. Default demo access is independent of these controls. The Gemini candidate does not authorize a change to the reviewed evidence or fixture inventories.
+B05 remains open after technical model selection. It requires explicit owner authorization, verified account eligibility and terms, privacy and consent review, content authorization, server-only credentials, cross-instance abuse controls, enforcement of the USD 0 expenditure target, and controlled verification against approved material. Professional evidence and reviewed examples depend on B02 and B03. Demo access is independent of live controls.
 
 ## 7. Security and privacy
 
@@ -210,4 +210,4 @@ B05 requires owner authorization, provider/model selection, applicable terms and
 
 ## 8. CI and deployment
 
-GitHub Actions on PRs and main: npm ci, lint, typecheck, unit/integration tests, build, Playwright smoke/E2E with demo configuration. Use current supported Node LTS compatible with Next/Vercel; record exact version. No provider network calls in CI. Configure stable npm scripts `lint`, `typecheck`, `test` (non-watch), `build`, `test:e2e`. Use branch protection where available; otherwise enforce manual gate. Vercel preview for branches once authorized; main production only after approved gates. Configure default demo env in both. Noncommercial Vercel Hobby is planned subject to actual terms/quotas; subdomain vercel.app; no mandatory paid infrastructure. Optional AI experimentation target USD 5–10, not a cap or quote. No secrets in PR logs. Verify preview and deployed demo after release. No claim of a deployed URL until actually provided.
+GitHub Actions on PRs and main: npm ci, lint, typecheck, unit/integration tests, build, Playwright smoke/E2E with demo configuration. Use current supported Node LTS compatible with Next/Vercel; record exact version. No provider network calls in CI. Configure stable npm scripts `lint`, `typecheck`, `test` (non-watch), `build`, `test:e2e`. Use branch protection where available; otherwise enforce manual gate. Vercel preview for branches once authorized; main production only after approved gates. Configure default demo env in both. Noncommercial Vercel Hobby is planned subject to actual terms/quotas; subdomain vercel.app; no mandatory paid infrastructure. The approved infrastructure and provider expenditure target is USD 0. No secrets in PR logs. Verify preview and deployed demo after release. No claim of a deployed URL until actually provided.

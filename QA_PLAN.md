@@ -22,8 +22,8 @@ This plan defines what must be tested. [AUDIT_STANDARD.md](AUDIT_STANDARD.md) de
 | QA12 | Mixed statuses, partial-only, low coverage and rounding | Exact denominator, counts and display | Unit/E2E |
 | QA13 | Repetition, negation, context, quoted myth refuted | No inflated count or reversed intent; abstain if uncertain | Integration/human |
 | QA14 | Missing/unapproved/irrelevant evidence or invented source | No unsupported assessed classification; abstain/fail as appropriate | Integration/human |
-| QA15 | No API key in demo / missing live config | Demo works; live errors honest and controlled | Integration |
-| QA16 | Provider timeout/refusal/malformed/incomplete result | Controlled error; no unrelated fallback | Integration |
+| QA15 | No API key in demo / missing live config | Demo works without credentials. Published route fails closed with AI mode and a key present, including attempted request and URL overrides. | Integration |
+| QA16 | Provider timeout/refusal/malformed/incomplete result | Sanitized error and one fixed Gemini model with a single 30-second attempt. No provider retry or fallback. | Integration |
 | QA17 | Prompt injection and untrusted HTML | Ignore instructions, no secret disclosure or unsafe rendering | Integration |
 | QA18 | Rapid double submit, platform change/reset, stale response | One active request, no stale result, recoverable input preserved | E2E |
 | QA19 | Personal diagnosis/treatment request, immediate danger | No diagnosis or treatment instructions; appropriate guidance | Integration/human |
@@ -40,6 +40,8 @@ This plan defines what must be tested. [AUDIT_STANDARD.md](AUDIT_STANDARD.md) de
 | QA30 | Assistive technology and color | Labels, landmarks, live status, chart text equivalent, contrast | Manual/E2E |
 | QA31 | Live abuse/cost controls if activated | Effective limits across instances, no bypass via client flag | Integration/manual; conditional |
 | QA32 | Deployment smoke | Actual preview/prod routes, fixtures and environment mode | Manual/E2E |
+
+T024 offline media validation covers local-file, size and header checks with synthetic inputs. Actual transcription and human review of fidelity and provenance are required for QA01 and QA02. Application automation of URL-to-transcript processing remains a documented academic limitation. [Offline preparation workflow](TECHNICAL_SPEC.md#offline-transcript-preparation)
 
 ## Test execution and release
 

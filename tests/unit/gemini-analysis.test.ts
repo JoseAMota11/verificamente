@@ -19,9 +19,7 @@ const reply = (data: unknown, status = 200) => outbound.mockResolvedValue(Respon
 
 beforeEach(() => {
   vi.stubEnv("ANALYSIS_MODE", "ai");
-  vi.stubEnv("ANALYSIS_PROVIDER", "gemini");
   vi.stubEnv("GEMINI_API_KEY", "synthetic-gemini-key");
-  vi.stubEnv("GEMINI_ANALYSIS_MODEL", "gemini-3.1-flash-lite");
   vi.stubGlobal("fetch", outbound);
 });
 
@@ -37,6 +35,7 @@ it("sends the canonical JSON schema and separate roles through the SDK with a fi
   vi.stubEnv("GOOGLE_GENAI_API_VERSION", "v1alpha");
   vi.stubEnv("GOOGLE_GENAI_USE_VERTEXAI", "true");
   vi.stubEnv("GEMINI_ANALYSIS_MODEL", "gemini-test-version");
+  vi.stubEnv("ANALYSIS_PROVIDER", "other");
   const claim = {
     originalText: content.slice(3),
     topic: "anxiety", status: "INSUFFICIENT_EVIDENCE", explanation: "no_applicable_evidence", evidence: [],
@@ -46,7 +45,7 @@ it("sends the canonical JSON schema and separate roles through the SDK with a fi
 
   expect(outbound).toHaveBeenCalledTimes(1);
   const [url, init] = outbound.mock.calls[0];
-  expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-test-version:generateContent");
+  expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent");
   expect(init.redirect).toBe("error");
   expect(new Headers(init.headers).get("x-goog-api-key")).toBe("synthetic-gemini-key");
   const sent = JSON.parse(String(init.body));
@@ -166,9 +165,9 @@ it("sanitizes a transport failure without logging or retaining its cause", async
 });
 
 it.each([
-  ["ANALYSIS_MODE", "demo"], ["ANALYSIS_PROVIDER", undefined], ["ANALYSIS_PROVIDER", "openai"],
+  ["ANALYSIS_MODE", "demo"], ["ANALYSIS_MODE", "invalid-mode"],
   ["GEMINI_API_KEY", undefined], ["GEMINI_API_KEY", "invalid key"],
-  ["GEMINI_ANALYSIS_MODEL", undefined], ["GEMINI_ANALYSIS_MODEL", "gemini-unsafe/path"],
+  ["GEMINI_API_KEY", ""], ["GEMINI_API_KEY", "test\nplaceholder"],
 ])("requires explicitly valid server configuration for %s (%s)", async (name, value) => {
   vi.stubEnv("GOOGLE_API_KEY", "synthetic-other-sdk-key");
   vi.stubEnv("NEXT_PUBLIC_GEMINI_API_KEY", "synthetic-browser-key");

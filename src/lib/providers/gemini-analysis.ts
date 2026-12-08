@@ -3,6 +3,7 @@ import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { ProviderError, type StructuredAnalysisInput } from "./analysis-provider";
 
+const model = "gemini-3.5-flash-lite";
 const origin = "https://generativelanguage.googleapis.com";
 const unspecifiedBlockReasons = new Set(["BLOCK_REASON_UNSPECIFIED", "BLOCKED_REASON_UNSPECIFIED"]);
 const refusedFinishReasons = new Set([
@@ -26,15 +27,13 @@ const contentSchema = z.object({
   })).min(1),
 });
 
-/** Candidate for a separately authorized synthetic evaluation. The analysis route does not import this adapter. */
+/** Server-only transport. The caller must independently authorize controlled analysis. */
 export async function requestGeminiAnalysis<Schema extends z.ZodObject>(
   input: StructuredAnalysisInput<Schema>,
 ): Promise<{ untrustedOutput: z.output<Schema> }> {
-  const { ANALYSIS_MODE, ANALYSIS_PROVIDER, GEMINI_API_KEY, GEMINI_ANALYSIS_MODEL } = process.env;
+  const { ANALYSIS_MODE, GEMINI_API_KEY } = process.env;
   const apiKey = GEMINI_API_KEY?.trim();
-  const model = GEMINI_ANALYSIS_MODEL?.trim();
-  if (ANALYSIS_MODE !== "ai" || ANALYSIS_PROVIDER !== "gemini"
-      || !apiKey || !/^[\x21-\x7e]+$/.test(apiKey) || !model || !/^gemini-[a-z0-9][a-z0-9.-]*$/.test(model)) {
+  if (ANALYSIS_MODE !== "ai" || !apiKey || !/^[\x21-\x7e]+$/.test(apiKey)) {
     throw new ProviderError("SERVICE_UNAVAILABLE");
   }
 

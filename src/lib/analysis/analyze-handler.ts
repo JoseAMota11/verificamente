@@ -1,9 +1,10 @@
 import "server-only";
 import type { AnalysisResult, AnalyzeError } from "../../types/analysis";
-import { ProviderError } from "../providers/openai-client";
+import { ProviderError } from "../providers/analysis-provider";
+import { requestGeminiAnalysis } from "../providers/gemini-analysis";
 import { validateAnalyzeRequest } from "../validation/analyze-request";
 import { resolveDemoAnalysis } from "./demo";
-import { ClaimLimitError, verifyContent } from "./verify-content";
+import { ClaimLimitError, verifyContent, type RequestAnalysis } from "./verify-content";
 
 // Accommodates 5,000 UTF-16 code units even when every unit is escaped as \uXXXX.
 export const MAX_ANALYZE_BODY_BYTES = 32 * 1024;
@@ -67,7 +68,10 @@ async function readJson(request: Request, signal: AbortSignal) {
 }
 
 /** Authorization is fixed by server wiring, independently of mode, credentials and request fields. */
-export function createAnalyzeHandler({ controlledAnalysisAuthorized = false } = {}) {
+export function createAnalyzeHandler({
+  controlledAnalysisAuthorized = false,
+  requestAnalysis = requestGeminiAnalysis,
+}: { controlledAnalysisAuthorized?: boolean; requestAnalysis?: RequestAnalysis } = {}) {
   return async function analyze(request: Request): Promise<Response> {
     const signal = AbortSignal.any([request.signal, AbortSignal.timeout(60_000)]);
     try {
@@ -89,7 +93,7 @@ export function createAnalyzeHandler({ controlledAnalysisAuthorized = false } = 
         content: input.request.content,
         inputOrigin: input.request.platform === "whatsapp" ? "text" : "transcript",
         signal,
-      });
+      }, requestAnalysis);
       signal.throwIfAborted();
       return json(result);
     } catch (error) {

@@ -7,7 +7,7 @@ Planning baseline: 2026-12-08.
 - Product planning direction: owner agreed to the technical proposal and emphasized original art direction.
 - Workspace: local WSL checkout. The branch started with a clean working tree.
 - Repository: public `JoseAMota11/verificamente`, verified against GitHub's repository API. The local fetch and push remote is `https://github.com/JoseAMota11/verificamente.git`.
-- Current work: **Gemini provider evaluation**, a bounded follow-up to integrated E03. E04 is outside this assignment. Qualified Psychology review, authorized examples and live AI authorization remain open.
+- Current work: **Gemini provider consolidation**, a bounded follow-up to integrated E03. E04 is outside this assignment. Qualified Psychology review, authorized examples and live AI authorization remain open.
 - E00 merged to `main` through pull request #1 as merge commit `304b57d344634ec5436c74034fe85013aa695bd5`. The tip of the merged branch was `9364e0d`.
 - E01 baseline: `main` and `origin/main` at `304b57d`, verified with a clean working tree before branching.
 - E03-A baseline: clean `main`, `HEAD`, local `origin/main` and GitHub `refs/heads/main` at `f5b17e3c1d4e3e5c568cfb672d7a2a6580c06aa9` before branching to `feat/03-verification`.
@@ -41,7 +41,8 @@ Planning baseline: 2026-12-08.
 | D12 | All independent reviewers follow [AUDIT_STANDARD.md](AUDIT_STANDARD.md) v1.0. [QA_PLAN.md](QA_PLAN.md) defines required tests and the active stage defines acceptance. Owner approval and required hosted CI verification remain separate from audit verdicts. | Owner adopted 2026-12-08. E00 requires hosted CI verification before G00 approval. |
 | D13 | The creative proposal at `7561d3e` is approved, including concept, palette and token deviations, illustration and icon family, page compositions and provisional copy. The owner selected logo direction A («Filtro V»). | Owner decision 2026-12-08 (E01-D closure). |
 | D14 | The E01-D copy accuracy changes and the corrected links to the educational pieces are approved. The jsx-a11y and React lint gap is temporarily accepted as OBS-E01-01. `@axe-core/playwright` is accepted as a partial compensating control. It does not replace static lint rules or manual accessibility verification. | Owner decision 2026-12-08 (E01-D closure). |
-| D15 | Evaluate Gemini as the preferred candidate for a zero-recurring-cost prototype. Use synthetic, mocked inputs for implementation and retain OpenAI pending provider selection. | Owner authorization for the bounded E03 follow-up. Provider selection and controlled live authorization are pending. |
+| D15 | Evaluate Gemini as the preferred candidate for a zero-recurring-cost prototype. Use synthetic, mocked inputs for implementation and retain OpenAI pending provider selection. | Owner authorization for the bounded E03 evaluation. Superseded for technical selection and transcription by D16. |
+| D16 | Select Google Gemini with `gemini-3.5-flash-lite` as the sole intended text analysis model. Retire OpenAI and adopt offline transcript preparation with human review. Maintain credential-free public demo and a USD 0 infrastructure and provider expenditure target. | Owner approved 2026-12-08. Scientific and public live approvals remain pending. |
 
 ## Open dependencies
 
@@ -51,7 +52,7 @@ Planning baseline: 2026-12-08.
 | B02 | Qualified Psychology reviewer and approval records | Academic group / reviewer | Not supplied |
 | B03 | Authorized videos/text and reviewed transcripts/examples | Group + reviewer | Not supplied |
 | B04 | Current authorized INTEC orientation services | Group | Not confirmed |
-| B05 | Live authorization, provider/model selection, eligibility and terms, privacy and consent, server-only credentials, budget and spending controls, operational rate limits and controlled verification | Owner + backend | OPEN / BLOCKED. Demo is independent. |
+| B05 | Live authorization, eligibility and terms, privacy and consent, content authorization, server-only credentials, enforced USD 0 spend, cross-instance abuse controls and controlled verification against approved material | Owner + backend | OPEN / BLOCKED. The technical provider and model are selected. Demo is independent. |
 | B06 | Final logo, illustrations, visual approvals | Frontend/UX + owner | Creative proposal and logo direction A approved. Owner visual verification passed at G01. |
 | B07 | Repository/remote and Vercel configuration | Owner + Lead | GitHub repository and `main` verified. Vercel configuration and deployment pending E06 authorization. |
 
@@ -765,3 +766,40 @@ Scores below show unsupported percentage / coverage. Rejected proposals have no 
 | Full repository suite, build and manual browser/assistive-technology checks | NOT RUN for this documentation and evaluation checkpoint. Prior independent results are recorded above. Owner-led assistive-technology checks remain scheduled for E05. |
 
 **Independent review handoff.** The implementation audit is complete at the candidate SHA. AGY may review the evaluation record and its scope under [AUDIT_STANDARD.md](AUDIT_STANDARD.md), [QA_PLAN.md](QA_PLAN.md) and the [E03 gate](IMPLEMENTATION_PLAN.md#e03--verification-engine) through the owner handoff. No independent verdict on the second live evaluation is recorded here. Owner decision on the technical candidate remains pending.
+
+
+### Gemini provider consolidation checkpoint — 2026-12-08
+
+**Scope.** E03 follow-up under D16 on `feat/gemini-provider`, from `084f50728de2fafde60c186155d3d2b5552743db` over approved main `59ed8b74dd3558d59c364008b4873e9acb23db1f`. Independent implementation evidence through `91cc4d820423377344d092f2c0c61efe0823378d` and both prior evaluation rounds remain above.
+
+**Model decision.** The second controlled synthetic evaluation for `gemini-3.5-flash-lite` recorded 8/8 schema-valid responses, 6/8 canonical application-accepted cases and 6/8 full fixture-oracle matches. It returned 10/10 verbatim quotations, 8/10 uniquely localized spans, 7/8 literal and relevant evidence references, and 2/2 correct proposal abstentions. Median latency was 1.591 seconds, with 5,301 reported input tokens and 633 reported output tokens. There were zero transport, HTTP, safety or schema failures. Case 3 failed scope evidence attribution and case 8 failed on ambiguous repeated quotations. Eight synthetic cases cannot establish scientific validity, semantic deduplication across distinct contextual spans or compound-claim atomicity. Unpaid-tier privacy restrictions still apply. [Second controlled evaluation](#second-controlled-gemini-live-evaluation--2026-12-08)
+
+**Implementation.** The server-only Gemini adapter replaces the OpenAI analysis wiring and uses the fixed model, strict schema, 30-second deadline, one attempt and no provider or model fallback. The route explicitly disables controlled analysis. A key, mode, URL or request body cannot authorize it. Approved-only evidence validation, UTF-16 span processing, canonical scoring and coverage, sanitized errors and no-store responses remain in force. The active OpenAI SDK, adapters, CLI, scripts and environment settings were retired. Domain and transport regressions are exercised with dependency injection and mocked Gemini responses.
+
+**T024.** The offline workflow and local file validator retain authorization, container and size checks, private storage, provenance and human review. Actual generation and review of a transcript from an authorized local recording remain BLOCKED under B03. T024 has no repository-managed transcript generator. The original requirement for automated in-application transcription from submitted media remains unimplemented against the academic source. Full G03 video fixture acceptance requires reviewed transcripts and examples. [Offline preparation workflow](TECHNICAL_SPEC.md#offline-transcript-preparation)
+
+**Gates and observations.** All 18 criteria remain drafts with zero professional approvals. The production reviewed example inventory is empty. B02, B03 and B05 remain open. OBS-GEM-01 is independently closed at the prior audited revision. OBS-GEM-02 remains informational because Gemini media transcription was deferred in favor of offline preparation. OBS-SPAN-01 remains Low and open. OBS-E03-01 remains partially addressed and open. Existing G03 and E05 observations retain their recorded dispositions. No real user content was processed.
+
+#### Local verification
+
+Node 26.14.0 and npm 11.21.3. Tests and build used a clean npm install in a source snapshot containing only tracked files and the three new source/test files. Demo mode was explicit and provider credentials were unset. Only synthetic media and provider responses were used.
+
+| Check | Actual result |
+|---|---|
+| `npm ci --offline --no-audit --no-fund` | PASS, exit 0, 263 packages. The first run with `--cache /tmp/verificamente-e00-npm-cache` exited 1 with ENOTCACHED for `ws`. The default local cache supplied the pinned tarballs. npm reported existing dependency deprecation and install-script notices. |
+| `npm ls --depth=0` and Node manifest/lockfile/install assertions | PASS, exit 0. Direct dependencies and dev dependencies match lockfile roots, and no OpenAI package is present in the clean install or lockfile. The lockfile diff only removes OpenAI. |
+| `npm run lint` and `npm run typecheck` | PASS, exit 0 each. The production build also ran TypeScript successfully. |
+| `npm run test` | PASS, exit 0, 259/259 across 12 files. The retired SDK tests are covered where applicable by Gemini, shared verification and local media tests. The initial full and targeted runs exited 1 because a test reused its aborted mock deadline across two requests. Restoring the deadline spy after the timeout case fixed the test harness. |
+| `npm run test -- tests/integration/analyze-api.test.ts tests/unit/gemini-analysis.test.ts tests/unit/verify-content.test.ts tests/unit/scoring.test.ts tests/unit/local-media.test.ts` | PASS, exit 0, 147/147. The actual route export rejected public activation with synthetic approved evidence and a placeholder key. The isolated controlled path used the real SDK against mock fetch and verified the fixed model, canonical result, errors and cancellation. |
+| `npm run test -- tests/unit/scoring.test.ts -t 'matches the E02 oracle'` | PASS, exit 0, all nine reference cases. Seven other scoring tests were filtered out here and passed in the full suite. |
+| `npm run prebuild` | PASS, exit 0, 31/31 evidence validation checks. |
+| `npm run build` | BLOCKED in the restricted environment, exit 1. Turbopack could not fetch the existing Fraunces and Geist build-time fonts. |
+| `npm run build -- --webpack` | PASS with approved font access, exit 0. Evidence checks 31/31, eight static pages generated and dynamic analysis API compiled, all without provider credentials. |
+| Temporary Python isolation scan of `.next/static` and `.next/server/app` HTML/RSC | PASS, exit 0. 36 client files and 24 prerender files. No provider, credential-name, synthetic fixture or catalog criterion markers. The client retained its `/api/analyze` reference. |
+| `node production-probe.mjs` (temporary loopback probe, two `next start` instances) | PASS, exit 0 with approved loopback execution after restricted startup exited 1. `/verificar` returned 200 in both modes. `/api/analyze` returned 422 in credential-free demo and 503 with explicit AI mode, a synthetic key and query overrides. Both API responses were no-store. External fetches were blocked and none were attempted. |
+| `npm run validate:example-media -- --authorized <synthetic-header.WAV>`, no-argument usage, and `-- --authorized https://media.example/file.wav` | PASS. Validated synthetic header (exit 0), usage and remote-input rejection (expected exit 1 each). No transcript was generated. |
+| `git diff --check`, protected-file comparison, active OpenAI scan and staged secret hygiene | PASS. Academic source summary, catalog, reviewed inventory, evidence code, span resolution and scoring match the starting revision. Only the example environment file is tracked. |
+| Live provider, actual transcription and full video fixture acceptance | NOT RUN for live requests and real transcription. Full G03 acceptance remains BLOCKED on B02/B03 and live authorization on B05. |
+| Browser suites and owner manual checks | NOT RUN for this checkpoint. Existing owner-led Firefox, Edge, 200% zoom, visual and assistive-technology verification remains scheduled under E05. |
+
+**Independent review requested through the owner handoff.** AGY should differentially audit the local implementation commit against `084f50728de2fafde60c186155d3d2b5552743db` under [AUDIT_STANDARD.md](AUDIT_STANDARD.md), [QA_PLAN.md](QA_PLAN.md) and the [G03 gate](IMPLEMENTATION_PLAN.md#e03--verification-engine). The local checkpoint does not convey an independent verdict or release approval.

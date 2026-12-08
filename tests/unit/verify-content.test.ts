@@ -1,17 +1,16 @@
-import { zodTextFormat } from "openai/helpers/zod";
+import { z } from "zod";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildAnalysisResult } from "@/lib/analysis/analysis-result";
 import { validateReviewedFixtures } from "@/lib/analysis/reviewed-fixtures";
 import { verifyContent } from "@/lib/analysis/verify-content";
 import * as catalog from "@/lib/evidence/catalog";
-import { ProviderError } from "@/lib/providers/openai-client";
+import { ProviderError } from "@/lib/providers/analysis-provider";
 import { MAX_CLAIMS } from "@/types/analysis";
 import { syntheticFixture } from "../fixtures/analysis/reviewed-shape";
 import { blue, contextual, draft, projection, red, source } from "../fixtures/analysis/approved-library";
 
-const provider = vi.hoisted(() => vi.fn());
+const provider = vi.fn();
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/providers/openai-analysis", () => ({ requestStructuredAnalysis: provider }));
 
 function ref(criterion = blue, excerpt = criterion.statement) {
   return { criterionId: criterion.id, excerpt };
@@ -27,7 +26,7 @@ const insufficient = {
 
 const reply = (claims: unknown[], limitExceeded = false) =>
   provider.mockResolvedValue({ untrustedOutput: { claims, limitExceeded } });
-const verify = (content = blue.statement) => verifyContent({ content, inputOrigin: "text" });
+const verify = (content = blue.statement) => verifyContent({ content, inputOrigin: "text" }, provider);
 const invalid = { code: "PROVIDER_ERROR", reason: "invalid_output", message: "PROVIDER_ERROR" };
 const fetchGuard = vi.fn(() => { throw new Error("Unexpected network access"); });
 
@@ -65,7 +64,7 @@ describe("verification with synthetic approved criteria", () => {
       { ...supported, originalText: blue.statement },
     ]);
     const signal = new AbortController().signal;
-    const result = await verifyContent({ content, inputOrigin: "transcript", signal });
+    const result = await verifyContent({ content, inputOrigin: "transcript", signal }, provider);
 
     expect(provider).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ content, signal }));
     expect(result).toMatchObject({
@@ -259,7 +258,7 @@ describe("verification with synthetic approved criteria", () => {
     expect(request.instructions).not.toContain(draft.id);
     expect(result.summary.unsupportedPercentage).toBe(0);
     expect(JSON.stringify(result)).not.toContain("example.net");
-    expect(zodTextFormat(request.schema, "verification_response").schema).toMatchObject({
+    expect(z.toJSONSchema(request.schema)).toMatchObject({
       additionalProperties: false, required: ["limitExceeded", "claims"],
     });
 

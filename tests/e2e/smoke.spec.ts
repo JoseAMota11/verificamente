@@ -103,8 +103,8 @@ test("production verification assets exclude the server catalog, fixture data an
   const prerender = await readFile(".next/server/app/verificar.html", "utf8");
   const privateMarkers = [
     ...catalog.criteria.map(({ id }) => id),
-    "api.openai.com/v1", "OPENAI_API_KEY", "OPENAI_ANALYSIS_MODEL", "OPENAI_TRANSCRIPTION_MODEL",
-    "verification_response", "synthetic-nonclinical", "synthetic-library-example", "synthetic-blue-shelf",
+    "generativelanguage.googleapis.com", "GEMINI_API_KEY", "gemini-3.5-flash-lite",
+    "limitExceeded", "controlledAnalysisAuthorized", "synthetic-nonclinical", "synthetic-library-example", "synthetic-blue-shelf",
     "browser-synthetic-library", "Contenido ilustrativo para revisar el dise",
   ];
   expect(privateMarkers.filter((marker) => [prerender, ...assets].some((asset) => asset.includes(marker)))).toEqual([]);

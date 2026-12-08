@@ -14,7 +14,7 @@ Spanish-language academic web prototype for INTEC Economics and Business student
 | F02 | TikTok URL | Recognize a supported authorized example; unknown links unavailable, not analyzed |
 | F03 | Instagram URL | Same behavior for Instagram |
 | F04 | WhatsApp text | Prepared text example works end-to-end; arbitrary text requires authorized AI mode |
-| F05 | Video transcription flow | Authorized media transcribed/prepared with provenance; reproducible local transcription script; no promise of arbitrary URL audio extraction |
+| F05 | Video transcription flow | Authorized local media with a human-reviewed transcript and provenance from a documented offline workflow. Arbitrary URL audio extraction is outside the prototype. |
 | F06 | Claim extraction | Identify distinct in-scope verifiable statements, preserve context and original wording |
 | F07 | Scientific comparison | Use only approved catalog evidence for assessed claims |
 | F08 | Estimated unsupported share | Deterministic formula, explicit denominator, coverage, N/D when none assessed |
@@ -29,7 +29,7 @@ Four public routes only: `/`, `/verificar`, `/aprender`, `/orientacion`. Result 
 
 - Minimum three fixtures: authorized TikTok video, authorized Instagram video, prepared WhatsApp text. Use team-created or properly permitted material. Do not invent public URLs or imply actual publication when none exists. Provide explicit example selection so users can exercise a fixture without needing a live link.
 - Public demo matches known inputs (or explicit fixture selection) to their own reviewed transcript, claims and result; no generic fallback result. No live provider calls in demo. Unknown URLs/text get a clear explanation; do not imply a live manual-transcript analyzer is available unless it is enabled.
-- AI mode: text analysis using approved evidence; authorized local video transcription via script; no arbitrary public media downloader. Optional manually pasted transcript uses the same text input path, only when AI is authorized and enabled.
+- Controlled AI mode uses approved evidence for text analysis, including manually pasted transcripts when authorized. Public authorization remains disabled. Authorized local video transcripts are prepared offline for reviewed examples.
 - If validated examples are unavailable, previews may show clearly labeled illustrative layout placeholders without presenting clinical conclusions as approved. Public academic completion is blocked until required review and examples are present.
 
 ## Explicit exclusions
@@ -40,7 +40,7 @@ Google Forms questionnaire, Excel analysis, summary of research findings and any
 
 ## Constraints and dependencies
 
-- The original PDF proposes automatic transcription from a URL conceptually; the accepted prototype demonstrates that process through authorized examples and prepared transcripts. This is a documented technical limitation, not equivalent to universal extraction.
+- The original PDF proposes automatic transcription from a URL. The prototype covers the transcript-to-verification flow through authorized examples and prepared transcripts. Automated in-application URL-to-transcript processing remains unimplemented.
 - Professional approval of criteria, examples and educational materials, actual example permissions, confirmation of institutional contacts, and diagnostic research results are outstanding until documented.
 - No unsupported claims that the university endorses, certifies or operates the prototype. No use of official marks without permission.
 - No scope changes based solely on agent preference. Record owner-approved changes in PROJECT_STATUS.md and synchronize affected specs.

@@ -2,8 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { claimAnalysisSchema, MAX_CLAIMS, type ClaimAnalysis, type ClaimStatus } from "../../types/analysis";
 import { loadApprovedEvidence } from "../evidence/catalog";
-import { requestStructuredAnalysis } from "../providers/openai-analysis";
-import { ProviderError } from "../providers/openai-client";
+import { ProviderError, type StructuredAnalysisInput } from "../providers/analysis-provider";
 import { buildAnalysisResult } from "./analysis-result";
 import { claimTextKey, resolveClaimSpan } from "./claim-text";
 
@@ -34,6 +33,8 @@ export const providerOutputSchema = z.strictObject({
 
 type ApprovedEvidence = ReturnType<typeof loadApprovedEvidence>;
 type ContentInput = { content: string; inputOrigin: "text" | "transcript"; signal?: AbortSignal };
+export type RequestAnalysis = (input: StructuredAnalysisInput<typeof providerOutputSchema>) =>
+  Promise<{ untrustedOutput: unknown }>;
 type PositionedClaim = { start: number; end: number; claim: ClaimAnalysis };
 
 const invalidOutput = () => new ProviderError("PROVIDER_ERROR", "invalid_output");
@@ -139,12 +140,12 @@ function validateProviderClaims(content: string, output: unknown, evidence: Appr
 }
 
 /** Server-side core for already validated text in controlled mode. The adapter enforces live configuration. */
-export async function verifyContent({ content, inputOrigin, signal }: ContentInput) {
+export async function verifyContent({ content, inputOrigin, signal }: ContentInput, requestAnalysis: RequestAnalysis) {
   const evidence = loadApprovedEvidence();
   if (evidence.criteria.length === 0) throw new ProviderError("SERVICE_UNAVAILABLE");
   if (!content.isWellFormed()) throw invalidOutput();
 
-  const { untrustedOutput } = await requestStructuredAnalysis({
+  const { untrustedOutput } = await requestAnalysis({
     instructions: instructions(evidence), content, schema: providerOutputSchema, signal,
   });
   const claims = validateProviderClaims(content, untrustedOutput, evidence);
