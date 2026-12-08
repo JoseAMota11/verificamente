@@ -7,7 +7,7 @@ Planning baseline: 2026-12-08.
 - Product planning direction: owner agreed to the technical proposal and emphasized original art direction.
 - Workspace: local WSL checkout. The branch started with a clean working tree.
 - Repository: public `JoseAMota11/verificamente`, verified against GitHub's repository API. The local fetch and push remote is `https://github.com/JoseAMota11/verificamente.git`.
-- Current work: **Deterministic model input preparation**, a bounded follow-up to the accepted Gemini provider consolidation. E04 is outside this assignment. Qualified Psychology review, authorized examples and live AI authorization remain open.
+- Current work: **Final controlled Gemini evaluation preflight**. The owner accepted the consolidated independent audit. Live evaluation awaits confirmation of the configured project's current Free tier and available quota. Qualified Psychology review, authorized examples and production live AI authorization remain open. E04 is outside this assignment.
 - E00 merged to `main` through pull request #1 as merge commit `304b57d344634ec5436c74034fe85013aa695bd5`. The tip of the merged branch was `9364e0d`.
 - E01 baseline: `main` and `origin/main` at `304b57d`, verified with a clean working tree before branching.
 - E03-A baseline: clean `main`, `HEAD`, local `origin/main` and GitHub `refs/heads/main` at `f5b17e3c1d4e3e5c568cfb672d7a2a6580c06aa9` before branching to `feat/03-verification`.
@@ -857,3 +857,32 @@ Node 26.14.0 and npm 11.21.3. The source snapshot contained tracked files and th
 **Test inventory.** The change from 285 to 259 during consolidation removed 23 OpenAI adapter cases. These include three retired transcription transport cases and cases specific to OpenAI configuration and its response envelope. Provider-independent strict output, refusal, timeout, cancellation and transport-failure behaviors are covered by the Gemini and application tests. The other three cases were redundant tests of the retired provider/model switches. The local media, application verification and scoring regressions were adapted or preserved. This checkpoint adds 22 executed cases, from 259 to 281. There are 11 net additions to verification-core coverage, three source preparation cases and eight historical mock-oracle cases. The existing Gemini adapter and API integration case totals are unchanged.
 
 **Independent review requested through the owner handoff.** AGY should audit the consolidated local candidate against approved main, using `91cc4d820423377344d092f2c0c61efe0823378d` as the previously audited implementation reference and `634e178be53c4525c20e907a82f9f503b8c761f7` as the parent of this refinement. Apply [AUDIT_STANDARD.md](AUDIT_STANDARD.md), [QA_PLAN.md](QA_PLAN.md) and the [G03 gate](IMPLEMENTATION_PLAN.md#e03--verification-engine). The owner checkpoint is local and the independent verdict is pending.
+
+### Final controlled Gemini evaluation preflight — 2026-12-08
+
+**Independent audit.** Accepted the owner-supplied AGY consolidated differential verdict **PASS WITH OBSERVATIONS** for `3017d8499c12dd8b8693a5a4a1a943c951868d4e` on `feat/gemini-provider` over approved main `59ed8b74dd3558d59c364008b4873e9acb23db1f`. AGY reported 281/281 repository tests, 146/146 targeted tests, 31/31 evidence checks, 9/9 scoring oracles and 10/10 adversarial probe groups. It reported zero Critical, High, Medium or new Low defects, zero matches across 43 forbidden client markers, a clean install without OpenAI packages, and public authorization disabled. This checkpoint records the supplied evidence. The audit was not rerun.
+
+**Authorization and blocker.** The owner explicitly authorized up to eight additional Standard text generation requests with `gemini-3.5-flash-lite` on the existing Free-tier project at a USD 0 cap, using only the eight frozen fictional fixtures. Google lists Standard input and output as free on the Free tier for this model. This does not establish the configured project's current billing tier or available quota. Live execution is **BLOCKED** pending current project confirmation in AI Studio. The previously recorded limits of 15 RPM, 250,000 input TPM and 500 RPD were historical. **Zero of eight requests were attempted, and zero completed.** The local key was not accessed and no provider charges were incurred by this checkpoint. No invoice was inspected. [Model pricing](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite#pricing) · [Active project limits](https://aistudio.google.com/rate-limit)
+
+**Runner verification.** The temporary runner imports the audited verification core and actual Gemini adapter, injects the existing synthetic projection, and reuses the frozen cases and oracles in [controlled-evaluation.ts](tests/fixtures/analysis/controlled-evaluation.ts). It checks the serialized request against the exact authorized model, audited instructions, source and evidence projection, strict schema, and 4,096 output-token cap. It uses the adapter's 30-second deadline and guards a single serial attempt per case with a 5.05-second minimum start interval. A one-shot local marker records only attempted case numbers during live execution. The runner stops before further calls on credential, billing, authorization, quota or request-budget violations. It reports sanitized metrics only.
+
+- `node --check <temporary-runner>` and `node --conditions=react-server <temporary-runner> --mock <scenario>` passed at exit 0 with Node 26.14.0. All 21 mock scenarios behaved as expected. Both baseline and deduplicated variants matched 8/8 fixture oracles, including cases 3 and 8. Fault scenarios covered ordinary 503, transport and cancellation continuation without retry, schema and safety rejection, incomplete replies, reference, localization, classification and scoring failures, immediate stops on HTTP 401/403/429 and invalid credentials or billing, and blocked interval, endpoint and repeated attempt violations. No network transport was used.
+- `git diff --check`, staged scope and secret-hygiene checks passed. Only PROJECT_STATUS.md changed. The full repository suite and browser checks were not rerun for this documentation checkpoint.
+
+**Three-round evidence.** The first round measured model-generated offsets. The second measured exact quotations and application-derived localization. The third uses criterion IDs in place of reproduced excerpts, so any later evidence comparisons must separate integrity from relevance.
+
+| Gemini 3.5 metric | First live round | Second live round | Final round |
+|---|---:|---:|---|
+| Strict-schema completions | 7/8 | 8/8 | NOT RUN |
+| Exact spans | 1/8 model-generated | 8/10 uniquely localized | NOT RUN |
+| Verbatim quotations | Unavailable | 10/10 | NOT RUN |
+| Literal and relevant evidence references | 5/6 | 7/8 | NOT RUN |
+| Canonical acceptance and full fixture matches | 2/8 each | 6/8 each | NOT RUN |
+| Correct proposal-level abstentions | 2/2 | 2/2 | NOT RUN |
+| Median latency | 3.116 s | 1.591 s | NOT RUN |
+| Reported input / output tokens | 4,310 / 737 (7/8) | 5,301 / 633 (8/8) | NOT RUN |
+| Transport and provider failures | One HTTP 503 | Zero | NOT RUN |
+
+Case 3 failed excerpt attribution in both historical rounds. Case 8 failed model-offset validation in the first and whole-source ambiguity validation in the second. All eight final case outcomes remain pending. Mock execution established recovery pathways without generating live evidence. The audit supports the current code as a technical integration candidate, but the final live-oracle recommendation is deferred. The next step is current account confirmation followed by the bounded run.
+
+**Open gates.** OBS-GEM-01 stays CLOSED, OBS-GEM-02 INFORMATIONAL, OBS-SPAN-01 OPEN and OBS-E03-01 PARTIALLY ADDRESSED and OPEN. B02, B03 and B05 remain open. All 18 criteria remain drafts, zero are professionally approved, and the reviewed production example inventory is empty. Public Gemini authorization remains disabled. Actual audiovisual transcription remains unverified and automated in-app URL transcription remains an unimplemented academic requirement. E04 remains pending.
