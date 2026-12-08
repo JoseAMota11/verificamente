@@ -23,12 +23,12 @@ interface EvidenceSource {
   id: string;
   title: string;
   organization: string;
+  kind: "health-agency-fact-sheet" | "health-agency-publication" | "health-literacy-guidance";
   url: string;
   publishedAt: string | null;
   accessedAt: string;
-  relevantSection: string;
-  kind: "health-agency-fact-sheet" | "health-agency-publication" | "health-literacy-guidance";
   verificationStatus: "verified";
+  relevantSection: string;
   limitations: string;
 }
 interface EvidenceCriterion {
@@ -47,11 +47,13 @@ interface EvidenceCriterion {
 }
 ```
 
+Source and criterion `id`, criterion `category` and each non-null `reviewRef` use lowercase ASCII kebab-case and must match `^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$`.
+
 Maintain a deterministic catalog version (explicit version increment or reproducible hash) including the evidence used. Source URLs must be legitimate verified HTTPS. `approved` requires a documented qualified human reviewer decision and date; record review reference without publishing unnecessary personal data. Agent research produces drafts only. Changes to approved clinical wording or source support invalidate approval until re-reviewed. Catalog validation checks references, not scientific entailment; human review remains necessary.
 
 E02 stores sources and criteria together in `src/data/evidence/catalog.json` (schema version 1). Each criterion records its supporting section and applicability limits. `publishedAt` records the displayed publication or revision date when the source supplies a full date. If the page supplies only a year, preserve it in the source notes and leave `publishedAt` null. Source verification records direct reading of the publisher's page and is independent of criterion review. Sources awaiting verification are omitted. Self-diagnosis and social-media literacy are contextual topics. The approved analysis projection admits only reviewed anxiety and depression criteria and their referenced sources.
 
-The version exposed to consumers is `sha256-` plus the SHA-256 of the validated catalog serialized as compact JSON using schema field order and file array order. A draft has null review fields. After a qualified review is documented, the approval must include the decision reference, date and the SHA-256 hex digest of the compact JSON object `{ content, sources, reviewedAt, reviewRef }`. Use the validated criterion fields in schema order with the four review fields omitted as `content`, and the validated source objects in `sourceIds` order as `sources`. Review must cover the recorded source access dates. Updating the wording or source data breaks the digest and requires the approval to be cleared pending re-review. The digest binds the recorded decision to a revision. Verification of reviewer qualifications and the actual decision remains a human control.
+The version exposed to consumers is `sha256-` plus the SHA-256 of the validated catalog serialized as compact JSON using schema field order and file array order. A draft has null review fields. After a qualified review is documented, the approval must include the decision reference, date and the lowercase SHA-256 hex digest of the UTF-8 bytes from JavaScript `JSON.stringify({ content, sources, reviewedAt, reviewRef })`. Use that exact top-level key order, with no replacer, indentation or trailing newline. For `content`, use the schema-parsed criterion in field order and omit `reviewStatus`, `reviewedAt`, `reviewRef` and `reviewDigest`. For `sources`, use the full schema-parsed source objects in their field order and arrange the array in the criterion’s `sourceIds` order. Hash the parsed values, including any schema trimming. Review must cover the recorded source access dates. Updating the wording or source data breaks the digest and requires the approval to be cleared pending re-review. The digest binds the recorded decision to a revision. Verification of reviewer qualifications and the actual decision remains a human control.
 
 ## 3. Extraction
 

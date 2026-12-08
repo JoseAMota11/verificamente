@@ -7,12 +7,19 @@ import type { AnalysisResult, Platform } from "@/types/analysis";
 import { ClaimMap } from "./ClaimMap";
 import { claimAnchor, formatPercent, formatPercentNumber, statusMeta, unsupportedReasonLabel } from "./status";
 
-export function IllustrativeNotice() {
+export function ResultMetadata({ result, platform }: { result: AnalysisResult; platform: Platform }) {
+  const platformInfo = platformMeta[platform];
   return (
-    <p className="illustrative">
-      <Icon name="info" />
-      Contenido ilustrativo para revisar el diseño. No es un análisis real ni ha sido validado por un profesional.
-    </p>
+    <div className="result-meta result-meta-row">
+      <span className="tag-demo">
+        {result.mode === "demo" ? "Ejemplo preparado · demo" : "Análisis orientativo con IA"}
+      </span>
+      <span className="chip-platform">
+        <Icon name={platformInfo.icon} />
+        {platformInfo.name}
+      </span>
+      <span>Catálogo de criterios {result.evidenceVersion}</span>
+    </div>
   );
 }
 
@@ -103,14 +110,10 @@ function Claims({ result }: { result: AnalysisResult }) {
                             {source.organization} · <code>{source.id}</code>
                           </span>
                         </span>
-                        {source.url ? (
-                          <a className="small" href={source.url} target="_blank" rel="noopener noreferrer">
-                            Abrir fuente <span className="sr-only">(se abre en otra pestaña)</span>
-                            <Icon name="external" className="ext-icon" />
-                          </a>
-                        ) : (
-                          <span className="pending-link">Enlace pendiente</span>
-                        )}
+                        <a className="small" href={source.url} target="_blank" rel="noopener noreferrer">
+                          Abrir fuente <span className="sr-only">(se abre en otra pestaña)</span>
+                          <Icon name="external" className="ext-icon" />
+                        </a>
                       </li>
                     ))}
                   </ul>
@@ -155,31 +158,21 @@ export function GuidanceStrip() {
 type ResultViewProps = {
   result: AnalysisResult;
   platform: Platform;
-  illustrative: boolean;
   onReset: () => void;
   headingRef?: Ref<HTMLHeadingElement>;
 };
 
-export function ResultView({ result, platform, illustrative, onReset, headingRef }: ResultViewProps) {
-  const platformInfo = platformMeta[platform];
+export function ResultView({ result, platform, onReset, headingRef }: ResultViewProps) {
   return (
     <section className="result" aria-labelledby="r-title">
       <div className="wrap">
-        {illustrative && <IllustrativeNotice />}
         <div className="result-head mt-5">
           <div>
             <span className="label">Resultado</span>
             <h1 id="r-title" className="result-title" tabIndex={-1} ref={headingRef}>
               Lo que encontramos en este contenido
             </h1>
-            <div className="result-meta result-meta-row">
-              {result.mode === "demo" && <span className="tag-demo">Ejemplo preparado · demo</span>}
-              <span className="chip-platform">
-                <Icon name={platformInfo.icon} />
-                {platformInfo.name}
-              </span>
-              <span>Catálogo de criterios {result.evidenceVersion}</span>
-            </div>
+            <ResultMetadata result={result} platform={platform} />
           </div>
           <button className="btn secondary small" type="button" onClick={onReset}>
             <Icon name="reset" />
@@ -209,9 +202,7 @@ export function ResultView({ result, platform, illustrative, onReset, headingRef
 
         <div className="reset-row">
           <p className="small muted reset-note">
-            {result.mode === "demo" && <span className="tag-demo">Demo</span>}
-            {illustrative ? "Vista ilustrativa del diseño." : "Resultado de un ejemplo preparado."} No se guardó ninguna
-            información.
+            No se guardó ninguna información.
           </p>
           <button className="btn" type="button" onClick={onReset}>
             <Icon name="reset" />

@@ -7,17 +7,18 @@ Planning baseline: 2026-12-08.
 - Product planning direction: owner agreed to the technical proposal and emphasized original art direction.
 - Workspace: local WSL checkout. The branch started with a clean working tree.
 - Repository: public `JoseAMota11/verificamente`, verified against GitHub's repository API. The local fetch and push remote is `https://github.com/JoseAMota11/verificamente.git`.
-- Current stage: **E02 — Scientific evidence**, stopped at G02 for independent review. Qualified Psychology review and authorized examples remain open.
+- Current stage: **E03-C — Analysis API and frontend integration**, at G03 for independent technical audit. Qualified Psychology review, authorized examples and authorization for live AI remain open.
 - E00 merged to `main` through pull request #1 as merge commit `304b57d344634ec5436c74034fe85013aa695bd5`. The tip of the merged branch was `9364e0d`.
 - E01 baseline: `main` and `origin/main` at `304b57d`, verified with a clean working tree before branching.
+- E03-A baseline: clean `main`, `HEAD`, local `origin/main` and GitHub `refs/heads/main` at `f5b17e3c1d4e3e5c568cfb672d7a2a6580c06aa9` before branching to `feat/03-verification`.
 - E02 baseline: clean `main`, local `origin/main` and GitHub `refs/heads/main` at `a5af39bfe1f20f517ed2e1c1a8d6365b2ca54297` before branching to `feat/02-evidence`.
 
 | Stage | Status | Gate |
 |---|---|---|
 | E00 Foundation | Merged to `main` (`304b57d`). Hosted CI passed on the PR and after the merge. | G00 closed per owner-supplied AGY closure verdict PASS WITH OBSERVATIONS and owner merge |
 | E01 Design | Merged to `main` through PR #2 (`a5af39b`). Hosted CI passed on the PR and merge commit. | G01 closed following AGY PASS WITH OBSERVATIONS and owner approval |
-| E02 Evidence | Draft catalog, approved-only server projection and synthetic technical cases implemented | G02 technical review pending. Authorized demo fixtures and professional approval BLOCKED (B02/B03). |
-| E03 Verification | Not started | G03 pending |
+| E02 Evidence | Merged through PR #3 (`f5b17e3`) after technical approval and successful hosted CI. | G02 technical approved. Full G02 clinical and fixture approval BLOCKED (B02/B03). |
+| E03 Verification | T022–T032 implemented locally. | Independent G03 technical audit pending. Full acceptance BLOCKED on B02/B03. Live verification BLOCKED on B05. |
 | E04 Education | Not started | G04 pending |
 | E05 QA | Not started | G05 pending |
 | E06 Delivery | Not started | G06 pending |
@@ -57,7 +58,8 @@ Planning baseline: 2026-12-08.
 
 | ID | Observation | State |
 |---|---|---|
-| AUD-E01-02 | Client pre-validation accepts URLs with userinfo (`https://user@www.tiktok.com/…`) and has no input length limit. | Deferred to E03 T022 (server schema and limits). |
+| AUD-E01-02 | Client pre-validation accepts URLs with userinfo (`https://user@www.tiktok.com/…`) and has no input length limit. | Corrected in T022 with shared validation and Chromium regression coverage. Independent closure pending. |
+| AUD-E02-01 | EvidenceSource field order, identifier constraints and review digest serialization were incompletely documented. | Corrected in E03-A. Independent closure pending. |
 | OBS-E01-01 | `eslint-plugin-jsx-a11y` 6.10.2 and `eslint-plugin-react` 7.37.5 declare ESLint ≤9 peer ranges and cannot be installed against ESLint 10 with strict peers. JSX accessibility and React static lint rules are therefore absent. axe-core end-to-end checks are a partial compensating control (D14). | Open. Reassess in E05. |
 | OBS-E01-02 | Firefox 159 (Playwright build 1572) crashes its content process when six axe-core 4.14.1 rules run after text is typed into a form field. The rules are `aria-allowed-attr`, `aria-conditional-attr`, `aria-prohibited-attr`, `label-content-name-mismatch`, `nested-interactive` and `target-size`. A minimal static page does not reproduce the crash, so its exact trigger is unconfirmed. The six rules pass in Chromium. The CI suite runs in Chromium only. | Open, tooling observation. Reassess in E05. No further investigation now. |
 | OBS-E01-03 | Screen reader verification has not been performed. | Owner-led manual verification in E05. |
@@ -378,5 +380,156 @@ Bounded E03 technical development is authorized after E02 integration into main,
 No clinical publication, approved evidence activation, reviewed production demo activation or live AI execution is authorized while the applicable external dependencies remain unresolved.
 
 Full G02 and G03 closure remain subject to their canonical acceptance criteria.
+
+Hosted CI and merge: [PR #3](https://github.com/JoseAMota11/verificamente/pull/3) merged at 18:37:58 UTC on 2026-12-08. Verified PR head `e4e12595a85a661ad9e0bed82b64cd4c1288a248`, merge commit `f5b17e3c1d4e3e5c568cfb672d7a2a6580c06aa9`, [successful PR Foundation checks](https://github.com/JoseAMota11/verificamente/actions/runs/48132277817/job/147711337763) and [successful main CI](https://github.com/JoseAMota11/verificamente/actions/runs/48132535918).
+
+### E03-A implementation checkpoint — 2026-12-08
+
+Stage E03-A, branch `feat/03-verification`, baseline `f5b17e3c1d4e3e5c568cfb672d7a2a6580c06aa9`. The local audit candidate is the implementation commit containing this handoff. E02 technical approval and hosted checks are recorded above.
+
+| Task | Implementer status and integration contract |
+|---|---|
+| T022 | PASS. `src/lib/validation/analyze-request.ts` validates unknown requests with a shared discriminated Zod contract and returns `INVALID_INPUT` or `INPUT_TOO_LONG`. The E01 form uses the same rules through its existing validation adapter (AUD-E01-02). Lengths are measured in UTF-16 code units before trimming. URL validation accepts direct TikTok `/@handle/video/{digits}` and Instagram `/reel/`, `/p/` and `/tv/` post paths on exact HTTPS hosts. It rejects userinfo, ports, short links and normalized path aliases. Explicit example IDs are lowercase alphanumeric slugs with hyphen separators, up to 128 characters. The resolver verifies ID and platform together. The shared analysis contract exposes `MAX_CLAIMS = 20` for E03-B enforcement. |
+| T023, T025 | PASS for resolver and demo infrastructure. `src/lib/analysis/` validates the bundled production inventory against `loadApprovedEvidence()` and matches the exact platform, URL, example ID or trimmed text. Query strings, fragments and host aliases are part of exact URL identity. Unavailable or invalid inventory returns `CONTENT_UNAVAILABLE`. Authorization and review references, exact claim spans, claim IDs, status/evidence consistency and evidence version/topic are checked. E03-B will resolve source metadata and compute the summary from reviewed claims. The bundled `src/data/examples/reviewed.json` is empty. E01 illustration data and E02/E03 synthetic tests remain separate. QA01–QA03 are BLOCKED on B02/B03 and later integration. |
+| T024 | PASS with synthetic files and mocked transcription. `scripts/transcribe-example.ts` takes an explicitly authorized local file and a new `.txt` path outside the repository. It checks a regular file, the supported container header and extension, and a 25,000,000-byte cap before upload. Header checks provide basic format validation. The provider decodes the media. The script removes the original filename from the upload, uses a private exclusive output file, and emits only status or error codes. After authorization, the command is `npm run transcribe:example -- --authorized <local-media> <new-private-transcript.txt>`, with `OPENAI_API_KEY` and `OPENAI_TRANSCRIPTION_MODEL` in the local environment. Actual media and live transcription were NOT RUN. |
+| T026 | PASS with mocked SDK methods. The server-only Responses adapter uses the official SDK and a caller-supplied strict Zod wire schema. It separates trusted instructions and submitted content, uses `store: false`, caps output at 4,096 tokens and returns only schema-checked `untrustedOutput`. The adapters disable SDK logging and retries, set a 30-second SDK and abort budget, and propagate caller cancellation. The API origin is fixed and redirect following disabled. Typed outcomes distinguish configuration, timeout, cancellation, refusal, invalid output and provider failure. Controlled analysis requires `ANALYSIS_MODE=ai`, `OPENAI_API_KEY` and `OPENAI_ANALYSIS_MODEL`. Model IDs, credentials, consent, budget and live authorization remain pending under B05. Demo requires no credentials and has no provider dependency. Live analysis was NOT RUN. |
+| AUD-E02-01 | Documentation corrected in [EVIDENCE_METHODOLOGY.md](EVIDENCE_METHODOLOGY.md). Aligned field order, lowercase kebab-case constraints and serialization of the exact UTF-8 JSON hashed for `reviewDigest`. Catalog, review status and digest implementation are unchanged. Independent closure pending. |
+
+Dependencies are `openai@7.71.0` for structured output and transcription and `server-only@0.0.1` for the Next.js server boundary. The SDK declares Node.js 22+ and Zod 4 compatibility. Type checking, mocked calls and the CLI smoke checks used Node.js 26.14.0, npm 11.21.3 and existing Zod 4.6.7. Native Node TypeScript execution uses `--conditions=react-server` for the CLI marker and explicit `.ts` imports for its local modules. [SDK](https://github.com/openai/openai-node), [structured outputs](https://github.com/openai/openai-node/blob/main/docs/structured-outputs.md), [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create), [transcription requirements](https://developers.openai.com/api/docs/guides/speech-to-text).
+
+| Command or check | Actual result |
+|---|---|
+| `npm install --strict-peer-deps --save-exact openai@7.71.0 server-only@0.0.1` | PASS (0). Two packages added, zero audit findings. |
+| `npm ci --strict-peer-deps --offline` | PASS (0). 227 packages installed, 234 audited, zero findings. |
+| `npm run lint`, `npm run typecheck` | PASS (0 each). Strict project types pass. |
+| `npm run test` | PASS (0). 144 tests across 9 files. Covers request edge cases, exact matching, rejected fixtures, the empty inventory, zero approved criteria, synthetic local media and mocked provider behavior. No provider network calls. An early run exited 1 with one rejected synthetic fixture at suite load and one error assertion failure. Both were corrected. A trial CLI subprocess test also exited 1 because the sandbox prevented subprocess I/O capture. The CLI was verified directly instead. |
+| `npm run build` | PASS (0). All 30 prebuild evidence checks passed and all app routes prerendered. One initial build exited 1 on a TypeScript error in the trial CLI subprocess test. The final build passed after removing that test. |
+| `env -u NO_COLOR CI=1 npm run test:e2e -- --grep 'invalid link\|shared validation\|valid but unknown\|changing platform\|no network request'` | PASS (0). Five targeted Chromium tests against production, including the shared-validation regression and zero third-party requests. Full unrelated browser suite NOT RUN. |
+| `npm run transcribe:example` | Expected exit 1 with usage after converting class parameter properties to native strip-compatible syntax. The first smoke attempt exited 1 with a Node TypeScript syntax error. |
+| `npm run transcribe:example -- --authorized https://media.example/file.wav /tmp/verificamente-e03a-unused-transcript.txt` | Expected exit 1 with `INVALID_MEDIA`. No output file or provider use. |
+| Browser bundle and catalog inspection | PASS. No sample fixture, OpenAI config or endpoint markers, or draft criteria in browser assets. Catalog and evidence loader match the E02 baseline. |
+| Firefox, Edge, 200% zoom, visual comparison, assistive technology | NOT RUN. Owner-led per manual verification rule. |
+
+E03-B can consume the shared claim/result contracts, the reviewed claim payload or untrusted provider output, and the approved evidence projection. Its required work includes extraction/classification, exact span and duplicate checks for model claims, enforcement of the 20-claim maximum, catalog reference validation, source resolution and deterministic scoring. An empty approved projection prevents assessed classifications. The API/body limit, public mode wiring, no-store response headers and frontend integration remain deferred to the separately authorized blocks. G02 clinical and fixture approval remains BLOCKED on B02/B03. Live use remains BLOCKED on B05.
+
+**Independent review request for AGY (owner handoff).** Audit E03-A against `f5b17e3..HEAD` using [AUDIT_STANDARD.md](AUDIT_STANDARD.md), [QA_PLAN.md](QA_PLAN.md) and the [E03 gate](IMPLEMENTATION_PLAN.md#e03--verification-engine). Review scope is T022–T026, the two documentation/validation observations and fail-closed behavior. Record a separate independent checkpoint verdict. E03-B and E03-C require owner authorization.
+
+### E03-B implementation checkpoint — 2026-12-08
+
+- Stage and branch: E03-B, `feat/03-verification`, main baseline `f5b17e3c1d4e3e5c568cfb672d7a2a6580c06aa9`, approved E03-A continuation baseline `0c908aaa0e686f9c7f4d5bf4015bdff9ffa38004`. The local candidate is the implementation commit containing this handoff. The owner accepted E03-A for continuation and consolidated independent review at G03 after E03-C, superseding the separate review request above.
+- **T027 PASS (automated contract checks).** Server-only `verifyContent({ content, inputOrigin, signal })` consumes already validated text or a transcript. It loads the approved clinical projection before requesting structured extraction and classification through the E03-A adapter. An empty projection fails with `SERVICE_UNAVAILABLE` before a provider call. Instructions send approved criteria and applicability limits separately from submitted content. The core parses a strict output schema again, verifies end-exclusive UTF-16 offsets against the original input and requires exact quoted spans. It orders claims by source position and assigns span-based IDs. It combines literal repeats by case, spacing and Unicode composition, rejects conflicting duplicates and refuses more than 20 distinct claims with `INPUT_TOO_LONG` and no score.
+- **Evidence boundary.** A status must match the required explanation code. Assessed claims require approved, same-topic criterion IDs and excerpts present in their recorded statements. `UNSUPPORTED` requires contradiction or direct evidence of lack of support, and the reason follows from the validated code. With no applicable criterion, an abstention has no citations. An abstention for context or insufficient evidence may cite applicable criteria that explain the limitation. Invalid references and inconsistent fields fail the entire provider response with `PROVIDER_ERROR` (`invalid_output`). The server constructs Spanish explanations from fixed language and the catalog's statement, explanation and limits. It resolves result `evidenceIds` to source IDs with title, organization and URL from the catalog, and sets the current `evidenceVersion`. Provider output carries no free-form explanations, source records, scores, versions or review metadata.
+- **T028 PASS (nine E02 oracles).** `scoreClaims` counts each validated, distinct claim once. It computes `E = R + P + U`, `T = E + I`, unsupported percentage `100 × U / E` and coverage `100 × E / T`, with null for a zero denominator. It rejects invalid classifications and leaves precision intact for the existing one-decimal display formatter. `buildAnalysisResult` uses this scorer for both provider and reviewed demo claims. The demo resolver keeps exact matching and returns a completed result on a reviewed match or `CONTENT_UNAVAILABLE` otherwise. All 18 production criteria remain drafts. The approved production projection and reviewed inventory remain empty.
+- **Limitations.** The provider still judges scope, atomicity, paraphrase equivalence, attribution and whether a criterion substantively applies. Exact excerpts and matching topics establish reference integrity. A semantic error, omitted claim, or a quotation taken out of context can still pass structural checks. The automated contract tests do not establish scientific correctness, clinical suitability or resistance to every prompt injection. Use the independent G03 review and qualified human review to evaluate these judgments against authorized content. Content and scores remain in memory. No dependencies added.
+
+| Check | Actual result |
+|---|---|
+| `npm run lint` | PASS (exit 0). Zero warnings and errors. |
+| `npm run typecheck` | PASS (exit 0). Generated route types and checked strict TypeScript. |
+| `npm run test -- tests/unit/scoring.test.ts tests/unit/verify-content.test.ts` | PASS (exit 0) on the first focused run. 56 tests across two files. |
+| `npm run test` | PASS (exit 0). 201 tests across 11 files, including all 9 E02 scoring oracles and 57 E03-B checks. Only mocked providers and test-only approved projections were used in positive provider paths. |
+| `npm run build` | PASS (exit 0). All 30 prebuild checks passed and the app routes prerendered. Two earlier Turbopack attempts exited 1 on local port binding, and one retry exited 127 from unquoted shell `PATH` expansion. The successful run used loopback access and a clean `.next` directory after retaining the failed cache in a temporary backup. |
+| Full browser E2E and routine manual checks | NOT RUN. This checkpoint changes server verification and scoring. Firefox, Edge, 200% zoom, visual comparison and assistive technology remain owner-led. |
+| Reviewed production examples and live provider verification | BLOCKED. B02 qualified review, B03 authorized/reviewed content and B05 controlled live authorization are open. |
+
+Verification used Node 26.14.0 and npm 11.21.3, with `ANALYSIS_MODE=demo` and Next.js telemetry disabled for app checks. QA07 and QA09–QA12 have local coverage for claim limits and arithmetic. QA08, QA13–QA17, QA19 and QA28 have targeted structural coverage. API/UI behavior, semantic evaluation, professional review and the G03 verdict remain pending.
+
+**E03-C handoff.** Use `resolveDemoAnalysis(request)` for exact reviewed examples and `verifyContent` only on resolved, validated text in the owner-authorized controlled mode. Both use the same completed result schema, with `resolveDemoAnalysis` adding the internal `ok` discriminator. Map typed provider/configuration/limit errors to the documented API response, and use the result's catalog-resolved source IDs. The route, no-store controls, mode wiring and frontend integration await E03-C authorization. Independent G03 review is pending after E03-C under [AUDIT_STANDARD.md](AUDIT_STANDARD.md) and [QA_PLAN.md](QA_PLAN.md).
+
+### E03-C implementation handoff — 2026-12-08
+
+Branch `feat/03-verification`, main baseline `f5b17e3c1d4e3e5c568cfb672d7a2a6580c06aa9`, approved internal E03-B baseline `afea193dfb8df274e8c3d4d591eceda9ceb7b1fd`. The local audit candidate is the implementation commit containing this handoff. The owner authorized T029–T032 and consolidated review at G03.
+
+| Task | Implementer status and evidence |
+|---|---|
+| T029 | PASS for the local API contract. The Node.js `POST /api/analyze` handler accepts UTF-8 JSON, caps the streamed body at 32 KiB (including when its length is missing or understated), and then applies shared validation. It resolves exact reviewed fixtures first and uses the verification core only for validated text in an authorized, server-selected AI environment. The production route wiring has live authorization disabled independently of environment variables. |
+| T030–T031 | PASS for local API/UI integration. The form posts only to the same-origin endpoint and validates the typed response. A synchronous in-flight guard prevents duplicates, and cancellation or editing invalidates late responses. Recoverable failures preserve the field, retry resends the same request, and reset clears it. Loading uses a persistent status region, and validation, terminal panels and results receive focus. |
+| T032 | PASS with test-only responses. Existing result components display server-computed percentage, denominator, coverage, all claims, catalog version, mode, source links and non-diagnostic guidance. All-insufficient results show N/D with 0% coverage. Zero identified claims show zero evaluated and N/D for both percentages. Evaluated results can show a true 0% unsupported. Full catalog versions and long quotations wrap in narrow layouts. |
+
+The HTTP mappings are `400 INVALID_INPUT` (includes malformed JSON, invalid UTF-8 and missing/unsupported media types), `413 INPUT_TOO_LONG` (body, field or claim limit), `422 CONTENT_UNAVAILABLE` (no exact demo match, including unknown URLs and example IDs), `502 PROVIDER_ERROR` (refusal, invalid/incomplete output or provider failure), `503 SERVICE_UNAVAILABLE` (unauthorized/unavailable controlled analysis, including missing approved evidence), and `504 ANALYSIS_TIMEOUT` (deadline or cancellation). A disconnected client generally cannot receive the 504. The response schema includes `429 RATE_LIMITED` for the conditional live abuse limit. The demo emits no rate-limit response, and live controls remain pending B05. The route bounds body reads and processing with a 60-second signal and passes cancellation to the provider's existing shorter deadline.
+
+E03-A supplies request validation, exact fixture matching, local transcription and the server-only structured provider adapter. E03-B validates proposed claims and catalog references, resolves trusted citations, and computes the score and coverage. E03-C exposes that common result through the endpoint and binds the existing E01 result presentation to it. The production E01 placeholder data, controls and development query hook were removed. The independent static E01 design board remains available for labelled design review. Selector metadata is limited to IDs and platforms from validated reviewed examples and is empty today.
+
+Analysis responses use `Cache-Control: no-store`. Submitted content travels in the POST body and stays in memory. The application has no persistence, content logs or arbitrary URL fetching. Completed results use catalog-resolved HTTPS links and plain-text quotations. Build and browser checks cover catalog, provider and synthetic fixture isolation from the client. All 18 criteria remain drafts and both production projections remain empty. With default demo settings, valid submissions receive `422 CONTENT_UNAVAILABLE`. For unmatched text, setting `ANALYSIS_MODE=ai` alone yields `503 SERVICE_UNAVAILABLE` without provider invocation. Semantic claim quality, clinical applicability and live operational controls remain open.
+
+Verification used Node 26.14.0 and npm 11.21.3. App checks used demo mode with Next.js telemetry disabled.
+
+| Command or check | Actual result |
+|---|---|
+| `npm run lint` and `npm run typecheck` | PASS (exit 0 each). Initial lint and typecheck runs caught an unused binding and missing imports in the extracted test fixture. Both were corrected. |
+| `npm run test` | PASS (exit 0). 224 tests across 12 files. The initial run exited 1 while importing the extracted scientific test fixture. The API integration uses synthetic evidence and mocked SDK responses. |
+| `npm run build` | PASS (exit 0), including 30 evidence prebuild checks. Next.js built the dynamic analysis endpoint and prerendered `/verificar`. The initial sandboxed build exited 1 on Turbopack loopback binding. The permitted retry passed after moving the failed cache to a temporary directory. |
+| Chromium `env -u NO_COLOR CI=1 npm run test:e2e` | PASS (exit 0). 23 tests, including the local production flow, browser-only mocked results, computed display states, loading, stale-response protection, focus and bundle isolation. An initial run exited 1 during discovery because a test JSON import lacked an import attribute. The next run passed 21 of 22 tests and flagged the claim-map table control's target size. The final run passed after setting a 24 px minimum height and adding the automated bundle regression. |
+| Bundle, protected files and whitespace | Bundle inspected across 13 client assets and the verification prerender, with zero matches for 28 catalog, fixture and provider markers. The catalog, reviewed inventory, dependencies, design board and public assets still match the baseline. `git diff --cached --check` passed (exit 0) before commit. |
+| Real production examples (QA01–QA03), qualified semantic and scientific validation | BLOCKED (B02/B03). Synthetic test results do not satisfy these criteria. |
+| Live provider and conditional live abuse/cost controls (QA31) | BLOCKED for live verification (B05). No live calls were made. |
+| Owner manual checks and hosted CI | NOT RUN locally. |
+
+Owner manual checklist for G03:
+- In Firefox and Edge, submit an invalid link and a valid unknown link or WhatsApp excerpt. Expect focus on the validation summary or unavailable panel, respectively, with the entered value preserved and no example result.
+- At 200% zoom, verify that the form and feedback remain readable and operable. Compare the verification composition, type, illustrations and result-state design with the approved E01 board.
+- With assistive technology, verify platform and field labels, processing announcements when observable, recovery focus and the claim-map table. Successful result states require the test-only mock or approved production examples when available.
+
+**Independent review request for AGY (owner handoff).** Audit G03 against the main baseline and the local candidate under [AUDIT_STANDARD.md](AUDIT_STANDARD.md), [QA_PLAN.md](QA_PLAN.md) and the [G03 gate](IMPLEMENTATION_PLAN.md#e03--verification-engine). Independently probe exact matching, server authorization, the score oracle, accessibility, cancellation and the browser/server boundary. The candidate is ready for technical audit. Full G03 acceptance remains blocked by missing reviewed examples and qualified evidence, and the live check remains blocked by B05. No gate decision has been recorded.
+
+### G03 — Independent Audit Closure and Owner Decision
+
+#### Audit record
+
+- Approved main baseline: `f5b17e3`.
+- Audited implementation candidate: `8fb7a8198b00ee72af63bbdbe3951a8749cece1d`.
+- Scope: E03-A, E03-B and E03-C — T022–T032.
+- G03 Technical verdict: PASS WITH OBSERVATIONS.
+- Full G03 canonical acceptance: BLOCKED.
+- Critical, High and Medium defects: 0.
+- Low observations: 4.
+- Required corrections before technical integration: none.
+
+#### Verification evidence
+
+- Independent lint and strict typecheck: PASS.
+- Independent unit and integration tests: 224/224.
+- Independent scoring oracle: 15/15.
+- Independent adversarial probe groups: 10/10.
+- Independent targeted Chromium E2E: 12/12.
+- Implementer-reported full Chromium E2E: 23/23.
+- Implementer-reported production build and prebuild validation: PASS.
+- Owner-reported manual verification: 7/7 PASS.
+- Client bundle and prerendered HTML isolation: PASS, zero matches across 36 forbidden markers.
+- Git integrity and attribution compliance: PASS.
+
+#### Prior finding closure
+
+- AUD-E01-02: CLOSED.
+- AUD-E02-01: CLOSED.
+
+#### Accepted non-blocking observations
+
+- OBS-E03-01: OPEN. Reassess evidence excerpt relevance, claim atomicity and overlapping-span inflation before any live scientific analysis activation.
+- OBS-E03-02: OPEN. Refine abstention and missing-source copy during E05.
+- OBS-E03-03: CONDITIONAL. Resolve accessible-name ambiguity if multiple examples per platform are introduced.
+- OBS-E03-04: INFORMATIONAL. Empty ANALYSIS_MODE remains fail-closed; no immediate correction required.
+
+#### Owner decision
+
+G03 Technical is approved for integration into main, subject to successful hosted GitHub Actions CI.
+
+Full G02 and G03 canonical acceptance requirements remain unchanged.
+
+B02, B03 and B05 remain OPEN / BLOCKED. QA01–QA03 and live-provider verification remain blocked. Full manual screen-reader verification remains assigned to E05.
+
+The production fail-closed state must be preserved:
+
+- 18 draft scientific criteria.
+- Zero professionally approved criteria.
+- Empty reviewed production example inventory.
+- Controlled AI analysis authorization disabled.
+- No live OpenAI execution.
+
+Bounded E04 technical and draft educational development is authorized after E03 integration into main.
+
+E04 must not represent draft educational content as professionally approved or publish unconfirmed institutional orientation channels.
+
+B01, B02 and B04 remain applicable to E04. Full G04 acceptance remains subject to professional review and confirmed institutional services.
 
 Hosted CI and merge: pending.

@@ -1,5 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { formatPercent } from "../../src/components/results/status";
+import { browserResult } from "../fixtures/analysis/browser-results";
 
 const routes = [
   { path: "/", title: "VerificaMente", heading: /Que lo veas en redes/ },
@@ -75,6 +79,37 @@ test("skip link moves keyboard users to the main content", async ({ page }) => {
   await expect(page).toHaveURL(/#main$/);
 });
 
+const analyzeEndpoint = "**/api/analyze";
+const sampleUrl = "https://www.tiktok.com/@test/video/123";
+
+async function submitLink(page: Page) {
+  await page.getByLabel("Pega el enlace del video").fill(sampleUrl);
+  await page.keyboard.press("Enter");
+}
+
+async function mockResult(page: Page, id: string) {
+  const result = browserResult(id);
+  await page.route(analyzeEndpoint, (route) => route.fulfill({ json: result }));
+  return result;
+}
+
+test("production verification assets exclude the server catalog, fixture data and provider code", async () => {
+  const catalog: typeof import("../../src/data/evidence/catalog.json") =
+    JSON.parse(await readFile("src/data/evidence/catalog.json", "utf8"));
+  const entries = await readdir(".next/static", { recursive: true, withFileTypes: true });
+  const files = entries.filter((file) => file.isFile() && /\.(?:js|css|map)$/.test(file.name));
+  const assets = await Promise.all(files.map((file) => readFile(join(file.parentPath, file.name), "utf8")));
+  expect(assets.some((asset) => asset.includes("/api/analyze"))).toBe(true);
+  const prerender = await readFile(".next/server/app/verificar.html", "utf8");
+  const privateMarkers = [
+    ...catalog.criteria.map(({ id }) => id),
+    "api.openai.com/v1", "OPENAI_API_KEY", "OPENAI_ANALYSIS_MODEL", "OPENAI_TRANSCRIPTION_MODEL",
+    "verification_response", "synthetic-nonclinical", "synthetic-library-example", "synthetic-blue-shelf",
+    "browser-synthetic-library", "Contenido ilustrativo para revisar el dise",
+  ];
+  expect(privateMarkers.filter((marker) => [prerender, ...assets].some((asset) => asset.includes(marker)))).toEqual([]);
+});
+
 test.describe("verification flow", () => {
   test("invalid link shows a focused error summary and keeps the input", async ({ page }) => {
     await page.goto("/verificar");
@@ -88,6 +123,24 @@ test.describe("verification flow", () => {
     await expectNoAxeViolations(page);
   });
 
+  test("shared validation rejects embedded credentials and oversized text", async ({ page }) => {
+    await page.goto("/verificar");
+    const submit = page.getByRole("button", { name: "Analizar contenido" });
+    await page.getByLabel("Pega el enlace del video").fill("https://test@www.tiktok.com/@test/video/1");
+    await submit.click();
+    await expect(page.locator(".error-summary")).toBeFocused();
+    await expect(page.locator(".error-summary")).toContainText("credenciales");
+
+    await page.getByRole("radio", { name: "WhatsApp" }).click();
+    const field = page.getByRole("textbox");
+    const oversized = "x".repeat(5001);
+    await field.fill(oversized);
+    await submit.click();
+    await expect(page.locator(".error-summary")).toBeFocused();
+    await expect(page.locator(".error-summary")).toContainText("5000");
+    await expect(field).toHaveValue(oversized);
+  });
+
   test("a valid but unknown link is reported as unavailable, never as a result", async ({ page }) => {
     await page.goto("/verificar");
     await page.getByLabel("Pega el enlace del video").fill("https://www.tiktok.com/@cuenta/video/123");
@@ -99,14 +152,20 @@ test.describe("verification flow", () => {
     await expectNoAxeViolations(page);
   });
 
-  test("an example shows the labelled illustrative result shell, which resets cleanly", async ({ page }) => {
+  test("renders a mocked API result with focus, escaped text, version, trusted links and reset", async ({ page }) => {
+    const result = await mockResult(page, "fractional");
     await page.goto("/verificar");
-    await page.getByRole("button", { name: /Ejemplo de TikTok/ }).click();
+    await submitLink(page);
     const heading = page.getByRole("heading", { level: 1, name: "Lo que encontramos en este contenido" });
     await expect(heading).toBeFocused();
-    await expect(page.getByText(/Contenido ilustrativo para revisar el diseño/)).toBeVisible();
-    await expect(page.getByText("Cobertura: 80 %", { exact: true })).toBeVisible();
-    await expect(page.locator("article.claim")).toHaveCount(5);
+    await expect(page.getByText("Ejemplo preparado · demo")).toBeVisible();
+    await expect(page.getByText(`Catálogo de criterios ${result.evidenceVersion}`)).toBeVisible();
+    await expect(page.getByText(`Cobertura: ${formatPercent(result.summary.coveragePercentage)}`, { exact: true })).toBeVisible();
+    await expect(page.locator(".big-figure")).toHaveText(formatPercent(result.summary.unsupportedPercentage).replace(" ", ""));
+    await expect(page.locator("article.claim")).toHaveCount(result.summary.totalClaims);
+    await expect(page.getByText("<img src=x onerror=alert(1)>", { exact: false })).toBeVisible();
+    await expect(page.locator("blockquote img")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Abrir fuente/ }).first()).toHaveAttribute("href", result.sources[0].url);
     await page.getByText("Ver el resumen como tabla").click();
     await expect(page.getByRole("table")).toBeVisible();
     await expectNoAxeViolations(page);
@@ -116,15 +175,126 @@ test.describe("verification flow", () => {
     await expect(page.getByLabel("Pega el enlace del video")).toHaveValue("");
   });
 
-  test("all-insufficient and no-claims examples are distinct from a 0 % result", async ({ page }) => {
+  test("distinguishes all-insufficient, zero claims and an evaluated 0 % result", async ({ page }) => {
+    await mockResult(page, "all-insufficient");
     await page.goto("/verificar");
-    await page.getByRole("button", { name: /Ejemplo de Instagram/ }).click();
+    await submitLink(page);
     await expect(page.locator(".big-figure")).toHaveText("N/D");
     await expect(page.getByText("Cobertura: 0 %", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Analizar otro contenido" }).first().click();
-    await page.getByRole("button", { name: /Ejemplo de WhatsApp/ }).click();
-    await expect(page.getByRole("heading", { name: /No encontramos afirmaciones verificables/ })).toBeVisible();
-    await expect(page.getByText("Porcentaje sin respaldo: N/D · Cobertura: N/D")).toBeVisible();
+
+    await mockResult(page, "no-evaluable-claims");
+    await submitLink(page);
+    await expect(page.locator(".state-panel")).toBeFocused();
+    await expect(page.getByText("Afirmaciones evaluadas: 0 · Porcentaje sin respaldo: N/D · Cobertura: N/D")).toBeVisible();
+    await page.getByRole("button", { name: "Analizar otro contenido" }).click();
+
+    await mockResult(page, "all-supported");
+    await submitLink(page);
+    await expect(page.locator(".big-figure")).toHaveText("0%");
+    await expect(page.getByText("Cobertura: 100 %", { exact: true })).toBeVisible();
+  });
+
+  test("a recoverable server failure preserves the input and retry sends the same request", async ({ page }) => {
+    const requests: unknown[] = [];
+    await page.route(analyzeEndpoint, (route) => {
+      requests.push(route.request().postDataJSON());
+      if (requests.length === 1) return route.fulfill({ status: 503, json: {
+        status: "error", code: "SERVICE_UNAVAILABLE", message: "El servicio de análisis no está disponible por ahora.",
+      } });
+      return route.fulfill({ status: 502, json: {
+        status: "error", code: "PROVIDER_ERROR", message: "No pudimos completar el análisis. Intenta de nuevo.",
+      } });
+    });
+    await page.goto("/verificar");
+    await submitLink(page);
+    await expect(page.locator(".state-panel")).toBeFocused();
+    await expect(page.getByText(/El servicio de análisis no está disponible/)).toBeVisible();
+    await page.getByRole("button", { name: "Intentar de nuevo" }).click();
+    await expect(page.getByText(/Intenta de nuevo. Tu contenido sigue/)).toBeVisible();
+    await expect(page.locator(".state-panel")).toBeFocused();
+    await expect(page.getByLabel("Pega el enlace del video")).toHaveValue(sampleUrl);
+    expect(requests).toEqual(Array(2).fill({ platform: "tiktok", inputType: "url", content: sampleUrl }));
+  });
+
+  test("cancels one active request and ignores its result even if the transport completes late", async ({ page }) => {
+    // Keep the first mock transport alive after the UI abort so the stale-response guard is exercised.
+    await page.addInitScript(() => {
+      const nativeFetch = window.fetch.bind(window);
+      let calls = 0;
+      window.fetch = async (input, options) => {
+        if (input !== "/api/analyze" || ++calls !== 1) return nativeFetch(input, options);
+        options?.signal?.addEventListener("abort", () => { document.documentElement.dataset.aborted = "yes"; });
+        const response = await nativeFetch(input, { ...options, signal: undefined });
+        const read = response.json.bind(response);
+        response.json = async () => {
+          const data = await read();
+          document.documentElement.dataset.staleDelivered = "yes";
+          return data;
+        };
+        return response;
+      };
+    });
+    const firstStarted = Promise.withResolvers<void>();
+    const release = Promise.withResolvers<void>();
+    let requests = 0;
+    await page.route(analyzeEndpoint, async (route) => {
+      requests += 1;
+      if (requests === 1) {
+        firstStarted.resolve();
+        await release.promise;
+        await route.fulfill({ json: browserResult("mixed") });
+      } else {
+        await route.fulfill({ json: browserResult("no-evaluable-claims") });
+      }
+    });
+    await page.goto("/verificar");
+    try {
+      await submitLink(page);
+      await firstStarted.promise;
+      await expect(page.getByRole("status")).toHaveText("Analizando el contenido…");
+      await expect(page.getByRole("button", { name: "Analizando", exact: true })).toBeDisabled();
+      await page.locator("form.desk-form").dispatchEvent("submit");
+      await page.getByRole("button", { name: "Cancelar análisis" }).click();
+      await expect(page.locator("html")).toHaveAttribute("data-aborted", "yes");
+      await expect(page.getByLabel("Pega el enlace del video")).toBeFocused();
+      await expect(page.getByLabel("Pega el enlace del video")).toHaveValue(sampleUrl);
+
+      await page.getByRole("radio", { name: "WhatsApp" }).check();
+      await page.getByRole("textbox").fill("Fragmento sintético de prueba");
+      await page.getByRole("button", { name: "Analizar contenido" }).click();
+      await expect(page.getByRole("heading", { name: /No encontramos afirmaciones/ })).toBeVisible();
+    } finally {
+      release.resolve();
+    }
+    await expect(page.locator("html")).toHaveAttribute("data-stale-delivered", "yes");
+    await expect(page.getByRole("heading", { name: /No encontramos afirmaciones/ })).toBeVisible();
+    expect(requests).toBe(2);
+  });
+
+  test("editing or changing platforms during loading invalidates the active request", async ({ page }) => {
+    await page.addInitScript(() => {
+      const nativeFetch = window.fetch.bind(window);
+      window.fetch = (input, options) => {
+        if (input === "/api/analyze") {
+          return new Promise((_resolve, reject) => {
+            options?.signal?.addEventListener("abort", () => {
+              document.documentElement.dataset.aborted = "yes";
+              reject(options.signal?.reason);
+            });
+          });
+        }
+        return nativeFetch(input, options);
+      };
+    });
+    await page.goto("/verificar");
+    await submitLink(page);
+    await expect(page.getByRole("status")).toHaveText("Analizando el contenido…");
+    await page.getByRole("radio", { name: "Instagram" }).check();
+    await expect(page.locator("html")).toHaveAttribute("data-aborted", "yes");
+    await expect(page.getByLabel("Pega el enlace del video")).toHaveValue("");
+    await expect(page.getByRole("status")).toBeEmpty();
+    await expect(page.locator(".state-panel")).toHaveCount(0);
   });
 
   test("changing platform clears the input and any error", async ({ page }) => {
@@ -139,22 +309,40 @@ test.describe("verification flow", () => {
 
   test("result reflows at 320 px", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 720 });
+    const result = await mockResult(page, "mixed");
     await page.goto("/verificar");
-    await page.getByRole("button", { name: /Ejemplo de TikTok/ }).click();
-    await expect(page.locator("article.claim")).toHaveCount(5);
+    await submitLink(page);
+    await expect(page.locator("article.claim")).toHaveCount(result.summary.totalClaims);
     await expectNoHorizontalOverflow(page);
   });
 
-  test("makes no network request to third parties", async ({ page }) => {
+  test("the production demo sends content only in the analysis POST and leaves no browser or console record", async ({ page }) => {
+    const token = "private-test-content-841";
     const external: string[] = [];
+    const logged: string[] = [];
+    page.on("console", (message) => logged.push(message.text()));
     page.on("request", (request) => {
       if (!request.url().startsWith("http://127.0.0.1:3100")) external.push(request.url());
     });
-    await page.goto("/verificar");
-    await page.getByLabel("Pega el enlace del video").fill("https://www.tiktok.com/@cuenta/video/123");
-    await page.keyboard.press("Enter");
-    await page.getByRole("button", { name: /Ejemplo de TikTok/ }).click();
-    await expect(page.locator("article.claim")).toHaveCount(5);
+    await page.goto("/verificar?estado=resultado");
+    await expect(page.getByText("Todavía no hay ejemplos revisados disponibles.")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Ejemplo de/ })).toHaveCount(0);
+    await expect(page.locator("article.claim")).toHaveCount(0);
+    await page.getByRole("radio", { name: "WhatsApp" }).check();
+    await page.getByRole("textbox").fill(token);
+    const responsePromise = page.waitForResponse((response) => response.url().endsWith("/api/analyze"));
+    await page.getByRole("button", { name: "Analizar contenido" }).click();
+    const response = await responsePromise;
+    expect(response.status()).toBe(422);
+    expect(response.headers()["cache-control"]).toBe("no-store");
+    expect(response.request().method()).toBe("POST");
+    expect(response.request().postDataJSON()).toEqual({ platform: "whatsapp", inputType: "text", content: token });
+    await expect(page.getByRole("heading", { name: "No podemos analizar este contenido" })).toBeVisible();
+    expect(JSON.stringify(await page.context().storageState())).not.toContain(token);
+    expect(await page.evaluate(() => JSON.stringify(sessionStorage))).not.toContain(token);
+    expect(page.url()).not.toContain(token);
+    expect(await response.text()).not.toContain(token);
+    expect(logged.join(" ")).not.toContain(token);
     expect(external).toEqual([]);
   });
 });

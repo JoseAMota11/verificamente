@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type Ref } from "react";
-import { IllustrativeNotice, ResultView } from "@/components/results/ResultView";
+import { ResultMetadata, ResultView } from "@/components/results/ResultView";
+import { formatPercent } from "@/components/results/status";
 import { Icon } from "@/components/ui/Icon";
 import { Illustration } from "@/components/ui/Illustration";
-import { illustrativeExamples, type IllustrativeExample } from "@/data/illustrative-results";
-import type { Platform } from "@/types/analysis";
+import type { AnalyzeRequest } from "@/lib/validation/analyze-request";
+import { analyzeResponseSchema, type AnalysisResult, type Platform } from "@/types/analysis";
 import { platformMeta, platforms } from "./platforms";
 import { checkInput } from "./validate";
 
@@ -14,14 +15,16 @@ export type DeskState =
   | { kind: "invalid"; message: string }
   | { kind: "processing" }
   | { kind: "unavailable" }
-  | { kind: "error" }
-  | { kind: "result"; example: IllustrativeExample };
+  | { kind: "error"; message: string }
+  | { kind: "result"; result: AnalysisResult };
+
+type ReviewedExample = { id: string; platform: Platform };
 
 /* ---------- State panels ---------- */
 
-function ProcessingPanel() {
+function ProcessingPanel({ onCancel }: { onCancel: () => void }) {
   return (
-    <div className="state-panel" role="status">
+    <div className="state-panel">
       <svg className="lens-anim" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
         <defs>
           <clipPath id="lens-clip">
@@ -39,30 +42,27 @@ function ProcessingPanel() {
       </svg>
       <div>
         <h2>Analizando el contenido…</h2>
-        <p>Estamos identificando las afirmaciones y buscándolas en el catálogo de criterios. Puede tardar unos segundos.</p>
-        <p className="small muted mb-0">No mostramos un porcentaje de avance porque no podemos medirlo con precisión.</p>
+        <button className="btn secondary small" type="button" onClick={onCancel}>Cancelar análisis</button>
       </div>
     </div>
   );
 }
 
-type PanelProps = { panelRef?: Ref<HTMLDivElement>; onReset: () => void; onUseExample: () => void };
+type PanelProps = { panelRef?: Ref<HTMLDivElement> };
 
-function UnavailablePanel({ panelRef, onUseExample }: PanelProps) {
+function UnavailablePanel({ panelRef, hasExamples }: PanelProps & { hasExamples: boolean }) {
   return (
     <div className="state-panel quiet" tabIndex={-1} ref={panelRef} aria-labelledby="st-unavailable">
       <Illustration name="empty-state" />
       <div>
         <h2 id="st-unavailable">No podemos analizar este contenido</h2>
         <p>
-          En esta demostración solo analizamos ejemplos preparados. No descargamos videos ni inventamos resultados para
-          contenido que no conocemos.
+          {hasExamples
+            ? "En esta demostración solo analizamos ejemplos preparados. Puedes seleccionar uno en el formulario."
+            : "La demostración requiere ejemplos revisados y todavía no hay ninguno disponible."}
         </p>
         <p className="small muted">Lo que compartiste sigue en el formulario.</p>
         <div className="actions">
-          <button className="btn" type="button" onClick={onUseExample}>
-            Usar un ejemplo preparado
-          </button>
           <a href="#entrada">Revisar lo que compartiste</a>
         </div>
       </div>
@@ -70,7 +70,9 @@ function UnavailablePanel({ panelRef, onUseExample }: PanelProps) {
   );
 }
 
-function NoClaimsPanel({ panelRef, onReset, illustrative }: PanelProps & { illustrative: boolean }) {
+function NoClaimsPanel({ panelRef, onReset, result, platform }: PanelProps & {
+  onReset: () => void; result: AnalysisResult; platform: Platform;
+}) {
   return (
     <div className="state-panel quiet" tabIndex={-1} ref={panelRef} aria-labelledby="st-no-claims">
       <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false" className="state-art">
@@ -80,15 +82,19 @@ function NoClaimsPanel({ panelRef, onReset, illustrative }: PanelProps & { illus
         <rect x="58" y="120" width="74" height="10" rx="5" fill="#DCDBD2" />
       </svg>
       <div>
-        {illustrative && <IllustrativeNotice />}
         <h2 id="st-no-claims" className="mt-4">
           No encontramos afirmaciones verificables sobre ansiedad o depresión
         </h2>
+        <ResultMetadata result={result} platform={platform} />
         <p>
           Esto no significa que el contenido sea confiable ni que sea falso. Solo indica que no contiene afirmaciones que
           podamos contrastar con nuestros criterios.
         </p>
-        <p className="small muted">Afirmaciones evaluadas: 0 · Porcentaje sin respaldo: N/D · Cobertura: N/D</p>
+        <p className="small muted">Este resultado es orientativo y no es un diagnóstico.</p>
+        <p className="small muted">
+          Afirmaciones evaluadas: {result.summary.evaluatedClaims} · Porcentaje sin respaldo:{" "}
+          {formatPercent(result.summary.unsupportedPercentage)} · Cobertura: {formatPercent(result.summary.coveragePercentage)}
+        </p>
         <div className="actions">
           <button className="btn secondary" type="button" onClick={onReset}>
             <Icon name="reset" />
@@ -100,7 +106,7 @@ function NoClaimsPanel({ panelRef, onReset, illustrative }: PanelProps & { illus
   );
 }
 
-function ErrorPanel({ panelRef, onUseExample, onRetry }: PanelProps & { onRetry: () => void }) {
+function ErrorPanel({ panelRef, message, onRetry }: PanelProps & { message: string; onRetry: () => void }) {
   return (
     <div className="state-panel error" tabIndex={-1} ref={panelRef} aria-labelledby="st-error">
       <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false" className="state-art">
@@ -110,14 +116,11 @@ function ErrorPanel({ panelRef, onUseExample, onRetry }: PanelProps & { onRetry:
       </svg>
       <div>
         <h2 id="st-error">No pudimos completar el análisis</h2>
-        <p>Hubo un problema con el servicio de análisis. Tu contenido sigue en el formulario y no lo guardamos.</p>
+        <p>{message} Tu contenido sigue en el formulario.</p>
         <div className="actions">
           <button className="btn" type="button" onClick={onRetry}>
             <Icon name="reset" />
             Intentar de nuevo
-          </button>
-          <button className="btn quiet" type="button" onClick={onUseExample}>
-            Usar un ejemplo preparado
           </button>
         </div>
       </div>
@@ -134,24 +137,26 @@ export type VerificationViewProps = {
   onPlatformChange: (platform: Platform) => void;
   onValueChange: (value: string) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
-  onExample: (example: IllustrativeExample) => void;
+  examples: ReviewedExample[];
+  onExample: (example: ReviewedExample) => void;
+  onCancel: () => void;
   onReset: () => void;
   onRetry: () => void;
   introRef?: Ref<HTMLHeadingElement>;
+  inputRef?: (element: HTMLInputElement | HTMLTextAreaElement | null) => void;
   errorSummaryRef?: Ref<HTMLDivElement>;
   panelRef?: Ref<HTMLDivElement>;
   resultRef?: Ref<HTMLHeadingElement>;
 };
 
 export function VerificationView(props: VerificationViewProps) {
-  const { state, platform, value, introRef, errorSummaryRef, panelRef, resultRef } = props;
+  const { state, platform, value, examples, introRef, inputRef, errorSummaryRef, panelRef, resultRef } = props;
 
-  if (state.kind === "result" && state.example.result.summary.totalClaims > 0) {
+  if (state.kind === "result" && state.result.summary.totalClaims > 0) {
     return (
       <ResultView
-        result={state.example.result}
-        platform={state.example.platform}
-        illustrative
+        result={state.result}
+        platform={platform}
         onReset={props.onReset}
         headingRef={resultRef}
       />
@@ -161,12 +166,6 @@ export function VerificationView(props: VerificationViewProps) {
   const busy = state.kind === "processing";
   const invalid = state.kind === "invalid";
   const isText = platform === "whatsapp";
-  const focusExamples = () => {
-    const first = document.querySelector<HTMLButtonElement>(".examples .example");
-    first?.focus();
-  };
-  const panelProps = { panelRef, onReset: props.onReset, onUseExample: focusExamples };
-
   return (
     <>
       <section className="page-intro">
@@ -177,15 +176,16 @@ export function VerificationView(props: VerificationViewProps) {
               Revisa lo que viste <em>antes de creerlo</em>.
             </h1>
             <p className="lead lead-46">
-              Indica de dónde viene el contenido y compártelo aquí. Te mostraremos qué afirmaciones encontramos y qué dice
-              la evidencia sobre cada una.
+              Selecciona la plataforma y comparte un enlace directo o un fragmento de texto para buscar una coincidencia
+              con un ejemplo revisado.
             </p>
             <div className="notice demo notice-wide">
               <Icon name="example" />
               <p className="mb-0">
-                <strong>Modo demostración.</strong> Por ahora no se analiza contenido real. Si compartes un enlace o un
-                texto, te diremos que no está disponible en lugar de inventar un resultado. Los ejemplos muestran una vista
-                ilustrativa del diseño.
+                <strong>Modo demostración.</strong>{" "}
+                {examples.length
+                  ? "Solo se analizan ejemplos revisados."
+                  : "Todavía no hay ejemplos revisados disponibles."}
               </p>
             </div>
           </div>
@@ -197,7 +197,7 @@ export function VerificationView(props: VerificationViewProps) {
 
       <section className="desk" aria-label="Verificación">
         <div className="wrap grid">
-          <form className="desk-form" noValidate aria-labelledby="form-title" onSubmit={props.onSubmit}>
+          <form className="desk-form" method="post" autoComplete="off" noValidate aria-labelledby="form-title" onSubmit={props.onSubmit}>
             <h2 id="form-title" className="sr-only">
               Formulario de verificación
             </h2>
@@ -211,7 +211,7 @@ export function VerificationView(props: VerificationViewProps) {
               </div>
             )}
 
-            <fieldset className="field-block" disabled={busy}>
+            <fieldset className="field-block">
               <div className="q">
                 <span className="n" aria-hidden="true">
                   1
@@ -253,7 +253,7 @@ export function VerificationView(props: VerificationViewProps) {
               </div>
               <p className="hint" id="entrada-ayuda">
                 {isText
-                  ? "Copia el mensaje tal como lo recibiste. No incluyas nombres ni datos personales."
+                  ? "Pega un fragmento educativo sin nombres ni datos personales."
                   : `Usa la dirección completa (https://www.${platform}.com/…). No descargamos videos ni seguimos enlaces acortados.`}
               </p>
               {isText ? (
@@ -261,7 +261,7 @@ export function VerificationView(props: VerificationViewProps) {
                   className="input"
                   id="entrada"
                   value={value}
-                  disabled={busy}
+                  ref={inputRef}
                   aria-invalid={invalid || undefined}
                   aria-describedby={invalid ? "entrada-ayuda entrada-error" : "entrada-ayuda"}
                   onChange={(event) => props.onValueChange(event.target.value)}
@@ -278,7 +278,7 @@ export function VerificationView(props: VerificationViewProps) {
                     spellCheck={false}
                     placeholder={`https://www.${platform}.com/…`}
                     value={value}
-                    disabled={busy}
+                    ref={inputRef}
                     aria-invalid={invalid || undefined}
                     aria-describedby={invalid ? "entrada-ayuda entrada-error" : "entrada-ayuda"}
                     onChange={(event) => props.onValueChange(event.target.value)}
@@ -292,27 +292,24 @@ export function VerificationView(props: VerificationViewProps) {
                 </p>
               )}
 
-              <div className="or" id="ejemplos-titulo">
-                o usa un ejemplo preparado
-              </div>
-              <div className="examples" role="group" aria-labelledby="ejemplos-titulo">
-                {illustrativeExamples.map((example) => (
-                  <button
-                    className="example"
-                    type="button"
-                    key={example.id}
-                    disabled={busy}
-                    onClick={() => props.onExample(example)}
-                  >
-                    <Icon name={platformMeta[example.platform].icon} />
-                    <span>
-                      <b>{example.title}</b>
-                      <span className="small">{example.description}</span>
-                    </span>
-                    <Icon name="arrow-right" />
-                  </button>
-                ))}
-              </div>
+              {examples.length > 0 && (
+                <>
+                  <div className="or" id="ejemplos-titulo">o usa un ejemplo preparado</div>
+                  <div className="examples" role="group" aria-labelledby="ejemplos-titulo">
+                    {examples.map((example) => {
+                      const { icon, name } = platformMeta[example.platform];
+                      return (
+                        <button className="example" type="button" key={example.id}
+                          disabled={busy} onClick={() => props.onExample(example)}>
+                          <Icon name={icon} />
+                          <b>Ejemplo de {name}</b>
+                          <Icon name="arrow-right" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
             </div>
 
             <div className="submit-row">
@@ -363,11 +360,14 @@ export function VerificationView(props: VerificationViewProps) {
             </div>
           </aside>
 
-          <div className="status-col" aria-live="polite">
-            {state.kind === "processing" && <ProcessingPanel />}
-            {state.kind === "unavailable" && <UnavailablePanel {...panelProps} />}
-            {state.kind === "error" && <ErrorPanel {...panelProps} onRetry={props.onRetry} />}
-            {state.kind === "result" && <NoClaimsPanel {...panelProps} illustrative />}
+          <div className="status-col">
+            <div className="sr-only" role="status">{busy ? "Analizando el contenido…" : ""}</div>
+            {state.kind === "processing" && <ProcessingPanel onCancel={props.onCancel} />}
+            {state.kind === "unavailable" && <UnavailablePanel panelRef={panelRef} hasExamples={examples.length > 0} />}
+            {state.kind === "error" && <ErrorPanel panelRef={panelRef} message={state.message} onRetry={props.onRetry} />}
+            {state.kind === "result" && (
+              <NoClaimsPanel panelRef={panelRef} onReset={props.onReset} result={state.result} platform={platform} />
+            )}
           </div>
         </div>
       </section>
@@ -377,94 +377,86 @@ export function VerificationView(props: VerificationViewProps) {
 
 /* ---------- Controller ---------- */
 
-const reviewStates = ["inicial", "invalido", "procesando", "no-disponible", "sin-afirmaciones", "error", "resultado", "insuficiente"];
-
-/** Development-only design review: /verificar?estado=<state>. Compiled out of production builds. */
-function reviewState(): { state: DeskState; platform: Platform; value: string } | null {
-  if (process.env.NODE_ENV !== "development") return null;
-  const requested = new URLSearchParams(window.location.search).get("estado");
-  if (!requested || !reviewStates.includes(requested)) return null;
-  const sample = "https://www.tiktok.com/@cuenta/video/0000000000";
-  const [mixed, insufficient, noClaims] = illustrativeExamples;
-  switch (requested) {
-    case "invalido":
-      return { state: { kind: "invalid", message: "No seguimos enlaces acortados. Copia la dirección completa del video desde la aplicación." }, platform: "tiktok", value: "https://bit.ly/enlace" };
-    case "procesando":
-      return { state: { kind: "processing" }, platform: "tiktok", value: sample };
-    case "no-disponible":
-      return { state: { kind: "unavailable" }, platform: "tiktok", value: sample };
-    case "error":
-      return { state: { kind: "error" }, platform: "tiktok", value: sample };
-    case "sin-afirmaciones":
-      return { state: { kind: "result", example: noClaims }, platform: "whatsapp", value: "" };
-    case "resultado":
-      return { state: { kind: "result", example: mixed }, platform: "tiktok", value: "" };
-    case "insuficiente":
-      return { state: { kind: "result", example: insufficient }, platform: "instagram", value: "" };
-    default:
-      return null;
-  }
-}
-
-export function VerificationDesk() {
+export function VerificationDesk({ examples }: { examples: ReviewedExample[] }) {
   const [state, setState] = useState<DeskState>({ kind: "idle" });
   const [platform, setPlatform] = useState<Platform>("tiktok");
   const [value, setValue] = useState("");
-  // Pending focus request, consumed once after the next render (QA20).
-  const focusRequest = useRef<"intro" | "error" | "panel" | "result" | null>(null);
+  const pending = useRef<AbortController | null>(null);
+  const lastRequest = useRef<AnalyzeRequest | null>(null);
+  const focusRequest = useRef<"intro" | "input" | "error" | "panel" | "result" | null>(null);
 
   const introRef = useRef<HTMLHeadingElement>(null);
+  const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLHeadingElement>(null);
 
-  useEffect(() => {
-    const review = reviewState();
-    if (!review) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- dev-only design review hook, absent from production builds
-    setState(review.state);
-    setPlatform(review.platform);
-    setValue(review.value);
+  useEffect(() => () => {
+    pending.current?.abort();
+    pending.current = null;
+    lastRequest.current = null;
   }, []);
 
-  // Move focus to the element that explains the new state.
   useEffect(() => {
     const target = focusRequest.current;
     if (!target) return;
     focusRequest.current = null;
-    const element = { intro: introRef, error: errorRef, panel: panelRef, result: resultRef }[target].current;
+    const element = { intro: introRef, input: inputRef, error: errorRef, panel: panelRef, result: resultRef }[target].current;
     if (target === "result") window.scrollTo({ top: 0 });
     element?.focus({ preventScroll: target === "result" });
   }, [state]);
 
-  const go = (next: DeskState, focus: NonNullable<typeof focusRequest.current>) => {
+  const go = (next: DeskState, focus: typeof focusRequest.current = null) => {
     focusRequest.current = focus;
     setState(next);
   };
 
-  const submit = () => {
-    if (state.kind === "processing") return;
-    const check = checkInput(platform, value);
-    if (!check.ok) return go({ kind: "invalid", message: check.message }, "error");
-    // E01-D has no analysis service: no prepared content matches real input, so it is reported as unavailable,
-    // never answered with an unrelated placeholder. E03 replaces this branch with POST /api/analyze.
-    go({ kind: "unavailable" }, "panel");
+  const clearAnalysis = (focus?: "intro" | "input") => {
+    pending.current?.abort();
+    pending.current = null;
+    lastRequest.current = null;
+    go({ kind: "idle" }, focus);
   };
 
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    submit();
-  };
-
-  const onExample = (example: IllustrativeExample) => {
-    setPlatform(example.platform);
-    setValue("");
-    go({ kind: "result", example }, example.result.summary.totalClaims > 0 ? "result" : "panel");
-  };
-
-  const onReset = () => {
-    setValue("");
-    go({ kind: "idle" }, "intro");
+  const analyze = async (request: AnalyzeRequest) => {
+    if (pending.current) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    lastRequest.current = request;
+    go({ kind: "processing" });
+    try {
+      const response = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+        signal: controller.signal,
+        cache: "no-store",
+      });
+      const parsed = analyzeResponseSchema.safeParse(await response.json());
+      if (pending.current !== controller) return;
+      if (!parsed.success || response.ok !== (parsed.data.status === "completed")) {
+        throw new Error("Invalid analysis response");
+      }
+      const data = parsed.data;
+      if (data.status === "completed") {
+        lastRequest.current = null;
+        setPlatform(request.platform);
+        if (request.inputType === "example") setValue("");
+        go({ kind: "result", result: data }, data.summary.totalClaims > 0 ? "result" : "panel");
+      } else if (data.code === "CONTENT_UNAVAILABLE") {
+        go({ kind: "unavailable" }, "panel");
+      } else if (data.code === "INVALID_INPUT" || data.code === "INPUT_TOO_LONG") {
+        go({ kind: "invalid", message: data.message }, "error");
+      } else {
+        go({ kind: "error", message: data.message }, "panel");
+      }
+    } catch {
+      if (pending.current === controller) {
+        go({ kind: "error", message: "No pudimos recibir el resultado del análisis." }, "panel");
+      }
+    } finally {
+      if (pending.current === controller) pending.current = null;
+    }
   };
 
   return (
@@ -472,17 +464,34 @@ export function VerificationDesk() {
       state={state}
       platform={platform}
       value={value}
+      examples={examples}
       onPlatformChange={(next) => {
+        clearAnalysis();
         setPlatform(next);
         setValue("");
-        setState({ kind: "idle" });
       }}
-      onValueChange={setValue}
-      onSubmit={onSubmit}
-      onExample={onExample}
-      onReset={onReset}
-      onRetry={submit}
+      onValueChange={(next) => {
+        if (state.kind !== "idle" || pending.current) clearAnalysis();
+        setValue(next);
+      }}
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (pending.current) return;
+        const check = checkInput(platform, value);
+        if (!check.ok) return go({ kind: "invalid", message: check.message }, "error");
+        void analyze(platform === "whatsapp"
+          ? { platform, inputType: "text", content: value }
+          : { platform, inputType: "url", content: value });
+      }}
+      onExample={({ id, platform }) => { void analyze({ platform, inputType: "example", exampleId: id }); }}
+      onCancel={() => clearAnalysis("input")}
+      onReset={() => {
+        clearAnalysis("intro");
+        setValue("");
+      }}
+      onRetry={() => { if (lastRequest.current) void analyze(lastRequest.current); }}
       introRef={introRef}
+      inputRef={(element) => { inputRef.current = element; }}
       errorSummaryRef={errorRef}
       panelRef={panelRef}
       resultRef={resultRef}

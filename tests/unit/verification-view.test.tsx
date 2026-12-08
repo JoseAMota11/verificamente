@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { VerificationView, type DeskState } from "../../src/components/verification/VerificationDesk";
-import { illustrativeExamples } from "../../src/data/illustrative-results";
+import { browserResult } from "../fixtures/analysis/browser-results";
 
 const noop = () => {};
 const render = (state: DeskState, platform: "tiktok" | "instagram" | "whatsapp" = "tiktok", value = "") =>
@@ -13,19 +13,22 @@ const render = (state: DeskState, platform: "tiktok" | "instagram" | "whatsapp" 
       onPlatformChange={noop}
       onValueChange={noop}
       onSubmit={noop}
+      examples={[]}
       onExample={noop}
+      onCancel={noop}
       onReset={noop}
       onRetry={noop}
     />,
   );
-const [mixed, insufficient, noClaims] = illustrativeExamples;
+
 
 describe("VerificationView states", () => {
-  it("initial: labelled form with three platforms, examples, demo notice and no result", () => {
+  it("initial: labelled form with three platforms, honest empty inventory, demo notice and no result", () => {
     const markup = render({ kind: "idle" });
     expect(markup).toContain('<label class="qt" for="entrada">Pega el enlace del video</label>');
     expect(markup.match(/type="radio"/g)).toHaveLength(3);
     expect(markup).toContain("Modo demostración.");
+    expect(markup).toContain("Todavía no hay ejemplos revisados disponibles.");
     expect(markup).not.toContain("Lo que encontramos");
   });
 
@@ -49,27 +52,26 @@ describe("VerificationView states", () => {
 
   it("unavailable and error: explain the state and keep recovery actions", () => {
     expect(render({ kind: "unavailable" })).toContain("No podemos analizar este contenido");
-    const error = render({ kind: "error" });
+    const error = render({ kind: "error", message: "El servicio de análisis no está disponible por ahora." });
     expect(error).toContain("No pudimos completar el análisis");
     expect(error).toContain("Intentar de nuevo");
   });
 
-  it("result: illustrative notice, 50 % with denominator, coverage, map lanes, table and five claims", () => {
-    const markup = render({ kind: "result", example: mixed });
-    expect(markup).toContain("Contenido ilustrativo para revisar el diseño");
-    expect(markup).toContain('<p class="big-figure">50<small>%</small></p>');
+  it("result: score and coverage from the response, map lanes, table and trusted links", () => {
+    const result = browserResult("mixed");
+    const markup = render({ kind: "result", result });
+    expect(markup).toContain("Ejemplo preparado · demo");
     expect(markup).toContain("de las afirmaciones evaluadas no tienen respaldo, según los criterios utilizados.");
-    expect(markup).toContain("Cobertura: 80 %");
-    expect(markup).toContain("4 de 5 afirmaciones pudieron evaluarse");
+    expect(markup).toContain(result.evidenceVersion);
     expect(markup.match(/<li class="lane"/g)).toHaveLength(4);
-    expect(markup.match(/<article class="claim"/g)).toHaveLength(5);
+    expect(markup.match(/<article class="claim"/g)).toHaveLength(result.summary.totalClaims);
     expect(markup).toContain("<caption");
-    expect(markup).toContain("Contradicha por la evidencia consultada");
-    expect(markup).not.toMatch(/href="https?:/);
+    expect(markup).toContain('href="https://example.org/browser-synthetic-library" target="_blank" rel="noopener noreferrer"');
+    expect(markup).toContain("&lt;img");
   });
 
   it("all insufficient: N/D is distinct from 0 % and coverage is 0 %", () => {
-    const markup = render({ kind: "result", example: insufficient });
+    const markup = render({ kind: "result", result: browserResult("all-insufficient") });
     expect(markup).toContain('<p class="big-figure nd">N/D</p>');
     expect(markup).toContain("Cobertura: 0 %");
     expect(markup).toContain("N/D no equivale a 0 %");
@@ -77,10 +79,10 @@ describe("VerificationView states", () => {
   });
 
   it("no claims: dedicated panel with N/D values, not an empty result", () => {
-    const markup = render({ kind: "result", example: noClaims }, "whatsapp");
+    const markup = render({ kind: "result", result: browserResult("no-evaluable-claims") }, "whatsapp");
     expect(markup).toContain("No encontramos afirmaciones verificables");
     expect(markup).toContain("Porcentaje sin respaldo: N/D · Cobertura: N/D");
-    expect(markup).toContain("Contenido ilustrativo");
+    expect(markup).toContain("Ejemplo preparado · demo");
     expect(markup).not.toContain("Mapa de afirmaciones");
   });
 });
