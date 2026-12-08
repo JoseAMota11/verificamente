@@ -2,6 +2,8 @@
 
 Status: planned, no tests executed in this documentation package. Test behavior rather than arbitrary test counts. Use synthetic nonclinical data for isolated logic tests and reviewed fixtures for release acceptance. Mock providers; actual API calls are opt-in controlled tests only. Record exact evidence and distinction between automated/manual/blocked checks.
 
+This plan defines what must be tested. [AUDIT_STANDARD.md](AUDIT_STANDARD.md) defines how independent reviewers must conduct and report audits. Apply both documents and the active gate criteria.
+
 ## Required test inventory
 
 | ID | Case | Expected | Level |
@@ -45,7 +47,9 @@ Standard commands after E00: `npm ci`, `npm run lint`, `npm run typecheck`, `npm
 
 ## Severity and verdict
 
-Blocking: clinical diagnosis, fabricated evidence/results/approval, leaked secrets or sensitive content, wrong score, broken core flow, failure to distinguish demo/live, unavailable deployment. High: major accessibility failure, misleading coverage, major mismatch with approved art direction or incomplete required section. Medium/low: isolated usability, layout or minor polish defects; document and correct as appropriate. PASS requires mandatory criteria verified and no blocking/high findings. Conditional/not-run items remain explicit; do not count as passed. Human evidence approval cannot be replaced by tests. Owner may accept clearly described minor issues, not misrepresent missing academic dependencies.
+Blocking: clinical diagnosis, fabricated evidence/results/approval, leaked secrets or sensitive content, wrong score, broken core flow, failure to distinguish demo/live, unavailable deployment. High: major accessibility failure, misleading coverage, major mismatch with approved art direction or incomplete required section. Medium/low: isolated usability, layout or minor polish defects; document and correct as appropriate.
+
+Use PASS, PASS WITH OBSERVATIONS, FAIL or BLOCKED for the overall independent audit verdict. PASS and PASS WITH OBSERVATIONS require verified mandatory criteria and no blocking or high findings. PASS WITH OBSERVATIONS records explicitly non-blocking items and their disposition. A confirmed defect that prevents acceptance is FAIL. Missing mandatory evidence is BLOCKED. Keep unexecuted checks explicit and use PASS / FAIL / BLOCKED / NOT RUN / N/A for individual checks. Human evidence approval requires its own review. The owner may accept clearly described non-blocking issues within the approved criteria.
 
 ## QA report template (create QA_REPORT.md at E05)
 
@@ -54,4 +58,4 @@ Blocking: clinical diagnosis, fabricated evidence/results/approval, leaked secre
 - Requirement matrix QA01–QA32: PASS / FAIL / BLOCKED / NOT RUN / N/A (with rationale).
 - Findings: severity, reproduction, expected/actual, fix and retest evidence.
 - Privacy/security, scientific review and visual sign-off status.
-- Limitations, open dependencies and PASS/FAIL verdict.
+- Limitations, open dependencies and overall verdict under [AUDIT_STANDARD.md](AUDIT_STANDARD.md).

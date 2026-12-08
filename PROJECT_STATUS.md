@@ -1,19 +1,21 @@
 # Project status — VerificaMente
 
-Planning baseline: 2026-12-08. This is an initial handoff, not evidence of completed software or clinical work.
+Planning baseline: 2026-12-08.
 
 ## Current state
 
 - Product planning direction: owner agreed to the technical proposal and emphasized original art direction.
-- Workspace: owner is creating `verificamente` in WSL; path and Git state not verified.
-- Documentation pack: prepared. No application files, dependency installation, Git commits, tests, credentials, clinical approval or deployment verified by this pack.
-- Current stage: **E00 — READY FOR ASSIGNMENT**. No later stage authorized.
-- Current branch/baseline/commit: not yet established or inspected.
-- Independent review: not started. Owner gate approval: not requested yet.
+- Workspace: local WSL checkout. The branch started with a clean working tree.
+- Repository: public `JoseAMota11/verificamente`, verified against GitHub's repository API. The local fetch and push remote is `https://github.com/JoseAMota11/verificamente.git`.
+- Current stage: **E00 — INDEPENDENT RUNTIME AUDIT COMPLETE**. G00 remains open pending the limited closure review, required remote CI verification and final owner approval.
+- Branch: `feat/00-foundation`. Initial commit and verified `main` and `origin/main` baseline: `4fbdcd526a73808ff728200b11bc1c14e09b5041`. Tested and statically reviewed implementation: `ef3fd3834d80fec264a11e19dbf7a8c34c32d291`.
+- The foundation screen builds and runs locally. GitHub Actions execution and deployment are pending.
+- AGY's original runtime verdict on `012d760` was **PASS**. The owner-side assessment maps that historical result to **PASS WITH OBSERVATIONS** under the adopted audit vocabulary. The governance delta follows the audited commit.
+- Sanitized E00 review range: `4fbdcd5..3cab512`, plus the documentation-only L1 closure entry below. The sanitized audit-equivalent snapshot is `37d2401`. Its tree matches the independently audited `012d760` exactly.
 
 | Stage | Status | Gate |
 |---|---|---|
-| E00 Foundation | Ready for assignment | G00 pending |
+| E00 Foundation | Implemented, locally verified and independently audited at `012d760` | G00 pending limited closure review, hosted CI and owner approval |
 | E01 Design | Not started | G01 pending |
 | E02 Evidence | Not started | G02 pending |
 | E03 Verification | Not started | G03 pending |
@@ -33,6 +35,10 @@ Planning baseline: 2026-12-08. This is an initial handoff, not evidence of compl
 | D06 | Seven stages with independent review and owner gates; E01 art checkpoints | Planning baseline |
 | D07 | All canonical agent/planning docs at root | Owner requested |
 | D08 | Explicit example selector API variant, approved-reference metadata, warm canvas as primary, root QA report | Documentation refinements to support agreed features; verify with owner if disputed |
+| D09 | Public GitHub repository with `main` as the default branch | Owner decision, verified at E00 |
+| D10 | Codex owns infrastructure, architecture, backend, AI integration and automated tests. Claude Code owns visual identity, art direction, illustrations, frontend and UX. AGY (Antigravity) owns independent technical and visual review. ChatGPT provides technical leadership, planning and coordination. The owner decides stage gates and authorizes merges. | Owner assignment. [AGENTS.md](AGENTS.md) remains canonical for governance. |
+| D11 | Use only the authorized human Git identity. Keep AI attribution out of commits, contributor records and public credits. Preserve legitimate human attribution and required third-party notices. Check unpublished commits before the first push. | Owner adopted 2026-12-08 in `AGENTS.md`. |
+| D12 | All independent reviewers follow [AUDIT_STANDARD.md](AUDIT_STANDARD.md) v1.0. [QA_PLAN.md](QA_PLAN.md) defines required tests and the active stage defines acceptance. Owner approval and required hosted CI verification remain separate from audit verdicts. | Owner adopted 2026-12-08. E00 requires hosted CI verification before G00 approval. |
 
 ## Open dependencies
 
@@ -44,7 +50,7 @@ Planning baseline: 2026-12-08. This is an initial handoff, not evidence of compl
 | B04 | Current authorized INTEC orientation services | Group | Not confirmed |
 | B05 | OpenAI credentials, consent, budget and chosen model IDs | Owner + backend | Not supplied; demo independent |
 | B06 | Final logo, illustrations, visual approvals | Frontend/UX + owner | E01 pending |
-| B07 | Actual repository/remote and Vercel configuration | Owner + Lead | Not verified |
+| B07 | Repository/remote and Vercel configuration | Owner + Lead | GitHub repository and `main` verified. Vercel configuration and deployment pending E06 authorization. |
 
 B01–B04 do not prevent foundation work. They may prevent full academic release or require transparent incomplete delivery; never fabricate completion. B05 is needed only for controlled live integration tests/activation.
 
@@ -57,14 +63,107 @@ B01–B04 do not prevent foundation work. They may prevent full academic release
 - Next action: owner creates WSL directory, copies files, assigns E00 to lead agent.
 - Verification: documentation package checked for file presence, links and archive integrity only; no code or academic review claimed.
 
-### Next stage entry (template)
+### E00 handoff — 2026-12-08
 
-- Stage / date / implementer / reviewer:
-- Branch / baseline / head:
-- Scope / changes / files:
-- Commands and actual checks:
-- Acceptance PASS/FAIL/BLOCKED/NOT RUN:
-- Decisions/limitations/blockers:
-- Reviewer verdict:
-- Owner approval:
-- Next authorized action:
+Codex implemented T001–T007 on `feat/00-foundation`. The implementation includes the Spanish `/` foundation screen, strict TypeScript, Tailwind via PostCSS, the npm lockfile, lint and test configuration, the environment template, and a CI workflow. The rest of the planned route structure, artwork, clinical content, analysis and provider dependencies belong to later stages.
+
+| Files | Purpose |
+|---|---|
+| `.node-version`, `package.json`, `package-lock.json`, `tsconfig.json` | Runtime, dependency lock, npm scripts and strict TypeScript |
+| `next.config.ts`, `eslint.config.mjs`, `postcss.config.mjs` | Preservation of project governance, ESLint flat configuration and Tailwind processing |
+| `vitest.config.ts`, `playwright.config.ts`, `tests/unit/home-page.test.tsx`, `tests/e2e/smoke.spec.ts` | Unit rendering and a production browser smoke test |
+| `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/globals.css` | Minimal foundation screen and styles |
+| `.env.example`, `.gitignore`, `.github/workflows/ci.yml` | Credential-free environment template, Git exclusions and CI |
+| `README.md`, `PROJECT_STATUS.md` | Setup, verification, decisions and handoff |
+
+Runtime and main dependencies verified locally were Node.js 26.14.0, npm 11.21.3, Next.js 16.5.1, React and React DOM 19.3.1, TypeScript 6.0.3, Tailwind CSS and its PostCSS plugin 4.3.5, PostCSS 8.5.34, ESLint 10.16.0, Vitest 5.1.2 and Playwright 1.65.2. Initial development used the preinstalled Node.js 26.13.0, then the foundation pinned 26.14.0 to include the November security updates. ESLint uses the official Next.js plugin, React Hooks and TypeScript ESLint directly because several plugins bundled by `eslint-config-next` still declare ESLint 9 as their upper supported major. The lockfile install enforced peer compatibility.
+
+The E00 lint configuration lacks the JSX accessibility and React-specific rules supplied by `eslint-plugin-jsx-a11y` and `eslint-plugin-react`. Reassess coverage during E01 as components and interactions are introduced, using the existing accessibility criteria in `DESIGN_SYSTEM.md` and `QA_PLAN.md`. Vercel documents support for the `26.x` engine range. Project-specific runtime and deployment verification belong to E06. [Vercel Node.js runtime documentation](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions)
+
+| Command | Result |
+|---|---|
+| `npm install --strict-peer-deps --registry=https://registry.npmjs.org` | PASS (0). Resolved the final lockfile with zero audit findings. |
+| `npm ci --registry=https://registry.npmjs.org` and `npm ci --offline` | PASS (0 each). Each installed 223 packages. The online install audited 230 packages and reported zero vulnerabilities. |
+| `npm run lint` | PASS (0). Zero errors or warnings. |
+| `npm run typecheck` | PASS (0). Generated Next.js route types and ran `tsc --noEmit`. |
+| `npm run test` | PASS (0). One Vitest file and one test passed. |
+| `npm run build` | PASS (0). Fresh production build prerendered `/`. The initial sandbox run and immediate retry exited 1 during Turbopack's local port binding. A clean build directory and loopback access resolved the failure. |
+| `env -u NO_COLOR CI=1 npm run test:e2e` | PASS (0). One smoke test passed in headless Chromium 159.0.8154.6 from the host cache. Verified a 200 response, title, Spanish document language and visible main heading on the production server. An earlier successful run reported a conflicting terminal color setting. |
+| `npm run dev -- --hostname 127.0.0.1 --port 49605` | PASS. The development server returned HTTP 200 and the foundation heading, then was stopped. The initial development launch appended Next.js-managed blocks to `AGENTS.md`. The blocks were removed and `next.config.ts` disables their generation. `git diff --exit-code 4fbdcd5 -- AGENTS.md` returned 0 after the verified restart. |
+| `actionlint .github/workflows/ci.yml` | PASS (0), actionlint 1.7.12. Local workflow validation only. |
+| `git check-ignore --verbose --no-index .env .env.local .env.production.local src/app/.env.example .npmrc sample.pem sample.key .vercel/project.json` | PASS (0). The listed credential and local configuration paths were ignored. A separate check confirmed the root `.env.example` exception. |
+| `git ls-remote https://github.com/actions/checkout.git 'refs/tags/v7.0.1*'` and `git ls-remote https://github.com/actions/setup-node.git 'refs/tags/v7.1.0*'` | PASS (0 each). Upstream tags match the full commit SHAs pinned in CI. |
+| GitHub Actions `CI / Foundation checks` | NOT RUN. The workflow targets pull requests to `main` and pushes to `main`, uses read-only repository permissions and runs the checks under the pinned Node version. The local smoke reused the installed browser. CI provisions Chromium and system dependencies on its hosted runner. |
+
+The planning audit found no blocking conflict. Earlier setup and Git status were stale in the README and status log and are updated here. The academic summary and canonical scope, design, evidence, engineering and QA documents were preserved. The original PDF was outside the supplied workspace, so this audit used the source-derived summary. All 25 local Markdown links resolved.
+
+The build and smoke test ran with `ANALYSIS_MODE=demo`, empty provider variables and Next.js telemetry disabled. The shell has no user inputs, data storage, external font requests, provider calls or credentials. The prototype's future clinical and visual acceptance criteria remain scheduled for their assigned stages. No scope deviations were required.
+
+| Criterion | Implementation evidence | Independent evidence |
+|---|---|---|
+| T001 App Router, Tailwind, strict TypeScript and reproducible dependencies | PASS. Clean `npm ci`, typecheck and production build on the pinned runtime. | Static PASS. Execution NOT RUN. |
+| T002 Lint, Vitest and Playwright smoke | PASS. Zero lint warnings, one unit test and one Chromium smoke test passed. | Static PASS. Execution NOT RUN. |
+| T003 Minimal directory structure | PASS. One source route and two test files, with no placeholder files. | Static PASS. |
+| T004 Planning and technical choices | PASS. Root planning review, exact versions, baseline and decisions recorded. | Static PASS. |
+| T005 CI workflow | PASS locally. Workflow validated by actionlint and upstream Action tags verified. Hosted CI NOT RUN. | Static PASS. Hosted CI NOT RUN. |
+| T006 Demo environment and secret exclusions | PASS. Blank provider credentials, verified Git ignores and a credential-free smoke test. | Static PASS. Execution NOT RUN. |
+| T007 Governance, README and handoff | PASS. Canonical `AGENTS.md` matches the baseline after development startup. README and status record the implementation. | Static PASS with low findings addressed in this handoff. |
+
+AGY reviewed the supplied implementation diff at `ef3fd38` and issued a **static PASS** with four low findings and no medium or higher findings. This handoff records the lint coverage gap, verifies documented Vercel runtime support, uses the exact reviewed commit and a criterion table, and removes the workstation path from the current document. The path is still present in earlier local commits.
+
+**Historical G00 assessment at the static review — BLOCKED on independent execution.** AGY's headless terminal required interactive command approval, so the static review did not rerun checks. GitHub Actions had no hosted result at that point. The later independent runtime audit is recorded below.
+
+### E00 independent runtime audit and governance update — 2026-12-08
+
+The owner supplied AGY's independent runtime audit results for `012d7600310de235134d5b41033a562889e97995`, which includes the reviewed implementation at `ef3fd3834d80fec264a11e19dbf7a8c34c32d291`. AGY's original verdict was **PASS**. The owner-side assessment maps that verdict to **PASS WITH OBSERVATIONS** under the newly adopted terminology. This mapping preserves the original record and makes no claim that the earlier audit was conducted under the new standard.
+
+| Check in the owner-supplied audit | AGY's result |
+|---|---|
+| Dependency installation, ESLint and TypeScript | PASS |
+| Vitest | PASS, 1/1 |
+| Production build | PASS |
+| Playwright Chromium smoke | PASS, 1/1 |
+| Credential-free development server | Reported PASS |
+| Local actionlint validation | PASS |
+| Repository integrity and E00 scope compliance | PASS |
+| GitHub Actions hosted execution | NOT RUN |
+
+The governance delta updates `AGENTS.md`, `AUDIT_STANDARD.md`, `CLAUDE.md`, `IMPLEMENTATION_PLAN.md`, `QA_PLAN.md`, `README.md` and `PROJECT_STATUS.md`. The owner-supplied `CLAUDE.md` points to canonical governance. The one-time `GOVERNANCE_UPDATE.md` was removed after integration. The QA inventory and product scope were preserved. Reassessing JSX accessibility and React lint coverage remains assigned to E01.
+
+#### Historical redacted inspection and cleanup proposal
+
+Read the four unpublished snapshots in `origin/main..012d760`, their messages, author and committer identities, and 33 unique tracked blobs. The effective identity and all four existing commit identities matched the human identity on the baseline. No AI attribution trailers or promotional signatures, credential values, or private academic attachments were identified in the inspected material. The two credential-pattern matches were blank `OPENAI_API_KEY` placeholders. One workstation path in `PROJECT_STATUS.md` was present in `d68a971`, `72524eb` and `ef3fd38`. `012d760` removed it from the current tree. The earlier local objects still contain it.
+
+With explicit owner authorization, prepare a sanitized replacement branch directly from `4fbdcd5`. Replay the unpublished changes in order, removing the path from every resulting snapshot and preserving each human author's identity and author date. Keep the audited revision and the old-to-new commit map in a private local record. Compare the final trees, verify that the only redaction is the identified path wherever it occurred, and ask AGY to review the sanitized range before publication. The affected commits and their descendants will have new IDs. The public baseline and the approved application tree stay intact. The original history remains in local refs, reflogs or backups until separately cleared. The replacement branch and any eventual push require explicit owner authorization.
+
+#### Persistent toolchain and local closure checks
+
+Installed Node.js 26.14.0 and its bundled npm 11.21.3 with the existing fnm 1.39.0 from the official Node.js distribution. Their executables are in `~/.local/share/fnm/node-versions/v26.14.0/installation/bin/`. The global fnm default remained v26.13.0 and Bash configuration was preserved. Installed `~/.local/bin/actionlint` 1.7.12 after verifying the upstream Linux x86-64 archive's SHA-256 digest. [README.md](README.md) records the setup commands.
+
+The following implementer checks ran through `fnm exec --using 26.14.0` with the persistent binaries, `ANALYSIS_MODE=demo`, blank provider variables and Next.js telemetry disabled. The Chromium smoke test reused the installed browser.
+
+| Command | Local result |
+|---|---|
+| `node --version`, `npm --version`, `actionlint --version` | PASS (0 each). Versions 26.14.0, 11.21.3 and 1.7.12. |
+| `npm run lint` | PASS (0). No warnings or errors. |
+| `npm run typecheck` | PASS (0). Route types generated and `tsc --noEmit` succeeded. |
+| `npm run test` | PASS (0). One Vitest file and one test passed. |
+| `npm run build` | PASS (0). Production build prerendered `/`. |
+| `env -u NO_COLOR CI=1 npm run test:e2e` | PASS (0). One Chromium smoke test passed. |
+| `actionlint .github/workflows/ci.yml` | PASS (0). Local workflow validation. |
+| `git diff --check` and documentation/integrity checks | PASS (0). Local Markdown links resolve, all 32 QA rows match the audited revision, and the delta is limited to documentation. Application source, tests, manifests, lockfile, runtime pin and CI configuration match `012d760`. |
+| GitHub Actions hosted execution | NOT RUN. The public remote has no E00 branch. |
+
+| Finding | Closure status | Evidence or clearance action |
+|---|---|---|
+| L1 Workstation metadata in unpublished history | **CLOSED** on the sanitized feature branch | All five unpublished snapshots were replayed and checked. The original history and full mapping are retained strictly locally. |
+| L2 Persistent development toolchain | **CLOSED** | Pinned Node.js and npm via fnm and verified actionlint are installed at user level. The requested checks passed with persistent executables. |
+| L3 Project status currency | **CLOSED** | The historical AGY verdict, owner-side terminology mapping, governance adoption, toolchain results and remaining conditions are recorded. |
+
+### E00 L1 history sanitization — 2026-12-08
+
+The owner authorized a local replay from the public baseline `4fbdcd5`. The replay preserved the five commits in order, their logical separation, original human authors, and author dates. Three snapshots required the same redaction in `PROJECT_STATUS.md`. The other two snapshots were reproduced exactly. Every replayed tree and commit message was checked for workstation paths and unauthorized attribution. The original commits and full old-to-new mapping are retained locally for audit traceability.
+
+The replay tip `3cab512` has the same Git tree as the original tip `10d9af9`. The replayed audit-equivalent snapshot `37d2401` has the same Git tree as `012d760`. This closure entry is the sole file difference from `10d9af9` at the branch tip. All executable files, tests, dependency inputs and CI configuration match both original references. Targeted verification covered Git whitespace checks for every replayed commit, documentation links, QA inventory and commit metadata. The application suite was not rerun because executable and dependency inputs were identical.
+
+**G00 remains open.** AGY is requested to review the sanitized range and closure documentation under [AUDIT_STANDARD.md](AUDIT_STANDARD.md), with `012d760` as the historical independent audit reference. GitHub Actions is **NOT RUN**, and final owner approval is pending.
