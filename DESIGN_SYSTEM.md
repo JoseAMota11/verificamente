@@ -92,7 +92,7 @@ G01: original recognizable mark; coherent illustrations/icons; all four layouts 
 | `design/e01/assets/brand/*` (brandmark A, alternative B, logos, favicon) | Original vector work hand-authored as SVG source for this project by the frontend implementer | Project-owned original work; no third-party marks | SVG | Proposal, pending owner approval |
 | `design/e01/assets/illustrations/*` (7 illustrations) | Original vector work hand-authored as SVG source for this project; no generated raster, stock or traced material | Project-owned original work | SVG | Proposal, pending owner approval |
 | `design/e01/assets/icons.svg` (25 icons) | Original 24 px icon set hand-authored for this project | Project-owned original work. Lucide (ISC) is allowed only as a utility fallback. | SVG sprite | Proposal, pending owner approval |
-| Fraunces, Geist | Undercase Type; Vercel | SIL Open Font License 1.1 | Web fonts. Google Fonts are used in the preview only; production self-hosts them through `next/font`. | Baseline typefaces |
+| Fraunces, Geist | Undercase Type; Vercel | SIL Open Font License 1.1. Upstream notices and license texts are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). | Web fonts. Google Fonts are used in the preview only; production self-hosts them through `next/font`. | Baseline typefaces |
 | `public/brand/brandmark.svg`, `public/brand/brandmark-reversed.svg`, `src/app/icon.svg`, `public/icons.svg`, `public/illustrations/*` | Unmodified copies of the approved `design/e01/` assets above | Project-owned original work | SVG (60 KB in `public/`) | Owner-approved at `7561d3e`; shipped in E01-D |
 
 ## 9. E01 creative proposal — owner-approved
