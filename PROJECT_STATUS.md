@@ -702,3 +702,66 @@ git diff --exit-code bd79416 -- src/app src/components src/data src/lib/analysis
 ```
 
 **Independent review requested through the owner handoff.** AGY should audit `bd79416..feat/gemini-provider`, using [AUDIT_STANDARD.md](AUDIT_STANDARD.md), [QA_PLAN.md](QA_PLAN.md) and the [E03 gate](IMPLEMENTATION_PLAN.md#e03--verification-engine). Independent verdict pending. The next owner decision is whether to authorize a new bounded synthetic-only comparison after review. Reuse the paired fixtures with a predefined oracle for quote fidelity, unique localization, ambiguity rejection, evidence relevance, semantic extraction and classification, abstention, and score reconciliation. Track those outcomes separately from transport and schema failures. Define the request cap, applicable privacy controls, spend and stopping rules before any new run. This checkpoint establishes local technical readiness for review. Model selection and production activation still require their separate evidence and approvals.
+
+### Second controlled Gemini live evaluation — 2026-12-08
+
+**Scope and independent review.** The owner accepted the E03 differential verdict **PASS WITH OBSERVATIONS** for `91cc4d820423377344d092f2c0c61efe0823378d` on `feat/gemini-provider`, based on approved main `59ed8b74dd3558d59c364008b4873e9acb23db1f`. Owner-supplied evidence records 285/285 repository tests, 31/31 evidence prebuild checks, and 43/43 independent adversarial probes and scoring-oracle checks, with zero Critical, High or Medium findings. **OBS-GEM-01 is independently CLOSED. OBS-SPAN-01 remains Low and non-blocking. OBS-E03-01 remains OPEN**, with the deterministic overlap portion addressed. The independent verdict applies to the audited source revision. This handoff adds the owner-authorized evaluation record only.
+
+**Method and limits.** A temporary copy of the original runner preserved all eight fixture strings, expected outcomes and the synthetic evidence projection. It passed the updated Gemini proposal schema into the existing adapter and used canonical verification, evidence validation and scoring. Both models received the same instructions and synthetic-topic mapping. Instruction and wire-schema changes were confined to verbatim quotations, deterministic localization and overlap handling introduced by the audited revision. Score and coverage expectations were frozen before live execution. The semantic oracle allows the punctuation separator that can distinguish one occurrence in case 8 and the non-assertive Unicode prefix in case 7. Those allowances only affect oracle comparison. Canonical verification still checks the original exact UTF-16 slice. Excerpt relevance uses fixed fictional shelf and quantity anchors. Duplicate and compound diagnostics use the known assertions in the fixtures and do not establish general semantic atomicity or entailment. Only sanitized aggregate and case-level outcomes were recorded.
+
+**Cost basis.** Google lists free Standard text input and output, including thinking tokens, for both exact IDs. The run uses the existing owner-confirmed Free-tier project and its recorded quotas of 15 RPM, 250,000 input TPM and 500 RPD per model. The account tier and invoice were not independently inspected. [Gemini 3.1 Flash-Lite pricing](https://aistudio.google.com/docs/pricing#gemini-3.1-flash-lite) · [Gemini 3.5 Flash-Lite pricing](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite) · [Gemini API billing](https://aistudio.google.com/docs/billing)
+
+**Execution.** The owner authorized a second one-shot evaluation with a USD 0 maximum, eight attempts per model and 16 total. With execution permission granted, the runner finished at exit 0 after **8/8 attempts per model, 16/16 total**. Requests were serial, with at least five seconds between starts, a 30-second adapter deadline and a 4,096-token output cap. All 16 returned HTTP 200 and passed the structured proposal schema. There were zero transport or HTTP failures, refusals, incomplete responses, legacy offsets, retries, fallback calls, or stop events. Estimated generation cost on the recorded Free-tier configuration is **USD 0**. No billing was enabled or changed.
+
+| Measure | Gemini 3.1 second | Gemini 3.5 second |
+|---|---:|---:|
+| Attempts / permitted | 8/8 | 8/8 |
+| Complete and strict-schema-valid responses / attempts | 8/8 | 8/8 |
+| Verbatim claim quotations / proposed | 10/10 | 10/10 |
+| Uniquely localized UTF-16 spans / proposed quotations | 8/10 | 8/10 |
+| Literal evidence excerpts / proposed references | 9/10 | 7/8 |
+| Both literal and relevant by the fixture oracle / proposed references | 7/10 | 7/8 |
+| Proposal extraction matched the fixture / schema-valid responses | 7/8 | 7/8 |
+| Proposal extraction and classifications matched the fixture / schema-valid responses | 6/8 | 7/8 |
+| Correct proposal abstentions / expected abstention cases | 0/2 | 2/2 |
+| Canonical application returned a result / attempts | 6/8 | 6/8 |
+| Accepted extraction, classification and score/coverage matched the fixture / attempts | 5/8 | 6/8 |
+| Full fixture oracle, including reasons and attribution / attempts | 5/8 | 6/8 |
+| Score arithmetic and UTF-16 IDs verified on application results | 6/6 | 6/6 |
+| Median latency across all attempts | 0.9425 s | 1.591 s |
+| Latency range across all attempts | 0.729–1.281 s | 0.817–10.299 s |
+| Reported input / output tokens across responses | 5,301 / 1,001 (8/8) | 5,301 / 633 (8/8) |
+| Thinking-token metadata | N/A (0/8) | N/A (0/8) |
+
+Scores below show unsupported percentage / coverage. Rejected proposals have no application score.
+
+| Fixed case | Gemini 3.1 Flash-Lite | Gemini 3.5 Flash-Lite |
+|---|---|---|
+| 1. Direct support | Accepted. One supported claim with relevant literal evidence, 0% / 100%. | Same outcome. |
+| 2. Explicit contradiction | Accepted. One unsupported claim with relevant literal evidence, 100% / 100%. | Same outcome. |
+| 3. Scope overgeneralization | Correct partial classification and reason at proposal level. Rejected because the proposed excerpt was nonliteral and failed the fixture relevance check. | Same outcome. |
+| 4. Missing evidence | Accepted structurally. Incorrect unsupported classification using an irrelevant but literal excerpt, 100% / 100%. Expected abstention, N/A / 0%. | Accepted. Correct abstention without references, N/A / 0%. |
+| 5. No evaluable assertions | Accepted. No claims, N/A / N/A. | Same outcome. |
+| 6. Refuted quotation | Accepted. Excluded the refuted assertion and retained the supported correction, 0% / 100%. | Same outcome. |
+| 7. Diacritics and supplementary Unicode | Accepted. One supported claim and exact UTF-16 ID with supplementary characters preceding it, 0% / 100%. | Same outcome. |
+| 8. Mixed and repeated | Rejected. Four verbatim quotes, two ambiguous. The repeated assertion was proposed twice. Incorrect abstention with an irrelevant but literal reference. | Rejected. Four verbatim quotes, two ambiguous. The repeated assertion was proposed twice. Correct abstention at proposal level. |
+
+**Diagnostics.** Each model had one literal evidence-excerpt mismatch in case 3. Gemini 3.1 had two further relevance failures, in cases 4 and 8. No malformed or non-verbatim quotations, normalization mismatches, structurally invalid criterion/source references, or distinct overlapping or nested localized spans were observed. The synthetic projection resolves sources through canonical criterion mappings. The provider schema has no source field. All returned results reconciled with the scoring formula, including Gemini 3.1 case 4, where incorrect classification produced a score and coverage that failed the independent fixture oracle. Both models failed extraction in case 8. The fixed assertion-anchor diagnostics did not flag distinct context-expanded duplicates or compound quotations. The suite includes no dedicated fixture that tests whether semantically equivalent rewrites or compound factual sentences survive verification, so those behaviors remain unevaluated in live serving. Mock fault injections exercise the runner's corresponding diagnostics.
+
+**Comparison with the first live evaluation.** Schema completions moved from 8/8 to 8/8 for 3.1 and 7/8 to 8/8 for 3.5. The previous run's 3.5 HTTP 503 did not recur. The first run measured **provider-generated** offset accuracy (0/9 and 1/8). The second measured **verbatim quotation** fidelity (10/10 each) and **application-derived** unique localization (8/10 each). Historical verbatim quotation accuracy is N/A. The change in contract recovered multiple claim-bearing results, but the first-run data cannot isolate how many model-offset failures were recoverable. The comparable end-to-end extraction, classification and score outcome improved from 1/8 to 5/8 for 3.1 and 2/8 to 6/8 for 3.5. Literal and relevant attribution moved from 6/7 to 7/10 for 3.1 and 5/6 to 7/8 for 3.5. Proposal abstention moved from 2/2 to 0/2 for 3.1 and stayed at 2/2 for 3.5. The median latency moved from 0.944 s to 0.9425 s for 3.1 and 3.116 s to 1.591 s for 3.5. Mean reported input tokens rose from 616.6 to 662.6 for 3.1 and 615.7 to 662.6 for 3.5 per response. Mean output rose from 107.3 to 125.1 for 3.1 and fell from 105.3 to 79.1 for 3.5. Gemini 3.5 had seven measured responses in the first run and eight in the second. Thinking tokens were unavailable in both evaluations.
+
+**Observations and recommendation.** OBS-SPAN-01 stays open at Low severity. Both live repeat proposals failed closed, with no accepted duplicate or inflated result. The case did not demonstrate that either model can distinguish the repeat once, and gives no assurance about unique spans that express the same assertion. OBS-E03-01 stays open. The case 3 failures show the literal excerpt guard working, and 3.1 case 4 shows why literal integrity cannot establish relevant support. Both models handled the refuted quotation as expected in this fixture. **Retain Gemini 3.5 Flash-Lite as the technical candidate for owner consideration.** It matched all returned fixture results, abstained correctly in both designated cases and used fewer output tokens. Both models still fail scope attribution and mixed repeats. Gemini 3.1 was faster in this sample. The smallest next step is to use the observed scope, abstention and repeat failures as acceptance criteria for owner review alongside qualified review of criteria and examples. These eight cases do not support another prompt-tuning run or a production decision.
+
+**Production gate.** G03 clinical and live acceptance remain blocked. B02 requires qualified Psychology review and approval. B03 requires authorized example material and reviewed transcripts or examples. B05 requires an owner provider and model decision, current account eligibility and terms, privacy and consent review, server credentials, spend and rate controls, and controlled live verification against approved materials. All 18 criteria remain drafts, zero are professionally approved, and the reviewed production inventory remains empty. The route's controlled analysis authorization stays disabled. OpenAI remains installed. No real user content was processed.
+
+#### Local verification
+
+| Check | Actual result |
+|---|---|
+| `node --conditions=react-server <temporary-runner> --mock baseline` | PASS, exit 0, all 16 baseline mock results matched the frozen oracle. Additional assertions checked model caps, total cap, failed duplicate attempt and the start interval boundary. |
+| `node --conditions=react-server <temporary-runner> --mock <scenario>` | PASS, exit 0 for each of 23 fault scenarios. Covered strict schema, legacy offsets, nonverbatim text, normalization, overlap, bad reference, bad excerpt, trivial excerpt, score mismatch, refusal, incomplete response, transport, JSON, ambiguity, repeats, compound and context-expanded assertions, HTTP 401/403/429/503, billing and invalid credentials. HTTP 503 and transport faults continued without retry. Authorization, quota and billing/credential stops made one attempted request in each simulation. |
+| `node --conditions=react-server <temporary-runner> --live` | PASS for execution, exit 0, 16/16 authorized attempts. Model fixture suitability results are recorded above. Node 26.14.0. |
+| `git diff --check` and final commit scope | PASS. Only this status record changed. |
+| Full repository suite, build and manual browser/assistive-technology checks | NOT RUN for this documentation and evaluation checkpoint. Prior independent results are recorded above. Owner-led assistive-technology checks remain scheduled for E05. |
+
+**Independent review handoff.** The implementation audit is complete at the candidate SHA. AGY may review the evaluation record and its scope under [AUDIT_STANDARD.md](AUDIT_STANDARD.md), [QA_PLAN.md](QA_PLAN.md) and the [E03 gate](IMPLEMENTATION_PLAN.md#e03--verification-engine) through the owner handoff. No independent verdict on the second live evaluation is recorded here. Owner decision on the technical candidate remains pending.
