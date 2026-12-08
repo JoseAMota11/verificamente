@@ -27,21 +27,31 @@ interface EvidenceSource {
   publishedAt: string | null;
   accessedAt: string;
   relevantSection: string;
+  kind: "health-agency-fact-sheet" | "health-agency-publication" | "health-literacy-guidance";
+  verificationStatus: "verified";
+  limitations: string;
 }
 interface EvidenceCriterion {
   id: string;
-  topic: "anxiety" | "depression";
+  topic: "anxiety" | "depression" | "self-diagnosis" | "social-media-literacy";
   category: string;
   statement: string;
   explanation: string;
+  limitations: string;
   sourceIds: string[];
+  relevantSection: string;
   reviewStatus: "draft" | "approved";
   reviewedAt: string | null;
   reviewRef: string | null;
+  reviewDigest: string | null;
 }
 ```
 
 Maintain a deterministic catalog version (explicit version increment or reproducible hash) including the evidence used. Source URLs must be legitimate verified HTTPS. `approved` requires a documented qualified human reviewer decision and date; record review reference without publishing unnecessary personal data. Agent research produces drafts only. Changes to approved clinical wording or source support invalidate approval until re-reviewed. Catalog validation checks references, not scientific entailment; human review remains necessary.
+
+E02 stores sources and criteria together in `src/data/evidence/catalog.json` (schema version 1). Each criterion records its supporting section and applicability limits. `publishedAt` records the displayed publication or revision date when the source supplies a full date. If the page supplies only a year, preserve it in the source notes and leave `publishedAt` null. Source verification records direct reading of the publisher's page and is independent of criterion review. Sources awaiting verification are omitted. Self-diagnosis and social-media literacy are contextual topics. The approved analysis projection admits only reviewed anxiety and depression criteria and their referenced sources.
+
+The version exposed to consumers is `sha256-` plus the SHA-256 of the validated catalog serialized as compact JSON using schema field order and file array order. A draft has null review fields. After a qualified review is documented, the approval must include the decision reference, date and the SHA-256 hex digest of the compact JSON object `{ content, sources, reviewedAt, reviewRef }`. Use the validated criterion fields in schema order with the four review fields omitted as `content`, and the validated source objects in `sourceIds` order as `sources`. Review must cover the recorded source access dates. Updating the wording or source data breaks the digest and requires the approval to be cleared pending re-review. The digest binds the recorded decision to a revision. Verification of reviewer qualifications and the actual decision remains a human control.
 
 ## 3. Extraction
 
@@ -84,6 +94,8 @@ The result label must say «de las afirmaciones evaluadas, según los criterios 
 Prepare at least three: TikTok authorized video, Instagram authorized video, WhatsApp prepared educational text. Fixture fields: ID/platform, optional actual authorized canonical URL, content/transcript, media provenance/permission, extraction source (manual or provider transcription), approved claim references, reviewed result, reviewer decision/date/reference, catalog version. No invented links. Recompute summary using the common score function; do not trust static percentage fields. Review transcript fidelity, segmentation, classification, explanation, evidence links and language. No fixture presented as validated until human review completed. Draft illustrative UI placeholders can be used privately during design, not published as clinical assessments.
 
 E02: research drafts → qualified review → corrections → explicit approval record → enable approved catalog entries. E03: test model against reviewed cases, including adversarial inputs and context. E04: professional review of three educational pieces and guide; owner/group confirm institutional contacts. Record unresolved items in PROJECT_STATUS.md. If reviewer unavailable, continue technical development with synthetic nonclinical test fixtures and clearly marked design placeholders; do not certify academic release.
+
+The E02 reference suite in `tests/fixtures/evidence/` uses an invented library inventory and annotated text spans. The platform labels exercise the three intended input contexts. The suite has no canonical URL or human approval and stays in test scope. Static expected summaries are test oracles. The future demo result must recompute its summary from its reviewed claims using the E03 common scoring engine.
 
 ## 7. Professional resources
 

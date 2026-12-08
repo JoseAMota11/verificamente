@@ -7,15 +7,16 @@ Planning baseline: 2026-12-08.
 - Product planning direction: owner agreed to the technical proposal and emphasized original art direction.
 - Workspace: local WSL checkout. The branch started with a clean working tree.
 - Repository: public `JoseAMota11/verificamente`, verified against GitHub's repository API. The local fetch and push remote is `https://github.com/JoseAMota11/verificamente.git`.
-- Current stage: **E01 — STOPPED AT G01 (CORRECTIVE RE-REVIEW)**. The independent G01 audit of `588cb54` returned **FAIL** because of a Firefox SVG icon defect. Corrections are committed locally on `feat/01-interface`, which is not pushed. They await AGY re-review and owner manual verification in Firefox.
+- Current stage: **E02 — Scientific evidence**, stopped at G02 for independent review. Qualified Psychology review and authorized examples remain open.
 - E00 merged to `main` through pull request #1 as merge commit `304b57d344634ec5436c74034fe85013aa695bd5`. The tip of the merged branch was `9364e0d`.
 - E01 baseline: `main` and `origin/main` at `304b57d`, verified with a clean working tree before branching.
+- E02 baseline: clean `main`, local `origin/main` and GitHub `refs/heads/main` at `a5af39bfe1f20f517ed2e1c1a8d6365b2ca54297` before branching to `feat/02-evidence`.
 
 | Stage | Status | Gate |
 |---|---|---|
 | E00 Foundation | Merged to `main` (`304b57d`). Hosted CI passed on the PR and after the merge. | G00 closed per owner-supplied AGY closure verdict PASS WITH OBSERVATIONS and owner merge |
-| E01 Design | E01-D committed (`588cb54`). G01 audit FAIL. Corrective commit made, not pushed. | G01 pending: AGY re-review, owner Firefox check and visual sign-off |
-| E02 Evidence | Not started | G02 pending |
+| E01 Design | Merged to `main` through PR #2 (`a5af39b`). Hosted CI passed on the PR and merge commit. | G01 closed following AGY PASS WITH OBSERVATIONS and owner approval |
+| E02 Evidence | Draft catalog, approved-only server projection and synthetic technical cases implemented | G02 technical review pending. Authorized demo fixtures and professional approval BLOCKED (B02/B03). |
 | E03 Verification | Not started | G03 pending |
 | E04 Education | Not started | G04 pending |
 | E05 QA | Not started | G05 pending |
@@ -49,7 +50,7 @@ Planning baseline: 2026-12-08.
 | B03 | Authorized videos/text and reviewed transcripts/examples | Group + reviewer | Not supplied |
 | B04 | Current authorized INTEC orientation services | Group | Not confirmed |
 | B05 | OpenAI credentials, consent, budget and chosen model IDs | Owner + backend | Not supplied; demo independent |
-| B06 | Final logo, illustrations, visual approvals | Frontend/UX + owner | Creative proposal and logo direction A approved. E01-D implementation awaits owner visual sign-off at G01. |
+| B06 | Final logo, illustrations, visual approvals | Frontend/UX + owner | Creative proposal and logo direction A approved. Owner visual verification passed at G01. |
 | B07 | Repository/remote and Vercel configuration | Owner + Lead | GitHub repository and `main` verified. Vercel configuration and deployment pending E06 authorization. |
 
 ## Open observations
@@ -308,6 +309,74 @@ AUD-E01-01 and OWNER-E01-01 are implemented but not formally closed. Closure req
 - New findings: none.
 - Remaining observations: accepted and deferred to their documented stages.
 - Owner decision: G01 approved, subject to successful hosted CI before merge.
-- Hosted CI and merge: pending.
+- Hosted CI and merge: [PR #2](https://github.com/JoseAMota11/verificamente/pull/2) merged at 14:09 AST (18:09 UTC) on 2026-12-08. Verified the PR head `e90185f5f5c63d2dc37c4a9e6a181e24ef67a95d`, merge commit `a5af39bfe1f20f517ed2e1c1a8d6365b2ca54297`, the [successful PR Foundation checks](https://github.com/JoseAMota11/verificamente/actions/runs/48126403497/job/147690453498) and [successful main CI](https://github.com/JoseAMota11/verificamente/actions/runs/48126737618). The owner authorized E02 from this baseline.
 
-E02 remains unauthorized until E01 is merged and its closure requirements are satisfied.
+### E02 implementation handoff — 2026-12-08
+
+- Stage and branch: E02 / G02, `feat/02-evidence`, based on `a5af39bfe1f20f517ed2e1c1a8d6365b2ca54297`. The owner authorized a single local implementation commit covering the catalog, tests, dependency declaration and canonical documentation.
+- Data: `src/data/evidence/catalog.json`, schema version 1, evidence version `sha256-1bcdfb56eb83176f2a93caa52ddfa1f2dcd57e9ef51531b7e60aa288ed934a90`. The 18 draft criteria cover anxiety (6), depression (6), self-diagnosis limits (2) and social-media literacy (4). Approved entries: none. No review dates, references or digests are present in the shipped data.
+- Sources: four publisher pages verified by direct reading on 2026-12-08. Each criterion has a paraphrase, a specific section and applicability limits. The two WHO fact sheets cover anxiety and depression. The NIMH publication supports limits of recognizing depressive symptoms without evaluation. MedlinePlus supports source-evaluation practices. Record dates as displayed by the publisher. NIMH provides a revision year only. The sources do not establish effects of self-diagnosis or misinformation in the INTEC population. [WHO anxiety fact sheet](https://www.who.int/es/news-room/fact-sheets/detail/anxiety-disorders/), [WHO depression fact sheet](https://www.who.int/es/news-room/fact-sheets/detail/depression), [NIMH depression publication](https://www.nimh.nih.gov/health/publications/depression), [MedlinePlus evaluation guidance](https://medlineplus.gov/spanish/evaluatinghealthinformation.html).
+- Technical validation: `src/lib/evidence/catalog.ts` uses the lockfile's existing Zod version as a direct runtime dependency. Runtime parsing rejects invalid catalogs, checks source references and review metadata, and binds approvals to the material reviewed. The approved-only server loader currently returns an empty analysis projection. `EVIDENCE_METHODOLOGY.md` and `TECHNICAL_SPEC.md` document versioning, approval provenance and the E03 integration contract.
+- Reference cases: `tests/fixtures/evidence/reference-cases.{json,ts}` and `tests/unit/evidence.test.ts` cover nine synthetic, nonclinical cases across TikTok, Instagram and WhatsApp labels. The cases are all supported, all unsupported, all insufficient, no evaluable claims, mixed, zero unsupported with abstention, low coverage, all partial and fractional percentages. Null represents N/D. Platform tags describe the test context. There are no real posts, links, authorized transcripts or reviewed results in these fixtures.
+- E03 dependency: consume `loadApprovedEvidence()` server-side, validate claim-topic and evidence references, propagate `evidenceVersion`, and recompute scores from validated claims. Reviewed fixtures require actual authorized material and transcript/result verification. The catalog and synthetic cases are local, with no runtime network, personal data or route changes. E01 browser checks remain with the owner under the existing manual verification rule.
+
+| E02 criterion | Implementer status and evidence |
+|---|---|
+| T015, T020 schema, validation and versioning | PASS. Focused automated cases cover invalid and incomplete records, identity and references, review restrictions and version changes. The build command runs the focused suite before Next.js. |
+| T016–T018 verification and draft criteria | PASS for direct source traceability and draft preparation. Professional review is pending. |
+| T019 authorized examples and reviewed results | BLOCKED (B02/B03). The synthetic cases cover QA09–QA12 arithmetic inputs and outputs. QA01–QA03 require reviewed examples and E03 wiring. |
+| T021 review and provenance | PASS for documentation. Qualified review of wording, applicability, transcripts, classification and results is BLOCKED (B02/B03). |
+| QA14 and QA28 | PASS for E02 validation and approved-only projection. E03 API integration and scientific entailment checks remain pending. |
+| G02 | Independent technical verdict pending. Approved clinical criteria and reviewed demo fixtures are unavailable for publication. |
+
+Local verification used Node 26.14.0 and npm 11.21.3, with `ANALYSIS_MODE=demo` and Next.js telemetry disabled for app checks.
+
+| Command or check | Actual result |
+|---|---|
+| `npm install --offline --strict-peer-deps --save-exact zod@4.6.7` | Exit 1. The offline registry metadata was unavailable. |
+| `npm install --strict-peer-deps --save-exact zod@4.6.7` | PASS (0) online. Reused the existing locked version. Zero audit findings. |
+| `npm ci --strict-peer-deps` | PASS (0). 225 packages installed, 232 audited with zero findings. |
+| `npm run lint` | PASS (0). Zero warnings and errors. |
+| `npm run typecheck` | PASS (0). Generated route types and ran strict TypeScript. |
+| `npm run test` | PASS (0). Six files, 62 tests, including 30 evidence and fixture checks. |
+| `npm run build` | PASS (0) after retaining the old generated `.next` directory in a temporary backup and retrying with loopback access. Two earlier attempts exited 1 on Turbopack port binding with the existing build directory. The final build ran all 30 prebuild checks and prerendered the app routes. |
+| `env -u NO_COLOR CI=1 npm run test:e2e` | PASS (0). 18 Chromium regressions against the production build. The build command changed, so the existing suite was rerun. |
+| `git diff --check`; `git ls-files --others --exclude-standard -z \| xargs -0 -I '{}' git diff --no-index --check /dev/null '{}'` | PASS (0 each). Tracked and substantive untracked files have no whitespace errors. |
+| `git diff --exit-code HEAD -- AGENTS.md src/app src/components src/styles src/types public design tests/e2e` | PASS (0). No changes in the E01 UI, design assets, governance or browser tests. |
+| `rg -l 'anxiety-occasional\|synthetic-nonclinical' .next/static` | Exit 1, zero matches. Draft evidence and synthetic fixtures have no app consumer and are absent from the browser bundle. |
+| Firefox, Edge, 200% zoom, visual comparison and assistive technology | NOT RUN for E02. Owner-led checks under the manual verification rule. |
+| Hosted CI for E02 | NOT RUN. Local commit handoff. |
+
+**Independent review request for AGY (owner handoff).** Audit the E02 implementation against `a5af39b` under [AUDIT_STANDARD.md](AUDIT_STANDARD.md), [QA_PLAN.md](QA_PLAN.md) and the G02 gate. Trace draft claims to publisher sections and challenge approval, version and fixture invariants. Record the independent technical verdict separately from the missing qualified Psychology review and authorized examples.
+
+### G02 — Independent Audit Closure and Owner Decision
+
+- Audited candidate: `9b616936034f3ec894f1ea3acd56be33e3331eb3`.
+- G02 Technical verdict: PASS WITH OBSERVATIONS.
+- G02 Clinical and Fixture Approval: OPEN / BLOCKED.
+- Independently verified sources: 4/4.
+- Independently assessed draft criteria: 18/18.
+- Professionally approved criteria: 0.
+- Synthetic reference cases: 9/9 verified.
+- Unit tests: 62/62 independently verified.
+- Independent adversarial tests: 10/10 passed.
+- Lint, typecheck and prebuild validation: PASS.
+- Production build and Chromium E2E (18/18): implementer-reported PASS.
+- Critical, High and Medium findings: none.
+- AUD-E02-01: accepted as a non-blocking documentation observation; resolve during E03 or before the first professional approval record.
+
+#### Owner decision
+
+G02 Technical is approved, subject to successful hosted CI before merge.
+
+B02 (qualified Psychology review) and B03 (authorized and reviewed social-media examples) remain mandatory external dependencies. Neither is waived.
+
+T019 and the professional-review portion of T021 remain BLOCKED.
+
+Bounded E03 technical development is authorized after E02 integration into main, using synthetic test-only fixtures, mocked providers and fail-closed production behavior.
+
+No clinical publication, approved evidence activation, reviewed production demo activation or live AI execution is authorized while the applicable external dependencies remain unresolved.
+
+Full G02 and G03 closure remain subject to their canonical acceptance criteria.
+
+Hosted CI and merge: pending.
