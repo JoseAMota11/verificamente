@@ -292,3 +292,22 @@ Targeted checks ran with scripted Playwright against the unchanged production bu
 | Firefox icon rendering, Edge, 200% zoom and screen reader | NOT RUN by the agent, per the manual verification rule. Owner verification pending. |
 
 AUD-E01-01 and OWNER-E01-01 are implemented but not formally closed. Closure requires AGY re-review. G01 remains open, and E02 has not started.
+
+### G01 — Independent Audit Closure and Owner Approval
+
+- Audited candidate: `8e65f2a`.
+- Independent audit verdict: PASS WITH OBSERVATIONS.
+- OWNER-E01-01: CLOSED.
+- AUD-E01-01: CLOSED.
+- Font licensing: verified.
+- Owner visual verification: PASS in both browsers.
+- Unit tests: 32/32, independently verified.
+- Chromium E2E: 18/18, implementer-reported.
+- Lint and typecheck: independently verified PASS.
+- Production build: implementer-reported PASS.
+- New findings: none.
+- Remaining observations: accepted and deferred to their documented stages.
+- Owner decision: G01 approved, subject to successful hosted CI before merge.
+- Hosted CI and merge: pending.
+
+E02 remains unauthorized until E01 is merged and its closure requirements are satisfied.
