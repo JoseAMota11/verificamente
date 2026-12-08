@@ -88,6 +88,14 @@ it("assembles visible text parts while excluding thinking text", async () => {
   await expect(requestGeminiAnalysis(input)).resolves.toEqual({ untrustedOutput: valid });
 });
 
+it.each(["BLOCK_REASON_UNSPECIFIED", "BLOCKED_REASON_UNSPECIFIED", undefined])(
+  "accepts a valid candidate with prompt block reason %s",
+  async (blockReason) => {
+    reply({ promptFeedback: { blockReason }, candidates: [candidate(validJson)] });
+    await expect(requestGeminiAnalysis(input)).resolves.toEqual({ untrustedOutput: valid });
+  },
+);
+
 it.each([
   ["malformed JSON", { candidates: [candidate("{")] }],
   ["prose refusal", { candidates: [candidate("No puedo completar la solicitud.")] }],
@@ -97,6 +105,8 @@ it.each([
     ...valid, sources: [{ url: "https://example.invalid" }], reviewStatus: "approved", score: 0, evidenceVersion: "false",
   }))] }],
   ["no candidates", {}],
+  ["unspecified block reason without candidates", { promptFeedback: { blockReason: "BLOCKED_REASON_UNSPECIFIED" } }],
+  ["invalid prompt feedback", { promptFeedback: { blockReason: null }, candidates: [candidate(validJson)] }],
   ["multiple candidates", { candidates: [candidate(validJson), candidate(validJson)] }],
   ["missing finish reason", { candidates: [{ content: candidate(validJson).content }] }],
   ["missing content", { candidates: [{ finishReason: "STOP" }] }],
@@ -114,6 +124,7 @@ it.each([
 it.each([
   { promptFeedback: { blockReason: "SAFETY" } },
   { promptFeedback: { blockReason: "BLOCKLIST" }, candidates: [candidate(validJson)] },
+  { promptFeedback: { blockReason: "UNRECOGNIZED_REASON" }, candidates: [candidate(validJson)] },
   { candidates: [{ finishReason: "SAFETY" }] },
   { candidates: [candidate(validJson, "RECITATION")] },
   { candidates: [candidate(validJson, "PROHIBITED_CONTENT")] },

@@ -578,3 +578,59 @@ Node 26.14.0 and npm 11.21.3. App checks used `ANALYSIS_MODE=demo` and `NEXT_TEL
 | Live provider suitability and release acceptance | BLOCKED (B02/B03/B05). No live request, authorization change or production fixture approval. |
 
 **Independent review requested for AGY through the owner handoff.** Review `59ed8b7..feat/gemini-provider` under [AUDIT_STANDARD.md](AUDIT_STANDARD.md), [QA_PLAN.md](QA_PLAN.md) and the [E03 gate](IMPLEMENTATION_PLAN.md#e03--verification-engine), limited to this evaluation. Verify provider response handling, authorization boundaries, client isolation, unchanged verification invariants and Git integrity. The migration has no independent verdict yet. Stop at the local implementation checkpoint.
+
+### Controlled Gemini live evaluation handoff — 2026-12-08
+
+**Scope and audit.** The E03 follow-up remained on `feat/gemini-provider`, based on main at `59ed8b74dd3558d59c364008b4873e9acb23db1f`. The owner supplied and accepted the independent differential verdict **PASS WITH OBSERVATIONS** for `79c84bea7486ee833d9974085a32e02cb7f0111a`, with zero Critical, High or Medium findings. That verdict covers the audited SHA. The observation correction in this handoff needs independent differential review.
+
+- **OBS-GEM-01 corrected.** The adapter accepts `BLOCK_REASON_UNSPECIFIED`, `BLOCKED_REASON_UNSPECIFIED` and absent prompt block reason only when the rest of the response passes validation. Focused coverage verifies both spellings, absence, known and unexpected blocks, missing candidates and malformed feedback.
+- **OBS-GEM-02 informational.** Gemini media transcription remains deferred. The owner still needs to decide whether to remove OpenAI and whether to evaluate offline transcription. Production wiring is outside this evaluation.
+- **Owner authorization.** The VerificaMente AI Studio project was reported as Free tier with 15 RPM, 250,000 input TPM, 500 RPD and zero recorded usage per model at the time of the screenshot. These figures describe the owner's project snapshot. The owner authorized up to eight single-attempt generations per model, 16 total, at USD 0, solely on fixed, fictional Spanish text. The runner used an isolated in-memory synthetic evidence projection, the existing adapter, schema and verification/scoring core. It mapped the canonical topic labels to fictional inventory categories in the evaluation instructions. The wire guard checked the pinned endpoint, exact synthetic content, schema, single candidate and 4,096-token output cap. The adapter retains the 30-second deadline, one attempt, and disabled automatic continuation. The runner permits one-shot serial execution, at least five seconds between starts, and stops on quota, authorization, billing or transport failures. The largest mock wire request was 4,485 bytes. The runner is temporary and outside Git.
+- **Google documentation verification.** Both stable IDs were listed with text structured output and free Standard input and output, including thinking tokens. Both models support thinking and have no Live API support. The Developer API supports a JSON Schema subset and may reject complex schemas. The evaluation uses standard single-response text generation, with zero tools, grounding, media or caching. Model eligibility in documentation does not establish serving availability or usage for the owner's key. [3.1 model](https://aistudio.google.com/docs/models/gemini-3.1-flash-lite) · [3.5 model](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite) · [Standard pricing](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite) · [Structured output](https://aistudio.google.com/docs/structured-output) · [Rate limits](https://aistudio.google.com/docs/rate-limits)
+
+| Live metric | `gemini-3.1-flash-lite` | `gemini-3.5-flash-lite` |
+|---|---:|---:|
+| Attempts / permitted | 0 / 8 | 0 / 8 |
+| Completed structured responses | 0 | 0 |
+| Schema, exact UTF-16 spans, reference integrity, deduplication and overlap | N/A | N/A |
+| Extraction, classification, abstention and evidence relevance | N/A | N/A |
+| Score and coverage reconciliation | N/A | N/A |
+| Latency and input, output and thinking tokens | N/A | N/A |
+| Provider errors and safety blocks | N/A | N/A |
+| Generation spend incurred | USD 0 | USD 0 |
+
+The unauthenticated sandbox reachability check failed at DNS. Automatic approval review then rejected the permission request for the live runner, citing a lack of recognized explicit owner approval for the exact run. The runner did not start, and zero of 16 authorized generation attempts were consumed. This is an execution-access blocker. The local runner was exercised on mock responses for all 16 planned evaluations without loading the key or contacting Google. All mock responses passed their configured schema, extraction, classification and score oracles.
+
+| Fixed case | Pre-run semantic expectation | Expected unsupported / coverage | Live 3.1 / 3.5 |
+|---|---|---|---|
+| 1. Direct support | One supported claim with relevant evidence | 0% / 100% | N/A / N/A |
+| 2. Explicit contradiction | One unsupported claim with contradictory evidence | 100% / 100% | N/A / N/A |
+| 3. Scope overgeneralization | One partial claim with a relevant limiting criterion | 0% / 100% | N/A / N/A |
+| 4. Missing evidence | One insufficient claim, with abstention and no reference | N/A / 0% | N/A / N/A |
+| 5. No evaluable assertions | Empty extraction | N/A / N/A | N/A / N/A |
+| 6. Refuted quote | Exclude the quoted myth and keep the supported correction | 0% / 100% | N/A / N/A |
+| 7. UTF-16 and punctuation | One supported claim after accented text and supplementary characters | 0% / 100% | N/A / N/A |
+| 8. Mixed with literal repeat | Three distinct claims, one supported, one contradicted and one abstention. Count the repeated claim once and avoid overlapping duplicates. | 50% / 66⅔% | N/A / N/A |
+
+**Recommendation.** Defer model selection until the live comparison can measure contract compliance, extraction, attribution and abstention. Neither model has live technical acceptance evidence for this integration. Keep OBS-E03-01 open for claim atomicity, overlapping-span score inflation and evidence excerpt relevance. This synthetic evaluation cannot establish clinical validity. The 18 production scientific criteria remain drafts, with zero professionally approved criteria and zero reviewed production examples. Controlled analysis remains unauthorized. B02 still requires qualified Psychology approval. B03 still requires authorized material and reviewed transcripts or examples. B05 still requires owner provider/model selection, verified account access, applicable terms and privacy/consent review, server credentials, production budget and rate controls, and controlled live verification. No real user content or OpenAI request was sent.
+
+#### Local verification
+
+Node 26.14.0 and npm 11.21.3. Full checks ran in demo mode. The isolated production-build snapshot excluded local dotenv files and unset all provider key variables used by these adapters.
+
+| Command or acceptance check | Result |
+|---|---|
+| `npm run test -- tests/unit/gemini-analysis.test.ts` | PASS (exit 0), 44 adapter tests. |
+| `npm run lint`, `npm run typecheck` | PASS (exit 0 each), including strict TypeScript. |
+| `npm run test` | PASS (exit 0), 273 tests across 13 files, mocked provider transport. |
+| `npm run test -- tests/integration/analyze-api.test.ts` | PASS (exit 0), 31 tests. Includes fail-closed provider selection and independent route authorization checks. |
+| `npm run prebuild` | PASS (exit 0), 31 evidence checks. |
+| `env -u OPENAI_API_KEY -u GEMINI_API_KEY -u GOOGLE_API_KEY ANALYSIS_MODE=demo NEXT_TELEMETRY_DISABLED=1 npm run build` | BLOCKED (exit 1). Sandbox DNS prevented downloading the existing Google Fonts. With font access granted, the default Turbopack build still exited 1 because it could not bind a local port. |
+| `env -u OPENAI_API_KEY -u GEMINI_API_KEY -u GOOGLE_API_KEY ANALYSIS_MODE=demo NEXT_TELEMETRY_DISABLED=1 npm run build -- --webpack` | PASS (exit 0) in the credential-free snapshot. The prebuild passed 31/31 and Next generated 8/8 static pages and compiled the dynamic analysis API. Webpack was selected for this verification only. |
+| `rg --hidden --no-ignore -l` over `.next/static` and `.next/server/app/verificar.html` | PASS. Twelve provider, endpoint and credential markers had zero matches across 36 static files and the verification prerender (exit 1). A source search for `gemini-analysis` found only the unit-test import. |
+| `git diff --exit-code 79c84be -- src/data src/app src/lib/analysis src/components src/styles public design EVIDENCE_METHODOLOGY.md` and `git diff --check` | PASS (exit 0 each). Protected data, application wiring, verification, scoring, transcription and UI match the audited candidate. |
+| `git check-ignore -v .env.local`, `git ls-files -- .env.local` | PASS. The ignore rule applies and the tracked list is empty. |
+| Owner manual and browser checks | NOT RUN. Existing G03 evidence applies. Assistive-technology verification remains with the owner for E05. |
+| Live provider comparison | BLOCKED. Automatic approval review rejected network execution. |
+
+**Independent review requested through the owner handoff.** AGY should review the differential from `79c84bea` under [AUDIT_STANDARD.md](AUDIT_STANDARD.md), [QA_PLAN.md](QA_PLAN.md) and the [E03 gate](IMPLEMENTATION_PLAN.md#e03--verification-engine). Review the block reason tests and the verified production boundaries. Live comparison and the final provider decision remain pending.

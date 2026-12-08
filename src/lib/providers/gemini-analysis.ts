@@ -4,6 +4,7 @@ import { z } from "zod";
 import { ProviderError, type StructuredAnalysisInput } from "./analysis-provider";
 
 const origin = "https://generativelanguage.googleapis.com";
+const unspecifiedBlockReasons = new Set(["BLOCK_REASON_UNSPECIFIED", "BLOCKED_REASON_UNSPECIFIED"]);
 const refusedFinishReasons = new Set([
   "SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "ESCALATION", "PUP_LIMITED_DISABLED",
 ]);
@@ -82,7 +83,7 @@ export async function requestGeminiAnalysis<Schema extends z.ZodObject>(
   const envelope = envelopeSchema.safeParse(response);
   if (!envelope.success) throw invalidOutput;
   const { promptFeedback, candidates } = envelope.data;
-  if (promptFeedback?.blockReason && promptFeedback.blockReason !== "BLOCK_REASON_UNSPECIFIED") {
+  if (promptFeedback?.blockReason && !unspecifiedBlockReasons.has(promptFeedback.blockReason)) {
     throw new ProviderError("PROVIDER_ERROR", "refused");
   }
   if (candidates?.length !== 1) throw invalidOutput;
