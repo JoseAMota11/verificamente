@@ -7,16 +7,14 @@ Planning baseline: 2026-12-08.
 - Product planning direction: owner agreed to the technical proposal and emphasized original art direction.
 - Workspace: local WSL checkout. The branch started with a clean working tree.
 - Repository: public `JoseAMota11/verificamente`, verified against GitHub's repository API. The local fetch and push remote is `https://github.com/JoseAMota11/verificamente.git`.
-- Current stage: **E00 — INDEPENDENT RUNTIME AUDIT COMPLETE**. G00 remains open pending the limited closure review, required remote CI verification and final owner approval.
-- Branch: `feat/00-foundation`. Initial commit and verified `main` and `origin/main` baseline: `4fbdcd526a73808ff728200b11bc1c14e09b5041`. Tested and statically reviewed implementation: `ef3fd3834d80fec264a11e19dbf7a8c34c32d291`.
-- The foundation screen builds and runs locally. GitHub Actions execution and deployment are pending.
-- AGY's original runtime verdict on `012d760` was **PASS**. The owner-side assessment maps that historical result to **PASS WITH OBSERVATIONS** under the adopted audit vocabulary. The governance delta follows the audited commit.
-- Sanitized E00 review range: `4fbdcd5..3cab512`, plus the documentation-only L1 closure entry below. The sanitized audit-equivalent snapshot is `37d2401`. Its tree matches the independently audited `012d760` exactly.
+- Current stage: **E01 — CREATIVE PROPOSAL AT OWNER CHECKPOINT**. E01-A, E01-B and E01-C proposals are ready for owner review on `feat/01-interface`. E01-D production frontend has not started and requires explicit owner approval of the creative direction.
+- E00 merged to `main` through pull request #1 as merge commit `304b57d344634ec5436c74034fe85013aa695bd5`. The tip of the merged branch was `9364e0d`.
+- E01 baseline: `main` and `origin/main` at `304b57d`, verified with a clean working tree before branching.
 
 | Stage | Status | Gate |
 |---|---|---|
-| E00 Foundation | Implemented, locally verified and independently audited at `012d760` | G00 pending limited closure review, hosted CI and owner approval |
-| E01 Design | Not started | G01 pending |
+| E00 Foundation | Merged to `main` (`304b57d`). Hosted CI passed on the PR and after the merge. | G00 closed per owner-supplied AGY closure verdict PASS WITH OBSERVATIONS and owner merge |
+| E01 Design | E01-A/B/C proposal ready on `feat/01-interface`. E01-D not started. | Owner creative approval pending, then G01 |
 | E02 Evidence | Not started | G02 pending |
 | E03 Verification | Not started | G03 pending |
 | E04 Education | Not started | G04 pending |
@@ -49,7 +47,7 @@ Planning baseline: 2026-12-08.
 | B03 | Authorized videos/text and reviewed transcripts/examples | Group + reviewer | Not supplied |
 | B04 | Current authorized INTEC orientation services | Group | Not confirmed |
 | B05 | OpenAI credentials, consent, budget and chosen model IDs | Owner + backend | Not supplied; demo independent |
-| B06 | Final logo, illustrations, visual approvals | Frontend/UX + owner | E01 pending |
+| B06 | Final logo, illustrations, visual approvals | Frontend/UX + owner | E01 proposal delivered in `design/e01/`. Owner approval pending. |
 | B07 | Repository/remote and Vercel configuration | Owner + Lead | GitHub repository and `main` verified. Vercel configuration and deployment pending E06 authorization. |
 
 B01–B04 do not prevent foundation work. They may prevent full academic release or require transparent incomplete delivery; never fabricate completion. B05 is needed only for controlled live integration tests/activation.
@@ -167,3 +165,34 @@ The owner authorized a local replay from the public baseline `4fbdcd5`. The repl
 The replay tip `3cab512` has the same Git tree as the original tip `10d9af9`. The replayed audit-equivalent snapshot `37d2401` has the same Git tree as `012d760`. This closure entry is the sole file difference from `10d9af9` at the branch tip. All executable files, tests, dependency inputs and CI configuration match both original references. Targeted verification covered Git whitespace checks for every replayed commit, documentation links, QA inventory and commit metadata. The application suite was not rerun because executable and dependency inputs were identical.
 
 **G00 remains open.** AGY is requested to review the sanitized range and closure documentation under [AUDIT_STANDARD.md](AUDIT_STANDARD.md), with `012d760` as the historical independent audit reference. GitHub Actions is **NOT RUN**, and final owner approval is pending.
+
+### E00 merge and hosted CI — 2026-12-08
+
+Verified on 2026-12-08 with `gh` against `JoseAMota11/verificamente`:
+
+| Check | Result |
+|---|---|
+| Pull request #1 (`feat/00-foundation` → `main`) | MERGED at 2026-12-08T16:42:11Z. Head `9364e0d`, merge commit `304b57d`. |
+| PR check `CI / Foundation checks` | SUCCESS. Run 48108861306 completed at 2026-12-08T16:41:27Z. |
+| Post-merge `CI` run on `main` (push, `304b57d`) | SUCCESS. Run 48109218670. |
+| Branch protection on `main` | The classic protection API reports none (404). Repository ruleset «Protect main» (29034752) is **active** on the default branch. It blocks deletion and non-fast-forward pushes. It requires a pull request with resolved review threads, the merge method only and zero required approvals. It requires the strict status check `Foundation checks`. |
+
+The independent closure verdict for E00 (AGY, **PASS WITH OBSERVATIONS**, findings L1–L3 closed) is recorded as supplied by the owner in the E01 assignment. The audit report itself is not in this repository.
+
+### E01 creative proposal handoff — 2026-12-08
+
+- Stage: E01-A, E01-B and E01-C (creative direction, assets and tokens, page compositions). Branch `feat/01-interface` from `304b57d`.
+- Delivered: a self-contained preview in `design/e01/`, which is not a production route and is not imported by the app. It contains a design board, four responsive page compositions, all eight `/verificar` states, 2 logo directions with variants and favicon, tokens, a 25-icon sprite, 7 original SVG illustrations and 23 PNG renders. `DESIGN_SYSTEM.md` §8 records asset provenance, and the new §9 summarizes the proposal and the token deviations awaiting approval.
+- No production source, dependencies, tests, CI or routes changed. No evidence, clinical content, analysis logic or provider integration was added. All result, claim, source and educational copy is marked illustrative or pending review.
+
+| Command or check | Result |
+|---|---|
+| `npm run lint` (Node 26.14.0 via fnm) | PASS (0) |
+| `npm run typecheck` | PASS. Route types generated, and `tsc --noEmit` reported no errors. |
+| `npm run test` | PASS. 1 of 1 test. |
+| Playwright Chromium render of 12 desktop and 11 mobile views from a local static server | PASS. No console errors, failed requests or horizontal overflow at 1440, 390 and 320 px. |
+| WCAG contrast of proposed text and control pairs (computed) | PASS. Every text pair is at least 4.5:1. Control borders are 3.43:1. |
+| `npm run build`, `npm run test:e2e` | NOT RUN. The application code is unchanged from `304b57d`. |
+| Keyboard, screen reader and 200% zoom checks | NOT RUN. Deferred to the E01-D implementation. |
+
+Owner decisions requested are listed in `DESIGN_SYSTEM.md` §9 and on the board (section 11): overall concept, logo A or B, palette deviations, illustration and icon family, page compositions and provisional visible copy. The deferred E01 task to add JSX accessibility and React lint coverage (`eslint-plugin-jsx-a11y`, `eslint-plugin-react`) remains open for E01-D. Independent review has not been requested yet. Next action: owner creative review. Do not start E01-D until it is approved.

@@ -89,4 +89,18 @@ G01: original recognizable mark; coherent illustrations/icons; all four layouts 
 
 | Asset | Author/tool | License/permission | Format | Review status |
 |---|---|---|---|---|
-| Pending | — | — | — | Not created |
+| `design/e01/assets/brand/*` (brandmark A, alternative B, logos, favicon) | Original vector work hand-authored as SVG source for this project by the frontend implementer | Project-owned original work; no third-party marks | SVG | Proposal, pending owner approval |
+| `design/e01/assets/illustrations/*` (7 illustrations) | Original vector work hand-authored as SVG source for this project; no generated raster, stock or traced material | Project-owned original work | SVG | Proposal, pending owner approval |
+| `design/e01/assets/icons.svg` (25 icons) | Original 24 px icon set hand-authored for this project | Project-owned original work. Lucide (ISC) is allowed only as a utility fallback. | SVG sprite | Proposal, pending owner approval |
+| Fraunces, Geist | Undercase Type; Vercel | SIL Open Font License 1.1 | Web fonts. Google Fonts are used in the preview only; production uses `next/font`. | Baseline typefaces |
+
+## 9. E01 creative proposal — pending owner approval
+
+The proposal is in `design/e01/`. Open its design board as described in `design/e01/README.md`. Renders are in `design/e01/renders/`. None of the following is approved until the owner records a decision.
+
+- **Concept rule:** fragment → lens → line. Short, tilted rounded bars represent social-media noise. A lens aligns them into horizontal lines that represent ordered, sourced information. The same rule drives the logo, illustrations, status glyphs, loading animation and claim map.
+- **Logo:** direction A, «Filtro V», is recommended. It is a V whose left arm consists of aligning ochre fragments and whose right arm is a clean deep-green stroke. The arms converge without touching on a forest-green point. Direction B, «Lente», is a circle containing fragments and lines. B reads as a list or menu icon at small sizes. The full-logo SVGs use live Fraunces text, which must be outlined before final export. UI lockups pair the mark SVG with live text.
+- **Proposed token deviations:** replace the cool `surface` `#F7FAF9` with warm `linen` `#ECE8DA`. Add `ochre-ink` `#8A5A1C` (5.35:1 on canvas) for ochre text and `line` `#7A8681` (3.43:1) for control borders. Fix the status pairs at supported `#2E6A3A`/`#E3EFDF` (5.46:1), partial `#8A5A12`/`#F6EAD3` (4.96:1), unsupported `#A63D2E`/`#F6E1DB` (5.02:1) and insufficient `#5A605D`/`#E9E8E2` (5.24:1). Fraunces and Geist are unchanged. The full set is in `design/e01/assets/tokens.css`.
+- **Status glyphs:** non-color encodings are a solid bar for supported, a half-filled bar for partial, a broken bar for unsupported and a dashed outline for insufficient. Each glyph always appears with a text label.
+- **Claim map:** each claim is a numbered fragment in source order, tilted like noise, connected to its status lane. Lanes show counts, link to each explanation and include an equivalent table. Mobile shows lanes only. The summary shows the unsupported percentage with its denominator and coverage. `N/D` and the no-claims state are visually distinct from 0%.
+- **Deferred to E01-D:** reassess JSX accessibility and React lint coverage with `eslint-plugin-jsx-a11y` and `eslint-plugin-react`. Verify keyboard, screen reader and 200% zoom behavior in the implemented components. Outline logo text. Self-host fonts.

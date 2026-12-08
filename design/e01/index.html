@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E01 · Dirección creativa — VerificaMente (propuesta)</title>
+<link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Geist:wght@300..700&display=swap">
+<link rel="stylesheet" href="assets/preview.css">
+<style>
+  .board section { padding-block: 72px; border-top: 2px solid var(--vm-forest-deep); }
+  .board .sec-head { display: grid; grid-template-columns: 90px 1fr; gap: 24px; margin-bottom: 36px; }
+  .board .sec-num { font-family: var(--vm-font-display); font-style: italic; font-size: 3rem; line-height: 1; color: var(--vm-forest); }
+  .board .sec-head p { max-width: 70ch; margin-top: 10px; }
+  .cover-board { padding-block: 64px 80px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
+  .status-pill { display: inline-flex; gap: 8px; align-items: center; background: var(--vm-ochre-soft); color: var(--vm-ochre-ink); font-weight: 700; font-size: .8125rem; padding: 6px 12px; border-radius: 999px; }
+  .tiles { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .tile { background: var(--vm-paper); padding: 24px; box-shadow: var(--vm-shadow-paper); }
+  .tile.dark { background: var(--vm-forest-deep); color: var(--vm-canvas); }
+  .tile h3 { font-size: 1.05rem; margin-bottom: 6px; }
+  .tile.dark h3 { color: var(--vm-canvas); }
+  .mark-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .mark-stage { background: var(--vm-paper); display: grid; place-items: center; padding: 48px; box-shadow: var(--vm-shadow-paper); position: relative; }
+  .mark-stage .rec { position: absolute; top: 16px; left: 16px; }
+  .anatomy { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 20px; }
+  .anatomy div { padding: 16px 16px 16px 0; border-top: var(--vm-rule); }
+  .anatomy b { font-family: var(--vm-font-display); color: var(--vm-forest-deep); font-size: 1.1rem; display: block; margin-bottom: 4px; }
+  .sizes { display: flex; gap: 28px; align-items: end; }
+  .sizes figure { margin: 0; text-align: center; font-size: .75rem; color: var(--vm-muted); }
+  .sw { display: grid; grid-template-rows: 96px auto; background: var(--vm-paper); box-shadow: var(--vm-shadow-paper); }
+  .sw .chip { border-bottom: var(--vm-rule); }
+  .sw div:last-child { padding: 12px 14px; font-size: .8125rem; line-height: 1.45; }
+  .sw b { display: block; color: var(--vm-forest-deep); font-size: .9375rem; }
+  .sw code { font: 500 .75rem ui-monospace, monospace; }
+  .swatches { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  .type-spec { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .type-row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; align-items: baseline; padding: 14px 0; border-top: var(--vm-rule); }
+  .type-row span.small { color: var(--vm-muted); }
+  .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; }
+  .icon-cell { background: var(--vm-paper); padding: 18px 10px 12px; text-align: center; font-size: .75rem; color: var(--vm-muted); }
+  .icon-cell svg { width: 32px; height: 32px; margin: 0 auto 10px; color: var(--vm-forest-deep); }
+  .ill-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+  .ill { margin: 0; background: var(--vm-paper); box-shadow: var(--vm-shadow-paper); }
+  .ill img { padding: 16px; }
+  .ill figcaption { padding: 14px 18px 18px; border-top: var(--vm-rule); font-size: .875rem; }
+  .ill figcaption b { display: block; font-family: var(--vm-font-display); font-size: 1.1rem; color: var(--vm-forest-deep); }
+  .ill figcaption code { font-size: .75rem; color: var(--vm-muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .spec-label { font-size: .75rem; color: var(--vm-muted); display: block; margin-top: 6px; text-align: center; }
+  .variants { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .variant { background: var(--vm-paper); padding: 20px; box-shadow: var(--vm-shadow-paper); }
+  .variant .big-figure { font-size: 4rem; }
+  .variant p { font-size: .875rem; margin: 10px 0 0; }
+  .frames { display: grid; grid-template-columns: 1fr 260px; gap: 24px; align-items: start; margin-bottom: 40px; }
+  .frame { border: 1px solid var(--vm-hairline); background: #fff; overflow: hidden; position: relative; }
+  .frame iframe { border: 0; transform-origin: 0 0; display: block; }
+  .frame.desk { height: 520px; width: 720px; max-width: 100%; } .frame.desk iframe { width: 1440px; height: 1300px; transform: scale(.5); }
+  .frame.mob { height: 520px; border-radius: 22px; border: 8px solid var(--vm-forest-deep); } .frame.mob iframe { width: 390px; height: 1062px; transform: scale(.62); }
+  .frames h3 { grid-column: 1 / -1; display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
+  .frames h3 a { font-family: var(--vm-font-sans); font-size: .875rem; font-weight: 600; }
+  .decisions { counter-reset: d; list-style: none; padding: 0; margin: 0; }
+  .decisions li { counter-increment: d; display: grid; grid-template-columns: 60px 1fr; gap: 16px; padding: 18px 0; border-top: var(--vm-rule); }
+  .decisions li::before { content: "D" counter(d); font-family: var(--vm-font-display); font-style: italic; font-size: 1.5rem; color: var(--vm-ochre-ink); }
+  .decisions b { color: var(--vm-forest-deep); }
+  @media (max-width: 600px) { .type-row { grid-template-columns: 1fr; gap: 4px; } }
+  @media (max-width: 900px) { .cover-board, .mark-hero, .type-spec, .frames, .variants { grid-template-columns: 1fr; } .anatomy { grid-template-columns: 1fr; } .board .sec-head { grid-template-columns: 1fr; gap: 4px; } }
+</style>
+</head>
+<body class="board">
+<div class="review-bar" role="navigation" aria-label="Herramienta de revisión de diseño"><div class="wrap"><b>Revisión E01</b><a href="index.html" aria-current="true">Tablero</a><a href="inicio.html">/</a><a href="verificar.html">/verificar</a><a href="aprender.html">/aprender</a><a href="orientacion.html">/orientacion</a></div></div>
+<main class="wrap">
+
+<div class="cover-board">
+  <div>
+    <span class="status-pill">Propuesta · pendiente de aprobación del propietario</span>
+    <p class="label" style="margin-top:28px">E01-A · E01-B · E01-C — Dirección creativa</p>
+    <h1 class="display" style="margin-top:14px">Claridad entre <em>el ruido</em>.</h1>
+    <p class="lead" style="max-width:48ch;margin-top:20px">Una identidad editorial, humana y serena que convierte publicaciones dispersas en afirmaciones ordenadas, trazables y explicadas. Este tablero reúne marca, sistema visual, ilustraciones, componentes y las cuatro páginas en escritorio y móvil.</p>
+    <p class="small muted">Vista previa de diseño independiente. No es una ruta del producto ni código de producción. Todo contenido de resultados es ilustrativo y no está validado.</p>
+  </div>
+  <img src="assets/illustrations/hero.svg" alt="Ilustración principal: de fragmentos dispersos a una ficha ordenada con fuente.">
+</div>
+
+<section id="concepto"><div class="sec-head"><span class="sec-num">01</span><div><h2>Concepto: una sola regla visual</h2><p><b>Fragmento → lente → línea.</b> Todo el sistema nace de un gesto: barras cortas e inclinadas (el ruido de las redes) que, al pasar por una lente, se alinean en líneas horizontales (información con orden y fuente). La misma regla genera el logotipo, las ilustraciones, los iconos de estado, la animación de análisis y la visualización de afirmaciones. Así la identidad es reconocible sin depender de cerebros, escudos ni marcas de verificación genéricas.</p></div></div>
+  <div class="tiles">
+    <div class="tile"><h3>Editorial</h3><p class="small" style="margin:0">Composición de revista: titulares en serif, numerales grandes, filetes finos, notas al margen y pies de figura. Nada de rejillas de tarjetas idénticas.</p></div>
+    <div class="tile"><h3>Humano</h3><p class="small" style="margin:0">Personas diversas, sin rasgos que sugieran un trastorno; posturas tranquilas; metáforas de peso, nudo y conversación en lugar de imágenes clínicas.</p></div>
+    <div class="tile"><h3>Científico y transparente</h3><p class="small" style="margin:0">Cada estado combina forma, etiqueta y color. Las cifras siempre muestran su denominador, su cobertura y sus límites.</p></div>
+    <div class="tile dark on-dark"><h3>Menos ruido. Más claridad.</h3><p class="small" style="margin:0;color:#c8d8d3">El lema funciona como firma, no como promesa clínica: describe lo que la herramienta hace con la información.</p></div>
+  </div>
+</section>
+
+<section id="marca"><div class="sec-head"><span class="sec-num">02</span><div><h2>Logotipo y marca</h2><p>Se proponen dos direcciones. <b>Recomendada: «Filtro V».</b> Una V de <i>Verifica</i> cuyo brazo izquierdo está hecho de fragmentos que se van alineando; el brazo derecho es un trazo limpio; ambos convergen, sin tocarse, en un punto: la afirmación verificada. No es un «check»: los brazos no se unen y el punto separado lo lee como foco o embudo.</p></div></div>
+  <div class="mark-hero">
+    <div class="mark-stage"><span class="status-pill rec">Recomendada · A «Filtro V»</span><img src="assets/brand/brandmark.svg" alt="Marca Filtro V" style="width:200px"></div>
+    <div class="mark-stage" style="background:var(--vm-linen)"><span class="status-pill rec" style="background:var(--vm-paper)">Alternativa · B «Lente»</span><img src="assets/brand/brandmark-alt-lente.svg" alt="Marca alternativa Lente" style="width:200px"></div>
+  </div>
+  <div class="anatomy">
+    <div><b>Fragmentos · ocre</b><span class="small">El ruido: piezas sueltas que se enderezan de arriba abajo.</span></div>
+    <div><b>Trazo · verde profundo</b><span class="small">La claridad: una línea continua y firme.</span></div>
+    <div><b>Punto · verde bosque</b><span class="small">La afirmación contrastada; también el «punto» de la mente.</span></div>
+  </div>
+  <p class="small muted" style="margin-top:16px">B es más literal y se confunde con un icono de lista o menú a tamaños pequeños; por eso se recomienda A.</p>
+  <div class="tiles" style="margin-top:28px">
+    <div class="tile" style="display:grid;place-items:center;min-height:150px"><a class="logo" href="#marca"><img src="assets/brand/brandmark.svg" alt="" style="width:44px;height:44px"><span class="wordmark" style="font-size:1.65rem">Verifica<em>Mente</em></span></a><span class="spec-label">Horizontal (principal)</span></div>
+    <div class="tile" style="display:grid;place-items:center"><img src="assets/brand/brandmark.svg" alt="" style="width:64px"><span class="wordmark" style="font-size:1.9rem;margin-top:10px">Verifica<em>Mente</em></span><span class="label plain" style="margin-top:8px;font-size:.625rem">Menos ruido. Más claridad.</span><span class="spec-label">Apilado con lema</span></div>
+    <div class="tile dark on-dark" style="display:grid;place-items:center"><a class="logo" href="#marca"><img src="assets/brand/brandmark-reversed.svg" alt="" style="width:44px;height:44px"><span class="wordmark" style="font-size:1.65rem">Verifica<em>Mente</em></span></a><span class="spec-label" style="color:#c8d8d3">Invertido sobre verde profundo</span></div>
+    <div class="tile" style="display:grid;place-items:center"><div class="sizes"><figure><img src="assets/brand/favicon.svg" alt="" width="64"><figcaption>64</figcaption></figure><figure><img src="assets/brand/favicon.svg" alt="" width="32"><figcaption>32</figcaption></figure><figure><img src="assets/brand/favicon.svg" alt="" width="16"><figcaption>16</figcaption></figure><figure><img src="assets/brand/brandmark.svg" alt="" width="24"><figcaption>24 libre</figcaption></figure></div><span class="spec-label">Favicon y tamaños mínimos</span></div>
+  </div>
+  <p class="small muted" style="margin-top:16px">Tipografía del logotipo: Fraunces 600 + «Mente» en cursiva 500. Los archivos SVG del logotipo completo usan texto vivo y deben convertirse a trazos antes de la exportación final (E01-D). «VerificaMente INTEC» solo como nombre del proyecto académico en texto; no se usa ninguna marca oficial de INTEC.</p>
+</section>
+
+<section id="color"><div class="sec-head"><span class="sec-num">03</span><div><h2>Color</h2><p>Base: verde bosque y neutros cálidos de <code>DESIGN_SYSTEM.md</code>. Ratios de contraste WCAG medidos sobre el lienzo <code>#F5F4EC</code> salvo indicación.</p></div></div>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:#123B38"></div><div><b>Verde profundo</b><code>#123B38</code> · titulares, bandas · 11.1:1</div></div>
+    <div class="sw"><div class="chip" style="background:#176B63"></div><div><b>Verde bosque</b><code>#176B63</code> · acciones, enlaces · 5.7:1</div></div>
+    <div class="sw"><div class="chip" style="background:#DDEEE9"></div><div><b>Verde suave</b><code>#DDEEE9</code> · campos de calma</div></div>
+    <div class="sw"><div class="chip" style="background:#D8AB68"></div><div><b>Ocre</b><code>#D8AB68</code> · detalle; solo decorativo o sobre verde profundo (5.8:1)</div></div>
+    <div class="sw"><div class="chip" style="background:#8A5A1C"></div><div><b>Ocre tinta</b> <span class="status-pill" style="padding:1px 6px;font-size:.625rem">nuevo</span><code>#8A5A1C</code> · ocre como texto · 5.4:1</div></div>
+    <div class="sw"><div class="chip" style="background:#F5F4EC"></div><div><b>Lienzo</b><code>#F5F4EC</code> · fondo principal</div></div>
+    <div class="sw"><div class="chip" style="background:#ECE8DA"></div><div><b>Lino</b> <span class="status-pill" style="padding:1px 6px;font-size:.625rem">cambio</span><code>#ECE8DA</code> · reemplaza la superficie fría <code>#F7FAF9</code></div></div>
+    <div class="sw"><div class="chip" style="background:#FFFFFF"></div><div><b>Papel</b><code>#FFFFFF</code> · campos y paneles de evidencia</div></div>
+    <div class="sw"><div class="chip" style="background:#182B29"></div><div><b>Tinta</b><code>#182B29</code> · texto · 13.4:1</div></div>
+    <div class="sw"><div class="chip" style="background:#52635D"></div><div><b>Gris verdoso</b><code>#52635D</code> · texto secundario · 5.8:1</div></div>
+    <div class="sw"><div class="chip" style="background:#7A8681"></div><div><b>Línea</b> <span class="status-pill" style="padding:1px 6px;font-size:.625rem">nuevo</span><code>#7A8681</code> · bordes de controles · 3.4:1</div></div>
+  </div>
+  <h3 style="margin:40px 0 16px">Estados de afirmación: forma + etiqueta + color</h3>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:var(--vm-supported-bg);display:grid;place-items:center"><svg class="st-supported" width="64" height="64"><use href="assets/icons.svg#i-st-supported"/></svg></div><div><b>Respaldada</b><code>#2E6A3A</code> sobre <code>#E3EFDF</code> · 5.5:1<br>Barra sólida y alineada.</div></div>
+    <div class="sw"><div class="chip" style="background:var(--vm-partial-bg);display:grid;place-items:center"><svg class="st-partial" width="64" height="64"><use href="assets/icons.svg#i-st-partial"/></svg></div><div><b>Parcialmente respaldada</b><code>#8A5A12</code> sobre <code>#F6EAD3</code> · 5.0:1<br>Barra medio llena.</div></div>
+    <div class="sw"><div class="chip" style="background:var(--vm-unsupported-bg);display:grid;place-items:center"><svg class="st-unsupported" width="64" height="64"><use href="assets/icons.svg#i-st-unsupported"/></svg></div><div><b>Sin respaldo</b><code>#A63D2E</code> sobre <code>#F6E1DB</code> · 5.0:1<br>Barra quebrada: el ruido persiste.</div></div>
+    <div class="sw"><div class="chip" style="background:var(--vm-insufficient-bg);display:grid;place-items:center"><svg class="st-insufficient" width="64" height="64"><use href="assets/icons.svg#i-st-insufficient"/></svg></div><div><b>Evidencia insuficiente</b><code>#5A605D</code> sobre <code>#E9E8E2</code> · 5.2:1<br>Contorno discontinuo: sin dato, no falso.</div></div>
+  </div>
+</section>
+
+<section id="tipografia"><div class="sec-head"><span class="sec-num">04</span><div><h2>Tipografía</h2><p><b>Fraunces</b> (serif variable de eje óptico) para titulares, numerales y citas; su cursiva da la voz humana. <b>Geist</b> para texto, controles, cifras de tablas y referencias. Ambas con licencia SIL OFL; en producción se cargarán con <code>next/font</code> sin peticiones externas en tiempo de ejecución.</p></div></div>
+  <div class="type-spec">
+    <div>
+      <div class="type-row"><span class="small">Display · Fraunces 560<br>clamp 42–86 px</span><span class="display" style="font-size:3.2rem">Menos <em>ruido</em>.</span></div>
+      <div class="type-row"><span class="small">H1 · 600 · 35–58 px</span><h1 style="font-size:2.4rem">Revisa antes de creer</h1></div>
+      <div class="type-row"><span class="small">H2 · 600 · 27–38 px</span><h2>Mapa de afirmaciones</h2></div>
+      <div class="type-row"><span class="small">Cita · cursiva 400</span><blockquote class="quote st-partial" style="margin:0"><span>«Frase tal como aparece en el video.»</span></blockquote></div>
+    </div>
+    <div>
+      <div class="type-row"><span class="small">Lead · Geist 400 · 18–21 px</span><p class="lead" style="margin:0">Compara afirmaciones con criterios basados en fuentes.</p></div>
+      <div class="type-row"><span class="small">Cuerpo · 17 px / 1.6</span><p style="margin:0">Texto de lectura con medida máxima de 64 caracteres por línea.</p></div>
+      <div class="type-row"><span class="small">Etiqueta · 600 · 12 px · +9 %</span><span class="label">Resultado</span></div>
+      <div class="type-row"><span class="small">Cifra · Fraunces 400</span><span class="big-figure" style="font-size:4rem">50<small>%</small></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="iconos"><div class="sec-head"><span class="sec-num">05</span><div><h2>Iconografía</h2><p>Juego propio en retícula de 24 px, trazo 1.75 y extremos redondeados. Plataformas con glifos genéricos y siempre con su nombre en texto (no se usan logotipos de terceros). Los iconos de acción llevan etiqueta visible o accesible. Para utilidades no cubiertas se puede usar Lucide con el mismo trazo.</p></div></div>
+  <div class="icon-grid" id="icon-grid"></div>
+</section>
+
+<section id="ilustracion"><div class="sec-head"><span class="sec-num">06</span><div><h2>Familia de ilustraciones</h2><p>SVG vectoriales originales dibujados a mano en código para este proyecto. Reglas comunes: planos de color de la paleta sin degradados; acentos de línea en verde profundo de 2.5–3 px; fragmentos redondeados como motivo; personas sin rasgos faciales detallados, con diversidad de tonos de piel y sin gestos estereotipados; campos orgánicos de fondo. Peso total aproximado: 30 KB sin comprimir.</p></div></div>
+  <div class="ill-grid">
+    <figure class="ill"><img src="assets/illustrations/hero.svg" alt=""><figcaption><b>Ruido y claridad</b>Estudiante → fragmentos → lente → ficha con fuente. <code>hero.svg</code></figcaption></figure>
+    <figure class="ill"><img src="assets/illustrations/verification.svg" alt=""><figcaption><b>Verificación</b>Publicaciones conectadas con fuentes mediante marcas de estado. <code>verification.svg</code></figcaption></figure>
+    <figure class="ill"><img src="assets/illustrations/anxiety.svg" alt=""><figcaption><b>Entender la ansiedad</b>Una línea enredada que se desenreda; persona en calma. <code>anxiety.svg</code></figcaption></figure>
+    <figure class="ill"><img src="assets/illustrations/depression.svg" alt=""><figcaption><b>Entender la depresión</b>Capas pesadas que se aligeran hacia una puerta con luz; sin gestos de tristeza estereotipados. <code>depression.svg</code></figcaption></figure>
+    <figure class="ill"><img src="assets/illustrations/self-diagnosis.svg" alt=""><figcaption><b>Límites del autodiagnóstico</b>Lista de casillas en un teléfono ≠ conversación con un profesional. <code>self-diagnosis.svg</code></figcaption></figure>
+    <figure class="ill"><img src="assets/illustrations/guidance.svg" alt=""><figcaption><b>Orientación profesional</b>Escuchar: lo enredado se vuelve ordenado en la conversación. <code>guidance.svg</code></figcaption></figure>
+    <figure class="ill"><img src="assets/illustrations/empty-state.svg" alt=""><figcaption><b>Vacío y no disponible</b>Hoja discontinua, lente con una sola marca de «sin dato». <code>empty-state.svg</code></figcaption></figure>
+  </div>
+</section>
+
+<section id="componentes"><div class="sec-head"><span class="sec-num">07</span><div><h2>Lenguaje de componentes</h2><p>Esquinas casi rectas (2–6 px; píldoras solo para estados), filetes en lugar de cajas, una sola sombra «papel» para superficies de trabajo. Foco visible de 3 px en verde profundo con separación de 3 px (ocre sobre fondos oscuros). Objetivos táctiles de 44 px como mínimo.</p></div></div>
+  <h3 style="margin-bottom:14px">Botón principal: estados</h3>
+  <div class="row">
+    <div><span class="btn">Analizar contenido <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-arrow-right"/></svg></span><span class="spec-label">Normal</span></div>
+    <div><span class="btn is-hover">Analizar contenido <svg class="icon" aria-hidden="true" style="transform:translateX(3px)"><use href="assets/icons.svg#i-arrow-right"/></svg></span><span class="spec-label">Hover (flecha avanza 3 px)</span></div>
+    <div><span class="btn is-focus">Analizar contenido <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-arrow-right"/></svg></span><span class="spec-label">Foco visible</span></div>
+    <div><span class="btn is-active">Analizar contenido <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-arrow-right"/></svg></span><span class="spec-label">Activo</span></div>
+    <div><span class="btn" aria-disabled="true">Analizando <span class="spinner-dots" aria-hidden="true"><i></i><i></i><i></i></span></span><span class="spec-label">Cargando (deshabilitado)</span></div>
+    <div><span class="btn secondary">Ver orientación</span><span class="spec-label">Secundario</span></div>
+  </div>
+  <h3 style="margin:36px 0 14px">Campo y selector de plataforma</h3>
+  <div class="type-spec">
+    <div class="stack">
+      <div class="field"><div class="input-wrap"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-link"/></svg><input class="input" aria-label="Normal" placeholder="Normal"></div></div>
+      <div class="field"><div class="input-wrap"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-link"/></svg><input class="input" aria-label="Foco" value="Foco: doble anillo" style="border-color:var(--vm-forest-deep);box-shadow:0 0 0 3px var(--vm-forest-soft),0 0 0 5px var(--vm-forest-deep)"></div></div>
+      <div class="field"><div class="input-wrap"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-link"/></svg><input class="input" aria-label="Error" aria-invalid="true" value="https://bit.ly/enlace"></div><p class="field-error"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-alert"/></svg>Error: icono + texto + borde de 2 px, no solo color.</p></div>
+    </div>
+    <div class="platforms" style="align-self:start">
+      <label class="platform"><input type="radio" name="demo-p" checked><span class="face"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-video-vertical"/></svg><span class="name">TikTok</span><span class="kind">Seleccionado</span><svg class="sel" aria-hidden="true"><use href="assets/icons.svg#i-st-supported"/></svg></span></label>
+      <label class="platform"><input type="radio" name="demo-p"><span class="face" style="border-color:var(--vm-forest-deep);background:#fff"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-video-square"/></svg><span class="name">Instagram</span><span class="kind">Hover</span></span></label>
+      <label class="platform"><input type="radio" name="demo-p"><span class="face" style="outline:var(--vm-focus);outline-offset:3px"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-message"/></svg><span class="name">WhatsApp</span><span class="kind">Foco</span></span></label>
+    </div>
+  </div>
+  <h3 style="margin:36px 0 14px">Avisos, estados y referencias</h3>
+  <div class="type-spec">
+    <div class="stack">
+      <div class="notice demo"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-example"/></svg><p style="margin:0"><strong>Modo demostración.</strong> Aviso persistente antes y después del análisis.</p></div>
+      <p class="illustrative" style="margin:0"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-info"/></svg>Banda rayada = contenido ilustrativo, nunca un resultado real.</p>
+      <div class="row"><span class="status-chip supported"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-st-supported"/></svg>Respaldada</span><span class="status-chip partial"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-st-partial"/></svg>Parcialmente respaldada</span><span class="status-chip unsupported"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-st-unsupported"/></svg>Sin respaldo</span><span class="status-chip insufficient"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-st-insufficient"/></svg>Evidencia insuficiente</span></div>
+    </div>
+    <ul class="refs"><li class="ref"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-source"/></svg><span><span class="t">Referencia de fuente</span><br><span class="m">Organización · Año · Sección · <code>SRC-000</code></span></span><a class="small" href="#componentes">Abrir fuente</a></li><li class="ref none"><svg class="icon" aria-hidden="true" style="color:var(--vm-insufficient)"><use href="assets/icons.svg#i-st-insufficient"/></svg><span class="m">Sin fuente: se dice explícitamente, nunca se inventa una.</span><span></span></li></ul>
+  </div>
+</section>
+
+<section id="evidencia"><div class="sec-head"><span class="sec-num">08</span><div><h2>Visualización de afirmaciones</h2><p><b>Mapa de afirmaciones</b>: cada afirmación es un fragmento numerado en el orden del contenido (inclinado, como ruido) que se conecta con su carril de estado (alineado). Cuenta visible por carril, enlace a cada explicación y tabla equivalente. No hay medidores, semáforos de salud ni porcentajes sin denominador. En móvil se conservan solo los carriles.</p></div></div>
+  <div class="variants">
+    <div class="variant"><span class="label plain">Caso típico</span><p class="big-figure" style="margin-top:8px">50<small>%</small></p><p>sin respaldo de las evaluadas · Cobertura 80 % (4 de 5)</p></div>
+    <div class="variant"><span class="label plain">Cero sin respaldo</span><p class="big-figure" style="margin-top:8px">0<small>%</small></p><p>Ninguna evaluada sin respaldo · Cobertura 67 % (2 de 3). «No significa que todo sea cierto».</p></div>
+    <div class="variant"><span class="label plain">Todo insuficiente</span><p class="big-figure nd" style="margin-top:8px">N/D</p><p>Ninguna evaluada · Cobertura 0 % (0 de 3). N/D ≠ 0 %.</p></div>
+    <div class="variant"><span class="label plain">Sin afirmaciones</span><p class="big-figure nd" style="margin-top:8px">—</p><p>0 afirmaciones · porcentaje y cobertura N/D. «No significa que sea confiable».</p></div>
+  </div>
+  <p style="margin-top:20px"><a href="verificar.html?state=resultado">Ver el resultado completo</a> · <a href="verificar.html?state=insuficiente">Ver el caso «todo insuficiente»</a></p>
+</section>
+
+<section id="paginas"><div class="sec-head"><span class="sec-num">09</span><div><h2>Páginas: escritorio y móvil</h2><p>Maquetas navegables y adaptables (no imágenes). El móvil tiene su propio orden de lectura. Cada página se puede abrir completa; <code>/verificar</code> incluye un selector de estados solo para revisión.</p></div></div>
+  <div class="frames"><h3>/ Inicio <a href="inicio.html">Abrir</a></h3><div class="frame desk"><iframe src="inicio.html?shot" title="Inicio, escritorio"></iframe></div><div class="frame mob"><iframe src="inicio.html?shot" title="Inicio, móvil"></iframe></div></div>
+  <div class="frames"><h3>/verificar · formulario <a href="verificar.html">Abrir</a><a href="verificar.html?state=invalido">inválido</a><a href="verificar.html?state=procesando">procesando</a><a href="verificar.html?state=no-disponible">no disponible</a><a href="verificar.html?state=sin-afirmaciones">sin afirmaciones</a><a href="verificar.html?state=error">error del proveedor</a></h3><div class="frame desk"><iframe src="verificar.html?shot&amp;state=inicial" title="Verificar, escritorio"></iframe></div><div class="frame mob"><iframe src="verificar.html?shot&amp;state=inicial" title="Verificar, móvil"></iframe></div></div>
+  <div class="frames"><h3>/verificar · resultado <a href="verificar.html?state=resultado">Abrir</a><a href="verificar.html?state=insuficiente">todo insuficiente</a></h3><div class="frame desk"><iframe src="verificar.html?shot&amp;state=resultado" title="Resultado, escritorio"></iframe></div><div class="frame mob"><iframe src="verificar.html?shot&amp;state=resultado" title="Resultado, móvil"></iframe></div></div>
+  <div class="frames"><h3>/aprender <a href="aprender.html">Abrir</a></h3><div class="frame desk"><iframe src="aprender.html?shot" title="Aprender, escritorio"></iframe></div><div class="frame mob"><iframe src="aprender.html?shot" title="Aprender, móvil"></iframe></div></div>
+  <div class="frames"><h3>/orientacion <a href="orientacion.html">Abrir</a></h3><div class="frame desk"><iframe src="orientacion.html?shot" title="Orientación, escritorio"></iframe></div><div class="frame mob"><iframe src="orientacion.html?shot" title="Orientación, móvil"></iframe></div></div>
+</section>
+
+<section id="movimiento"><div class="sec-head"><span class="sec-num">10</span><div><h2>Microinteracciones y accesibilidad</h2></div></div>
+  <div class="tiles">
+    <div class="tile"><h3>Análisis en curso</h3><p class="small" style="margin:0">Los fragmentos dentro de la lente se alinean y vuelven (2.4 s, en bucle). Sin pasos ni porcentajes falsos; texto en región <code>aria-live</code>.</p></div>
+    <div class="tile"><h3>Navegación</h3><p class="small" style="margin:0">La página actual se marca con una barra que se endereza (fragmento → línea). Hover: media barra inclinada en ocre.</p></div>
+    <div class="tile"><h3>Acciones</h3><p class="small" style="margin:0">La flecha avanza 3 px; las puertas editoriales suben 3 px. 120–360 ms, curva suave. Nada se anima al hacer scroll.</p></div>
+    <div class="tile"><h3>Movimiento reducido</h3><p class="small" style="margin:0">Con <code>prefers-reduced-motion</code> todas las duraciones pasan a 0 y la lente queda estática.</p></div>
+    <div class="tile"><h3>Foco y errores</h3><p class="small" style="margin:0">Resumen de errores con enlaces al campo; foco al resumen, al panel de estado o al encabezado del resultado. La entrada se conserva en errores recuperables.</p></div>
+    <div class="tile"><h3>Lectura</h3><p class="small" style="margin:0">Encabezados jerárquicos, landmarks, ilustraciones decorativas con <code>alt=""</code>, tabla equivalente del mapa, reflujo a 320 px y 200 % de zoom (por verificar en E01-D).</p></div>
+  </div>
+</section>
+
+<section id="decisiones"><div class="sec-head"><span class="sec-num">11</span><div><h2>Decisiones para el propietario</h2><p>Nada de esto está aprobado. La implementación E01-D no empieza hasta tu aprobación explícita.</p></div></div>
+  <ol class="decisions">
+    <li><div><b>Dirección creativa general</b> «Fragmento → lente → línea» como regla única del sistema.</div></li>
+    <li><div><b>Logotipo:</b> A «Filtro V» (recomendado) o B «Lente».</div></li>
+    <li><div><b>Paleta:</b> sustituir la superficie fría <code>#F7FAF9</code> por lino cálido <code>#ECE8DA</code>; añadir ocre tinta <code>#8A5A1C</code> y línea de control <code>#7A8681</code>; fijar los cuatro colores de estado propuestos.</div></li>
+    <li><div><b>Tipografía:</b> se mantienen Fraunces + Geist sin cambios.</div></li>
+    <li><div><b>Familia de ilustraciones</b> y juego de iconos propio (con Lucide solo como respaldo para utilidades).</div></li>
+    <li><div><b>Composiciones</b> de las cuatro páginas, el mapa de afirmaciones y los estados de <code>/verificar</code>.</div></li>
+    <li><div><b>Textos visibles</b> provisionales (titulares, avisos, guía): requieren revisión del equipo y, donde aplica, revisión profesional en E04.</div></li>
+  </ol>
+</section>
+</main>
+<script>
+  const icons = ["introduce","contrast","understand","video-vertical","video-square","message","st-supported","st-partial","st-unsupported","st-insufficient","link","source","external","example","learn","guide","privacy","info","alert","reset","arrow-right","arrow-down","chevron-down","menu","close"];
+  document.getElementById("icon-grid").innerHTML = icons.map((n) => `<div class="icon-cell"><svg aria-hidden="true"><use href="assets/icons.svg#i-${n}"/></svg>${n}</div>`).join("");
+  if (new URLSearchParams(location.search).has("shot")) document.body.classList.add("shot");
+</script>
+</body>
+</html>

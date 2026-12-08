@@ -1,0 +1,83 @@
+/*
+ * VerificaMente — design tokens (E01-B proposal, pending owner approval).
+ * On approval these move to src/styles/tokens.css during E01-D.
+ * Contrast values are WCAG 2.x ratios measured against --vm-canvas unless noted.
+ */
+:root {
+  /* Brand */
+  --vm-forest: #176b63;        /* actions, links, focus on light — 5.73:1 */
+  --vm-forest-deep: #123b38;   /* headlines, dark sections — 11.14:1 */
+  --vm-forest-soft: #ddeee9;   /* calm accent fields */
+  --vm-ochre: #d8ab68;         /* warm detail; decorative or on deep only (5.82:1 on deep) */
+  --vm-ochre-ink: #8a5a1c;     /* ochre as text on light — 5.35:1 */
+  --vm-ochre-soft: #f2e3c6;    /* warm field, illustrations */
+
+  /* Neutrals */
+  --vm-canvas: #f5f4ec;        /* warm editorial canvas */
+  --vm-linen: #ece8da;         /* proposed: warm secondary surface (replaces cool #F7FAF9) */
+  --vm-paper: #ffffff;         /* inputs and evidence panels */
+  --vm-ink: #182b29;           /* body text — 13.44:1 */
+  --vm-muted: #52635d;         /* secondary text — 5.77:1 */
+  --vm-line: #7a8681;          /* control borders, non-text 3:1 — 3.43:1 */
+  --vm-hairline: rgb(24 43 41 / 0.14); /* decorative rules only */
+
+  /* Claim status: colour + glyph + label, never colour alone */
+  --vm-supported: #2e6a3a;     --vm-supported-bg: #e3efdf;    /* 5.46:1 on bg */
+  --vm-partial: #8a5a12;       --vm-partial-mark: #c98a2b;    --vm-partial-bg: #f6ead3; /* 4.96:1 */
+  --vm-unsupported: #a63d2e;   --vm-unsupported-bg: #f6e1db;  /* 5.02:1 */
+  --vm-insufficient: #5a605d;  --vm-insufficient-bg: #e9e8e2; /* 5.24:1 */
+
+  /* Typography */
+  --vm-font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --vm-font-sans: "Geist", "Segoe UI", system-ui, sans-serif;
+  --vm-text-display: clamp(2.6rem, 1.4rem + 4.6vw, 5.4rem);
+  --vm-text-h1: clamp(2.2rem, 1.5rem + 2.8vw, 3.6rem);
+  --vm-text-h2: clamp(1.7rem, 1.3rem + 1.5vw, 2.4rem);
+  --vm-text-h3: clamp(1.25rem, 1.15rem + 0.4vw, 1.45rem);
+  --vm-text-lead: clamp(1.125rem, 1.05rem + 0.3vw, 1.3rem);
+  --vm-text-body: 1.0625rem;
+  --vm-text-small: 0.875rem;
+  --vm-text-label: 0.75rem;    /* uppercase annotations, tracking 0.08em */
+  --vm-leading-tight: 1.08;
+  --vm-leading-body: 1.6;
+  --vm-measure: 64ch;
+
+  /* Spacing — 4/8 scale */
+  --vm-space-1: 4px;  --vm-space-2: 8px;   --vm-space-3: 12px; --vm-space-4: 16px;
+  --vm-space-5: 24px; --vm-space-6: 32px;  --vm-space-7: 48px; --vm-space-8: 64px;
+  --vm-space-9: 96px; --vm-space-10: 128px;
+  --vm-gutter: clamp(20px, 5vw, 72px);
+  --vm-max: 1240px;
+
+  /* Shape — editorial, mostly square */
+  --vm-radius-xs: 2px;
+  --vm-radius-sm: 6px;
+  --vm-radius-md: 12px;
+  --vm-radius-pill: 999px;     /* status chips only */
+  --vm-border: 1.5px solid var(--vm-line);
+  --vm-rule: 1px solid var(--vm-hairline);
+  --vm-shadow-paper: 0 1px 0 rgb(18 59 56 / 0.08), 0 14px 32px -22px rgb(18 59 56 / 0.45);
+
+  /* Focus */
+  --vm-focus: 3px solid var(--vm-forest-deep);
+  --vm-focus-offset: 3px;
+  --vm-focus-on-dark: 3px solid var(--vm-ochre);
+
+  /* Motion */
+  --vm-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --vm-dur-fast: 120ms;
+  --vm-dur: 200ms;
+  --vm-dur-slow: 360ms;
+  --vm-dur-ambient: 2400ms;
+
+  /* Breakpoints (reference; use in media queries) — sm 480, md 768, lg 1024, xl 1280 */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --vm-dur-fast: 0ms;
+    --vm-dur: 0ms;
+    --vm-dur-slow: 0ms;
+    --vm-dur-ambient: 0ms;
+  }
+}
