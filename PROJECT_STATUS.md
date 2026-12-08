@@ -8,7 +8,7 @@ Planning baseline: 2026-12-08.
 - Workspace: local WSL checkout. The branch started with a clean working tree.
 - Repository: public `JoseAMota11/verificamente`, verified against GitHub's repository API. The local fetch and push remote is `https://github.com/JoseAMota11/verificamente.git`.
 - Current stage: **E00 — READY FOR INDEPENDENT REVIEW**. Work is paused at G00 pending AGY's verdict and owner authorization.
-- Branch: `feat/00-foundation`. Initial commit and verified `main` and `origin/main` baseline: `4fbdcd526a73808ff728200b11bc1c14e09b5041`. Use `git log -1 --format=%H -- package-lock.json` to identify the local foundation implementation commit.
+- Branch: `feat/00-foundation`. Initial commit and verified `main` and `origin/main` baseline: `4fbdcd526a73808ff728200b11bc1c14e09b5041`. Foundation commit: `d68a971cae670921fd0c4cc36145b5682f3d9286`. Use `git log -1 --format=%H -- next.config.ts` to identify the follow-up commit that preserves `AGENTS.md` during development.
 - The foundation screen builds and runs locally. GitHub Actions execution and deployment are pending.
 
 | Stage | Status | Gate |
@@ -66,7 +66,7 @@ Codex implemented T001–T007 on `feat/00-foundation`. The implementation includ
 | Files | Purpose |
 |---|---|
 | `.node-version`, `package.json`, `package-lock.json`, `tsconfig.json` | Runtime, dependency lock, npm scripts and strict TypeScript |
-| `eslint.config.mjs`, `postcss.config.mjs` | ESLint flat configuration and Tailwind processing |
+| `next.config.ts`, `eslint.config.mjs`, `postcss.config.mjs` | Preservation of project governance, ESLint flat configuration and Tailwind processing |
 | `vitest.config.ts`, `playwright.config.ts`, `tests/unit/home-page.test.tsx`, `tests/e2e/smoke.spec.ts` | Unit rendering and a production browser smoke test |
 | `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/globals.css` | Minimal foundation screen and styles |
 | `.env.example`, `.gitignore`, `.github/workflows/ci.yml` | Credential-free environment template, Git exclusions and CI |
@@ -82,13 +82,14 @@ Runtime and main dependencies verified locally were Node.js 26.13.0, npm 11.20.0
 | `npm run typecheck` | PASS (0). Generated Next.js route types and ran `tsc --noEmit`. |
 | `npm run test` | PASS (0). One Vitest file and one test passed. |
 | `npm run build` | PASS (0). Fresh production build prerendered `/`. The initial sandbox run and immediate retry exited 1 during Turbopack's local port binding. A clean build directory and loopback access resolved the failure. |
-| `CI=1 npm run test:e2e` | PASS (0). One smoke test passed in headless Chromium 159.0.8154.6 from the host cache. Verified a 200 response, title, Spanish document language and visible main heading on the production server. The runner reported a terminal color environment warning. |
+| `env -u NO_COLOR CI=1 npm run test:e2e` | PASS (0). One smoke test passed in headless Chromium 159.0.8154.6 from the host cache. Verified a 200 response, title, Spanish document language and visible main heading on the production server. An earlier successful run reported a conflicting terminal color setting. |
+| `npm run dev -- --hostname 127.0.0.1 --port 49605` | PASS. The development server returned HTTP 200 and the foundation heading, then was stopped. The initial development launch appended Next.js-managed blocks to `AGENTS.md`. The blocks were removed and `next.config.ts` disables their generation. `git diff --exit-code 4fbdcd5 -- AGENTS.md` returned 0 after the verified restart. |
 | `actionlint .github/workflows/ci.yml` | PASS (0), actionlint 1.7.12. Local workflow validation only. |
 | `git check-ignore --verbose --no-index .env .env.local .env.production.local src/app/.env.example .npmrc sample.pem sample.key .vercel/project.json` | PASS (0). The listed credential and local configuration paths were ignored. A separate check confirmed the root `.env.example` exception. |
 | GitHub Actions `CI / Foundation checks` | NOT RUN. The workflow targets pull requests to `main` and pushes to `main`, uses read-only repository permissions and runs the checks under the pinned Node version. The local smoke reused the installed browser. CI provisions Chromium and system dependencies on its hosted runner. |
 
-The planning audit found no blocking conflict. Earlier setup and Git status were stale in the README and status log and are updated here. The academic summary and canonical scope, design, evidence, engineering and QA documents were preserved. The original PDF was outside the supplied workspace, so this audit used the source-derived summary.
+The planning audit found no blocking conflict. Earlier setup and Git status were stale in the README and status log and are updated here. The academic summary and canonical scope, design, evidence, engineering and QA documents were preserved. The original PDF was outside the supplied workspace, so this audit used the source-derived summary. All 25 local Markdown links resolved.
 
 The build and smoke test ran with `ANALYSIS_MODE=demo`, empty provider variables and Next.js telemetry disabled. The shell has no user inputs, data storage, external font requests, provider calls or credentials. The prototype's future clinical and visual acceptance criteria remain scheduled for their assigned stages. No scope deviations were required.
 
-**G00 readiness** — Local foundation acceptance passed. GitHub Actions has no hosted result yet. AGY is requested to compare the implementation against T001–T007 and the baseline, independently rerun the available checks, and return findings by severity with a PASS or FAIL verdict. The owner gate decision remains pending.
+**G00 readiness** — Local foundation acceptance passed. GitHub Actions has no hosted result yet. AGY is requested to compare the implementation against T001–T007 and the baseline, independently rerun the available checks, and return findings by severity with a PASS or FAIL verdict. The first headless invocation returned no review because command execution required an interactive approval. The owner gate decision remains pending.
