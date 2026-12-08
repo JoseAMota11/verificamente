@@ -2,7 +2,7 @@
 
 ## Governance
 
-Use seven stages, one formal gate per stage. E01 has internal owner design checkpoints, not separate release gates. No automatic advancement. Independent reviewer PASS and owner approval required before merge to main; qualified Psychology approval is separate. Branch names below are targets after Git baseline exists. Main remains stable. E01 and E02 may proceed in parallel only if explicitly authorized, with isolated branches and a shared contract. E03 depends on integrated E01/E02 work; E04 depends on the design system and reviewed content; E05 depends on all product work; E06 depends on G05 and release authorization. No fabricated dates or outcomes. Earlier planning suggested eight equivalent workdays as an indicative engineering effort, not a delivery promise; human approvals and availability are excluded.
+Use seven stages, one formal gate per stage. E01 has internal owner design checkpoints, not separate release gates. No automatic advancement. Before merge to main, an independent review under [AUDIT_STANDARD.md](AUDIT_STANDARD.md) must verify every mandatory criterion and issue PASS or PASS WITH OBSERVATIONS. Owner approval and qualified Psychology approval are separate. Branch names below are targets after Git baseline exists. Main remains stable. E01 and E02 may proceed in parallel only if explicitly authorized, with isolated branches and a shared contract. E03 depends on integrated E01/E02 work; E04 depends on the design system and reviewed content; E05 depends on all product work; E06 depends on G05 and release authorization. No fabricated dates or outcomes. Earlier planning suggested eight equivalent workdays as an indicative engineering effort, not a delivery promise; human approvals and availability are excluded.
 
 ## E00 — Foundation and planning
 
@@ -18,7 +18,7 @@ Branch `feat/00-foundation`; gate G00. Owner assignment required. Read root docs
 | T006 | Env example and secret ignores; demo default | Lead |
 | T007 | Confirm AGENTS.md, README and status handoff | Lead |
 
-G00: baseline documented; stable dependency install and reproducible build; lint, typecheck, initial tests and smoke pass locally; CI configured (remote run only if available); no secrets or product features. Independent verdict and owner approval. Stop. Do not implement final UI, clinical data, AI engine or deploy.
+G00: baseline documented; stable dependency install and reproducible build; lint, typecheck, initial tests and smoke pass locally; CI configured and verified on GitHub Actions before final approval; no secrets or product features. Independent verdict and owner approval. Stop. Do not implement final UI, clinical data, AI engine or deploy.
 
 ## E01 — Design system and interface
 

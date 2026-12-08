@@ -21,13 +21,19 @@ Start with [AGENTS.md](AGENTS.md). All planning files live here, not in `docs/`.
 | [EVIDENCE_METHODOLOGY.md](EVIDENCE_METHODOLOGY.md) | Evidence review, classification, score and sources |
 | [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | Stage-by-stage tasks and gates |
 | [QA_PLAN.md](QA_PLAN.md) | Test inventory and quality rules |
+| [AUDIT_STANDARD.md](AUDIT_STANDARD.md) | Required method and reporting for independent audits |
 | [PROJECT_STATUS.md](PROJECT_STATUS.md) | Decisions, current stage and handoff |
 
 ## Local development
 
-Use the Node.js LTS version in [.node-version](.node-version). E00 uses Node.js 26.14.0 with npm 11.21.3. Run these commands from the repository root in WSL or Linux:
+Use [fnm](https://github.com/Schniz/fnm) to install the version pinned in [.node-version](.node-version). Node.js 26.14.0 includes npm 11.21.3. Run these commands from the repository root in Bash with fnm available:
 
 ```bash
+fnm install --node-dist-mirror https://nodejs.org/dist 26.14.0
+eval "$(fnm env --shell bash)"
+fnm use 26.14.0
+node --version
+npm --version
 npm ci
 npm run dev
 ```
@@ -48,6 +54,21 @@ npm run test:e2e
 The Chromium smoke test starts the production build on `127.0.0.1:3100`. On Linux runners that need system packages for the browser, use `npx playwright install --with-deps chromium`. GitHub Actions defines the `Foundation checks` job for pull requests targeting `main` and pushes to `main`.
 
 The direct dependency versions are recorded in [package.json](package.json) and the resolved versions in [package-lock.json](package-lock.json). The foundation uses Next.js App Router with React, strict TypeScript, Tailwind CSS via PostCSS, ESLint with the Next.js rules, Vitest for unit tests and Playwright for Chromium. Deployment requires separate owner authorization at E06.
+
+### Local workflow validation
+
+Install [actionlint 1.7.12](https://github.com/rhysd/actionlint/releases/tag/v1.7.12) at user level. Use the release archive for your system. On Linux x86-64, verify the archive before installing:
+
+```bash
+verificamente_tools_dir=$(mktemp -d)
+curl -fsSL https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
+  -o "$verificamente_tools_dir/actionlint.tar.gz" &&
+  printf '%s  %s\n' 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8 "$verificamente_tools_dir/actionlint.tar.gz" | sha256sum -c - &&
+  tar -xzf "$verificamente_tools_dir/actionlint.tar.gz" -C "$verificamente_tools_dir" actionlint &&
+  install -Dm755 "$verificamente_tools_dir/actionlint" "$HOME/.local/bin/actionlint"
+"$HOME/.local/bin/actionlint" --version
+"$HOME/.local/bin/actionlint" .github/workflows/ci.yml
+```
 
 ## License and review
 
