@@ -88,6 +88,24 @@ test.describe("verification flow", () => {
     await expectNoAxeViolations(page);
   });
 
+  test("shared validation rejects embedded credentials and oversized text", async ({ page }) => {
+    await page.goto("/verificar");
+    const submit = page.getByRole("button", { name: "Analizar contenido" });
+    await page.getByLabel("Pega el enlace del video").fill("https://test@www.tiktok.com/@test/video/1");
+    await submit.click();
+    await expect(page.locator(".error-summary")).toBeFocused();
+    await expect(page.locator(".error-summary")).toContainText("credenciales");
+
+    await page.getByRole("radio", { name: "WhatsApp" }).click();
+    const field = page.getByRole("textbox");
+    const oversized = "x".repeat(5001);
+    await field.fill(oversized);
+    await submit.click();
+    await expect(page.locator(".error-summary")).toBeFocused();
+    await expect(page.locator(".error-summary")).toContainText("5000");
+    await expect(field).toHaveValue(oversized);
+  });
+
   test("a valid but unknown link is reported as unavailable, never as a result", async ({ page }) => {
     await page.goto("/verificar");
     await page.getByLabel("Pega el enlace del video").fill("https://www.tiktok.com/@cuenta/video/123");

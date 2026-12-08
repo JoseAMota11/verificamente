@@ -1,47 +1,56 @@
-// Presentation types mirroring the logical contract in TECHNICAL_SPEC.md §4.
-// E03 replaces these with Zod-inferred types (single source of truth) without
-// changing their shape.
+import { z } from "zod";
 
-export type Platform = "tiktok" | "instagram" | "whatsapp";
+export const platformSchema = z.enum(["tiktok", "instagram", "whatsapp"]);
+export const MAX_CLAIMS = 20;
 
-export type ClaimStatus = "SUPPORTED" | "PARTIAL" | "UNSUPPORTED" | "INSUFFICIENT_EVIDENCE";
+const claimStatusSchema = z.enum(["SUPPORTED", "PARTIAL", "UNSUPPORTED", "INSUFFICIENT_EVIDENCE"]);
+const unsupportedReasonSchema = z.enum(["contradicted", "not_supported_by_consulted_evidence"]);
+const nonemptyText = z.string().refine((value) => value.trim().length > 0);
 
-export type UnsupportedReason = "contradicted" | "not_supported_by_consulted_evidence";
+export const claimAnalysisSchema = z.strictObject({
+  id: nonemptyText,
+  originalText: nonemptyText,
+  topic: z.enum(["anxiety", "depression"]),
+  status: claimStatusSchema,
+  unsupportedReason: unsupportedReasonSchema.nullable(),
+  explanation: nonemptyText,
+  evidenceIds: z.array(nonemptyText),
+});
 
-export type ClaimAnalysis = {
-  id: string;
-  originalText: string;
-  topic: "anxiety" | "depression";
-  status: ClaimStatus;
-  unsupportedReason: UnsupportedReason | null;
-  explanation: string;
-  evidenceIds: string[];
-};
+const count = z.number().int().nonnegative();
+const percentage = z.number().min(0).max(100).nullable();
+const summarySchema = z.strictObject({
+  totalClaims: count,
+  evaluatedClaims: count,
+  supported: count,
+  partial: count,
+  unsupported: count,
+  insufficientEvidence: count,
+  unsupportedPercentage: percentage,
+  coveragePercentage: percentage,
+});
 
-export type AnalysisSummary = {
-  totalClaims: number;
-  evaluatedClaims: number;
-  supported: number;
-  partial: number;
-  unsupported: number;
-  insufficientEvidence: number;
-  unsupportedPercentage: number | null;
-  coveragePercentage: number | null;
-};
+const sourceReferenceSchema = z.strictObject({
+  id: nonemptyText,
+  title: nonemptyText,
+  organization: nonemptyText,
+  url: z.url({ protocol: /^https$/ }),
+});
 
-export type SourceReference = {
-  id: string;
-  title: string;
-  organization: string;
-  url: string;
-};
+export const analysisResultSchema = z.strictObject({
+  status: z.literal("completed"),
+  mode: z.enum(["demo", "ai"]),
+  inputOrigin: z.enum(["example", "transcript", "text"]),
+  summary: summarySchema,
+  claims: z.array(claimAnalysisSchema),
+  sources: z.array(sourceReferenceSchema),
+  evidenceVersion: nonemptyText,
+});
 
-export type AnalysisResult = {
-  status: "completed";
-  mode: "demo" | "ai";
-  inputOrigin: "example" | "transcript" | "text";
-  summary: AnalysisSummary;
-  claims: ClaimAnalysis[];
-  sources: SourceReference[];
-  evidenceVersion: string;
-};
+export type Platform = z.infer<typeof platformSchema>;
+export type ClaimStatus = z.infer<typeof claimStatusSchema>;
+export type UnsupportedReason = z.infer<typeof unsupportedReasonSchema>;
+export type ClaimAnalysis = z.infer<typeof claimAnalysisSchema>;
+export type AnalysisSummary = z.infer<typeof summarySchema>;
+export type SourceReference = z.infer<typeof sourceReferenceSchema>;
+export type AnalysisResult = z.infer<typeof analysisResultSchema>;
