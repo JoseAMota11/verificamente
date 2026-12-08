@@ -69,7 +69,7 @@ verificamente/
 │   │   └── api/analyze/route.ts
 │   ├── components/{ui,layout,brand,illustrations,verification,results,education,visualization}/
 │   ├── data/
-│   │   ├── evidence/{anxiety,depression,sources}.json
+│   │   ├── evidence/catalog.json
 │   │   ├── examples/
 │   │   ├── educational-content.json
 │   │   └── support-resources.json
@@ -155,6 +155,8 @@ Zero relevant claims is HTTP 200 with empty claims and null percentages; not an 
 | ai (controlled only) | Approved evidence + structured extraction/classification for non-fixture texts; no URL scraping; example route still works |
 
 Missing key or invalid config must not cause hidden fallback to an unrelated demo result. Use explicit server configuration and guard live mode. AI output is provisional/orientative, never professionally reviewed merely because it uses approved criteria. See EVIDENCE_METHODOLOGY.md.
+
+E03 consumes `loadApprovedEvidence()` from `src/lib/evidence/catalog.ts` on the Node server. It validates the bundled catalog and returns `{ evidenceVersion, criteria, sources }` for approved clinical evidence. Reject invalid or out-of-topic criterion IDs when validating classifications. Resolve result sources through each accepted criterion's `sourceIds` and the server-returned sources, and propagate the catalog version. An empty approved catalog prevents assessed classifications. E03 still needs reviewed, authorized fixture inputs and results before enabling prepared demo examples. The E02 synthetic reference suite is limited to tests. The project build command verifies catalog and reference fixture contracts before compiling the app.
 
 Local script `scripts/transcribe-example.ts`: accepts a local authorized media/audio path (convert locally to supported audio when needed), validates type/size against current provider requirements, sends only authorized content, saves the draft transcript to an explicitly selected local path outside public assets by default. Never log full transcript or upload private material. Record fixture provenance and review manually. No ffmpeg/yt-dlp dependency in deployed app.
 

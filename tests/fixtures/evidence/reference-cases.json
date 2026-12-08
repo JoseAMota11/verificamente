@@ -1,0 +1,441 @@
+{
+  "kind": "synthetic-nonclinical",
+  "mediaProvenance": "invented-for-tests",
+  "extractionSource": "manual",
+  "scenario": "En cada sala imaginaria, el armario contiene un mapa y abre por la tarde solo los jueves. El inventario omite las fechas de impresión.",
+  "canonicalUrl": null,
+  "reviewStatus": "synthetic-test-only",
+  "reviewedAt": null,
+  "reviewRef": null,
+  "evidenceVersion": "sha256-1bcdfb56eb83176f2a93caa52ddfa1f2dcd57e9ef51531b7e60aa288ed934a90",
+  "cases": [
+    {
+      "id": "all-supported",
+      "platform": "whatsapp",
+      "content": "El armario de la sala ficticia 1 contiene un mapa. El armario de la sala ficticia 2 contiene un mapa. El armario de la sala ficticia 3 contiene un mapa. El armario de la sala ficticia 4 contiene un mapa.",
+      "claims": [
+        {
+          "id": "claim-1",
+          "originalText": "El armario de la sala ficticia 1 contiene un mapa.",
+          "status": "SUPPORTED",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-2",
+          "originalText": "El armario de la sala ficticia 2 contiene un mapa.",
+          "status": "SUPPORTED",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-3",
+          "originalText": "El armario de la sala ficticia 3 contiene un mapa.",
+          "status": "SUPPORTED",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-4",
+          "originalText": "El armario de la sala ficticia 4 contiene un mapa.",
+          "status": "SUPPORTED",
+          "unsupportedReason": null
+        }
+      ],
+      "expected": {
+        "totalClaims": 4,
+        "evaluatedClaims": 4,
+        "supported": 4,
+        "partial": 0,
+        "unsupported": 0,
+        "insufficientEvidence": 0,
+        "unsupportedPercentage": 0,
+        "coveragePercentage": 100
+      }
+    },
+    {
+      "id": "all-unsupported",
+      "platform": "instagram",
+      "content": "El armario de la sala ficticia 1 está vacío. El armario de la sala ficticia 2 está vacío. El armario de la sala ficticia 3 está vacío. El armario de la sala ficticia 4 está vacío.",
+      "claims": [
+        {
+          "id": "claim-1",
+          "originalText": "El armario de la sala ficticia 1 está vacío.",
+          "status": "UNSUPPORTED",
+          "unsupportedReason": "contradicted"
+        },
+        {
+          "id": "claim-2",
+          "originalText": "El armario de la sala ficticia 2 está vacío.",
+          "status": "UNSUPPORTED",
+          "unsupportedReason": "contradicted"
+        },
+        {
+          "id": "claim-3",
+          "originalText": "El armario de la sala ficticia 3 está vacío.",
+          "status": "UNSUPPORTED",
+          "unsupportedReason": "contradicted"
+        },
+        {
+          "id": "claim-4",
+          "originalText": "El armario de la sala ficticia 4 está vacío.",
+          "status": "UNSUPPORTED",
+          "unsupportedReason": "contradicted"
+        }
+      ],
+      "expected": {
+        "totalClaims": 4,
+        "evaluatedClaims": 4,
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 4,
+        "insufficientEvidence": 0,
+        "unsupportedPercentage": 100,
+        "coveragePercentage": 100
+      }
+    },
+    {
+      "id": "all-insufficient",
+      "platform": "tiktok",
+      "content": "El mapa de la sala ficticia 1 se imprimió en junio. El mapa de la sala ficticia 2 se imprimió en junio. El mapa de la sala ficticia 3 se imprimió en junio. El mapa de la sala ficticia 4 se imprimió en junio.",
+      "claims": [
+        {
+          "id": "claim-1",
+          "originalText": "El mapa de la sala ficticia 1 se imprimió en junio.",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-2",
+          "originalText": "El mapa de la sala ficticia 2 se imprimió en junio.",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-3",
+          "originalText": "El mapa de la sala ficticia 3 se imprimió en junio.",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-4",
+          "originalText": "El mapa de la sala ficticia 4 se imprimió en junio.",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "unsupportedReason": null
+        }
+      ],
+      "expected": {
+        "totalClaims": 4,
+        "evaluatedClaims": 0,
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 0,
+        "insufficientEvidence": 4,
+        "unsupportedPercentage": null,
+        "coveragePercentage": 0
+      }
+    },
+    {
+      "id": "no-evaluable-claims",
+      "platform": "whatsapp",
+      "content": "¡Qué bonita biblioteca imaginaria!",
+      "claims": [],
+      "expected": {
+        "totalClaims": 0,
+        "evaluatedClaims": 0,
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 0,
+        "insufficientEvidence": 0,
+        "unsupportedPercentage": null,
+        "coveragePercentage": null
+      }
+    },
+    {
+      "id": "mixed",
+      "platform": "tiktok",
+      "content": "El armario de la sala ficticia 1 contiene un mapa. El armario de la sala ficticia 2 contiene un mapa. El armario de la sala ficticia 3 contiene un mapa. El armario de la sala ficticia 4 abre por la tarde. El armario de la sala ficticia 5 está vacío. El armario de la sala ficticia 6 está vacío. El armario de la sala ficticia 7 está vacío. El armario de la sala ficticia 8 está vacío. El mapa de la sala ficticia 9 se imprimió en junio. El mapa de la sala ficticia 10 se imprimió en junio.",
+      "claims": [
+        {
+          "id": "claim-1",
+          "originalText": "El armario de la sala ficticia 1 contiene un mapa.",
+          "status": "SUPPORTED",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-2",
+          "originalText": "El armario de la sala ficticia 2 contiene un mapa.",
+          "status": "SUPPORTED",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-3",
+          "originalText": "El armario de la sala ficticia 3 contiene un mapa.",
+          "status": "SUPPORTED",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-4",
+          "originalText": "El armario de la sala ficticia 4 abre por la tarde.",
+          "status": "PARTIAL",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-5",
+          "originalText": "El armario de la sala ficticia 5 está vacío.",
+          "status": "UNSUPPORTED",
+          "unsupportedReason": "contradicted"
+        },
+        {
+          "id": "claim-6",
+          "originalText": "El armario de la sala ficticia 6 está vacío.",
+          "status": "UNSUPPORTED",
+          "unsupportedReason": "contradicted"
+        },
+        {
+          "id": "claim-7",
+          "originalText": "El armario de la sala ficticia 7 está vacío.",
+          "status": "UNSUPPORTED",
+          "unsupportedReason": "contradicted"
+        },
+        {
+          "id": "claim-8",
+          "originalText": "El armario de la sala ficticia 8 está vacío.",
+          "status": "UNSUPPORTED",
+          "unsupportedReason": "contradicted"
+        },
+        {
+          "id": "claim-9",
+          "originalText": "El mapa de la sala ficticia 9 se imprimió en junio.",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-10",
+          "originalText": "El mapa de la sala ficticia 10 se imprimió en junio.",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "unsupportedReason": null
+        }
+      ],
+      "expected": {
+        "totalClaims": 10,
+        "evaluatedClaims": 8,
+        "supported": 3,
+        "partial": 1,
+        "unsupported": 4,
+        "insufficientEvidence": 2,
+        "unsupportedPercentage": 50,
+        "coveragePercentage": 80
+      }
+    },
+    {
+      "id": "zero-unsupported-with-abstention",
+      "platform": "instagram",
+      "content": "El armario de la sala ficticia 1 abre por la tarde. El armario de la sala ficticia 2 abre por la tarde. El armario de la sala ficticia 3 abre por la tarde. El mapa de la sala ficticia 4 se imprimió en junio.",
+      "claims": [
+        {
+          "id": "claim-1",
+          "originalText": "El armario de la sala ficticia 1 abre por la tarde.",
+          "status": "PARTIAL",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-2",
+          "originalText": "El armario de la sala ficticia 2 abre por la tarde.",
+          "status": "PARTIAL",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-3",
+          "originalText": "El armario de la sala ficticia 3 abre por la tarde.",
+          "status": "PARTIAL",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-4",
+          "originalText": "El mapa de la sala ficticia 4 se imprimió en junio.",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "unsupportedReason": null
+        }
+      ],
+      "expected": {
+        "totalClaims": 4,
+        "evaluatedClaims": 3,
+        "supported": 0,
+        "partial": 3,
+        "unsupported": 0,
+        "insufficientEvidence": 1,
+        "unsupportedPercentage": 0,
+        "coveragePercentage": 75
+      }
+    },
+    {
+      "id": "low-coverage",
+      "platform": "tiktok",
+      "content": "El armario de la sala ficticia 1 contiene un mapa. El armario de la sala ficticia 2 está vacío. El mapa de la sala ficticia 3 se imprimió en junio. El mapa de la sala ficticia 4 se imprimió en junio. El mapa de la sala ficticia 5 se imprimió en junio. El mapa de la sala ficticia 6 se imprimió en junio. El mapa de la sala ficticia 7 se imprimió en junio. El mapa de la sala ficticia 8 se imprimió en junio. El mapa de la sala ficticia 9 se imprimió en junio. El mapa de la sala ficticia 10 se imprimió en junio.",
+      "claims": [
+        {
+          "id": "claim-1",
+          "originalText": "El armario de la sala ficticia 1 contiene un mapa.",
+          "status": "SUPPORTED",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-2",
+          "originalText": "El armario de la sala ficticia 2 está vacío.",
+          "status": "UNSUPPORTED",
+          "unsupportedReason": "contradicted"
+        },
+        {
+          "id": "claim-3",
+          "originalText": "El mapa de la sala ficticia 3 se imprimió en junio.",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-4",
+          "originalText": "El mapa de la sala ficticia 4 se imprimió en junio.",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-5",
+          "originalText": "El mapa de la sala ficticia 5 se imprimió en junio.",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-6",
+          "originalText": "El mapa de la sala ficticia 6 se imprimió en junio.",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-7",
+          "originalText": "El mapa de la sala ficticia 7 se imprimió en junio.",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-8",
+          "originalText": "El mapa de la sala ficticia 8 se imprimió en junio.",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-9",
+          "originalText": "El mapa de la sala ficticia 9 se imprimió en junio.",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-10",
+          "originalText": "El mapa de la sala ficticia 10 se imprimió en junio.",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "unsupportedReason": null
+        }
+      ],
+      "expected": {
+        "totalClaims": 10,
+        "evaluatedClaims": 2,
+        "supported": 1,
+        "partial": 0,
+        "unsupported": 1,
+        "insufficientEvidence": 8,
+        "unsupportedPercentage": 50,
+        "coveragePercentage": 20
+      }
+    },
+    {
+      "id": "all-partial",
+      "platform": "whatsapp",
+      "content": "El armario de la sala ficticia 1 abre por la tarde. El armario de la sala ficticia 2 abre por la tarde. El armario de la sala ficticia 3 abre por la tarde.",
+      "claims": [
+        {
+          "id": "claim-1",
+          "originalText": "El armario de la sala ficticia 1 abre por la tarde.",
+          "status": "PARTIAL",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-2",
+          "originalText": "El armario de la sala ficticia 2 abre por la tarde.",
+          "status": "PARTIAL",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-3",
+          "originalText": "El armario de la sala ficticia 3 abre por la tarde.",
+          "status": "PARTIAL",
+          "unsupportedReason": null
+        }
+      ],
+      "expected": {
+        "totalClaims": 3,
+        "evaluatedClaims": 3,
+        "supported": 0,
+        "partial": 3,
+        "unsupported": 0,
+        "insufficientEvidence": 0,
+        "unsupportedPercentage": 0,
+        "coveragePercentage": 100
+      }
+    },
+    {
+      "id": "fractional",
+      "platform": "instagram",
+      "content": "El armario de la sala ficticia 1 contiene un mapa. El armario de la sala ficticia 2 abre por la tarde. El armario de la sala ficticia 3 está vacío. El mapa de la sala ficticia 4 se imprimió en junio. El mapa de la sala ficticia 5 se imprimió en junio. El mapa de la sala ficticia 6 se imprimió en junio. El mapa de la sala ficticia 7 se imprimió en junio.",
+      "claims": [
+        {
+          "id": "claim-1",
+          "originalText": "El armario de la sala ficticia 1 contiene un mapa.",
+          "status": "SUPPORTED",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-2",
+          "originalText": "El armario de la sala ficticia 2 abre por la tarde.",
+          "status": "PARTIAL",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-3",
+          "originalText": "El armario de la sala ficticia 3 está vacío.",
+          "status": "UNSUPPORTED",
+          "unsupportedReason": "contradicted"
+        },
+        {
+          "id": "claim-4",
+          "originalText": "El mapa de la sala ficticia 4 se imprimió en junio.",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-5",
+          "originalText": "El mapa de la sala ficticia 5 se imprimió en junio.",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-6",
+          "originalText": "El mapa de la sala ficticia 6 se imprimió en junio.",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "unsupportedReason": null
+        },
+        {
+          "id": "claim-7",
+          "originalText": "El mapa de la sala ficticia 7 se imprimió en junio.",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "unsupportedReason": null
+        }
+      ],
+      "expected": {
+        "totalClaims": 7,
+        "evaluatedClaims": 3,
+        "supported": 1,
+        "partial": 1,
+        "unsupported": 1,
+        "insufficientEvidence": 4,
+        "unsupportedPercentage": 33.333333333333336,
+        "coveragePercentage": 42.857142857142854
+      }
+    }
+  ]
+}

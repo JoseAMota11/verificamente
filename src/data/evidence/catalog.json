@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "who-anxiety",
+      "title": "Trastornos de ansiedad",
+      "organization": "Organización Mundial de la Salud",
+      "kind": "health-agency-fact-sheet",
+      "url": "https://www.who.int/es/news-room/fact-sheets/detail/anxiety-disorders/",
+      "publishedAt": "2026-09-15",
+      "accessedAt": "2026-12-08",
+      "verificationStatus": "verified",
+      "relevantSection": "Panorama general; Síntomas y características; Causas que influyen y prevención; Diagnóstico y tratamiento",
+      "limitations": "Ficha de alcance mundial sobre varios trastornos. No establece criterios para diagnosticar a una persona ni estima resultados en estudiantes del INTEC."
+    },
+    {
+      "id": "who-depression",
+      "title": "Trastorno depresivo (depresión)",
+      "organization": "Organización Mundial de la Salud",
+      "kind": "health-agency-fact-sheet",
+      "url": "https://www.who.int/es/news-room/fact-sheets/detail/depression",
+      "publishedAt": "2026-09-11",
+      "accessedAt": "2026-12-08",
+      "verificationStatus": "verified",
+      "relevantSection": "Síntomas y tipologías; Causas concomitantes y prevención; Diagnóstico y tratamiento",
+      "limitations": "Ficha mundial. Describe patrones generales sin sustituir la evaluación individual."
+    },
+    {
+      "id": "nimh-depression",
+      "title": "Depression",
+      "organization": "National Institute of Mental Health",
+      "kind": "health-agency-publication",
+      "url": "https://www.nimh.nih.gov/health/publications/depression",
+      "publishedAt": null,
+      "accessedAt": "2026-12-08",
+      "verificationStatus": "verified",
+      "relevantSection": "How is depression diagnosed?",
+      "limitations": "Folleto informativo de EE. UU. (NIH Publication No. 24-MH-8079, revisado en 2024; sin día ni mes en la página consultada). La sección no aporta estimaciones locales ni reemplaza la evaluación profesional."
+    },
+    {
+      "id": "medlineplus-evaluating-health",
+      "title": "Evaluación de información sobre la salud",
+      "organization": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+      "kind": "health-literacy-guidance",
+      "url": "https://medlineplus.gov/spanish/evaluatinghealthinformation.html",
+      "publishedAt": "2024-10-10",
+      "accessedAt": "2026-12-08",
+      "verificationStatus": "verified",
+      "relevantSection": "¿Cómo puedo evaluar la información de salud en internet?; ¿Cómo puedo evaluar la información de salud en las redes sociales?",
+      "limitations": "Orientación general sobre evaluación de fuentes. No es evidencia clínica ni mide la precisión de publicaciones o el efecto de estas prácticas en el INTEC."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "anxiety-occasional",
+      "topic": "anxiety",
+      "category": "everyday-versus-disorder",
+      "statement": "Sentir ansiedad de forma ocasional no basta para afirmar que existe un trastorno de ansiedad.",
+      "explanation": "La ficha diferencia la experiencia ocasional del miedo o la preocupación excesivos y difíciles de manejar que suelen aparecer en estos trastornos.",
+      "limitations": "La distinción general no permite confirmar ni descartar un trastorno en una persona.",
+      "sourceIds": [
+        "who-anxiety"
+      ],
+      "relevantSection": "Panorama general",
+      "reviewStatus": "draft",
+      "reviewedAt": null,
+      "reviewRef": null,
+      "reviewDigest": null
+    },
+    {
+      "id": "anxiety-functioning",
+      "topic": "anxiety",
+      "category": "functioning",
+      "statement": "Los trastornos de ansiedad pueden interferir con las actividades cotidianas.",
+      "explanation": "La interferencia puede aparecer en la vida familiar, social, escolar o laboral.",
+      "limitations": "Una dificultad académica aislada admite otras explicaciones.",
+      "sourceIds": [
+        "who-anxiety"
+      ],
+      "relevantSection": "Panorama general",
+      "reviewStatus": "draft",
+      "reviewedAt": null,
+      "reviewRef": null,
+      "reviewDigest": null
+    },
+    {
+      "id": "anxiety-physical",
+      "topic": "anxiety",
+      "category": "symptom-context",
+      "statement": "Los trastornos de ansiedad pueden incluir manifestaciones físicas como palpitaciones.",
+      "explanation": "La descripción de la OMS incluye manifestaciones físicas además del miedo o la preocupación excesivos.",
+      "limitations": "Las palpitaciones por sí solas no identifican su causa.",
+      "sourceIds": [
+        "who-anxiety"
+      ],
+      "relevantSection": "Síntomas y características",
+      "reviewStatus": "draft",
+      "reviewedAt": null,
+      "reviewRef": null,
+      "reviewDigest": null
+    },
+    {
+      "id": "anxiety-risk",
+      "topic": "anxiety",
+      "category": "risk-factors",
+      "statement": "Las experiencias adversas pueden aumentar el riesgo de presentar un trastorno de ansiedad.",
+      "explanation": "La OMS sitúa ese riesgo dentro de una interacción de factores sociales, psicológicos y biológicos.",
+      "limitations": "La asociación no predice qué le ocurrirá a una persona.",
+      "sourceIds": [
+        "who-anxiety"
+      ],
+      "relevantSection": "Causas que influyen y prevención",
+      "reviewStatus": "draft",
+      "reviewedAt": null,
+      "reviewRef": null,
+      "reviewDigest": null
+    },
+    {
+      "id": "anxiety-cbt",
+      "topic": "anxiety",
+      "category": "treatment-evidence",
+      "statement": "Las intervenciones basadas en la terapia cognitivo-conductual tienen respaldo para tratar diversos trastornos de ansiedad.",
+      "explanation": "La OMS incluye estas intervenciones entre las que cuentan con mayor respaldo para distintos trastornos de ansiedad.",
+      "limitations": "La ficha no garantiza una respuesta individual ni indica qué intervención corresponde a una persona.",
+      "sourceIds": [
+        "who-anxiety"
+      ],
+      "relevantSection": "Diagnóstico y tratamiento",
+      "reviewStatus": "draft",
+      "reviewedAt": null,
+      "reviewRef": null,
+      "reviewDigest": null
+    },
+    {
+      "id": "anxiety-avoidance",
+      "topic": "anxiety",
+      "category": "symptom-context",
+      "statement": "En los trastornos de ansiedad puede haber evitación de situaciones que provocan ansiedad.",
+      "explanation": "La ficha describe la evitación como un patrón posible y da ejemplos en varios tipos de trastorno.",
+      "limitations": "Evitar una situación aislada tiene múltiples explicaciones.",
+      "sourceIds": [
+        "who-anxiety"
+      ],
+      "relevantSection": "Síntomas y características",
+      "reviewStatus": "draft",
+      "reviewedAt": null,
+      "reviewRef": null,
+      "reviewDigest": null
+    },
+    {
+      "id": "depression-persistence",
+      "topic": "depression",
+      "category": "everyday-versus-disorder",
+      "statement": "Un episodio depresivo se distingue de las variaciones habituales del ánimo por un patrón de síntomas persistente.",
+      "explanation": "La OMS describe síntomas que ocupan buena parte de la jornada, en casi todos los días de un periodo de dos semanas o más.",
+      "limitations": "La duración por sí sola no permite confirmar un episodio.",
+      "sourceIds": [
+        "who-depression"
+      ],
+      "relevantSection": "Síntomas y tipologías",
+      "reviewStatus": "draft",
+      "reviewedAt": null,
+      "reviewRef": null,
+      "reviewDigest": null
+    },
+    {
+      "id": "depression-interest",
+      "topic": "depression",
+      "category": "symptom-context",
+      "statement": "La pérdida de interés o disfrute puede ser una manifestación central de un episodio depresivo.",
+      "explanation": "La OMS la identifica como una manifestación central que puede aparecer en lugar del ánimo deprimido.",
+      "limitations": "El desinterés aislado por una actividad no establece un diagnóstico.",
+      "sourceIds": [
+        "who-depression"
+      ],
+      "relevantSection": "Síntomas y tipologías",
+      "reviewStatus": "draft",
+      "reviewedAt": null,
+      "reviewRef": null,
+      "reviewDigest": null
+    },
+    {
+      "id": "depression-functioning",
+      "topic": "depression",
+      "category": "functioning",
+      "statement": "La depresión puede interferir con el funcionamiento cotidiano.",
+      "explanation": "La OMS menciona dificultades en el hogar, la comunidad, el trabajo y la escuela.",
+      "limitations": "La repercusión y la intensidad varían entre personas y episodios.",
+      "sourceIds": [
+        "who-depression"
+      ],
+      "relevantSection": "Síntomas y tipologías",
+      "reviewStatus": "draft",
+      "reviewedAt": null,
+      "reviewRef": null,
+      "reviewDigest": null
+    },
+    {
+      "id": "depression-risk",
+      "topic": "depression",
+      "category": "risk-factors",
+      "statement": "Las circunstancias vitales adversas pueden aumentar el riesgo de depresión.",
+      "explanation": "La OMS describe una combinación de factores sociales, psicológicos y biológicos y relaciona las experiencias adversas con mayor riesgo.",
+      "limitations": "La asociación no determina un diagnóstico ni demuestra una causa individual.",
+      "sourceIds": [
+        "who-depression"
+      ],
+      "relevantSection": "Causas concomitantes y prevención",
+      "reviewStatus": "draft",
+      "reviewedAt": null,
+      "reviewRef": null,
+      "reviewDigest": null
+    },
+    {
+      "id": "depression-psychological-treatment",
+      "topic": "depression",
+      "category": "treatment-evidence",
+      "statement": "Existen tratamientos psicológicos eficaces para la depresión.",
+      "explanation": "La OMS los describe como una opción de primera línea y contempla combinarlos con medicación en ciertos casos.",
+      "limitations": "La eficacia general no determina qué atención corresponde a una persona.",
+      "sourceIds": [
+        "who-depression"
+      ],
+      "relevantSection": "Diagnóstico y tratamiento",
+      "reviewStatus": "draft",
+      "reviewedAt": null,
+      "reviewRef": null,
+      "reviewDigest": null
+    },
+    {
+      "id": "depression-severity",
+      "topic": "depression",
+      "category": "symptom-context",
+      "statement": "La repercusión en la vida diaria es uno de los factores considerados al valorar la gravedad de un episodio depresivo.",
+      "explanation": "La ficha distingue grados de gravedad teniendo en cuenta también la cantidad y la intensidad de los síntomas.",
+      "limitations": "Un solo dato sobre funcionamiento no establece la gravedad.",
+      "sourceIds": [
+        "who-depression"
+      ],
+      "relevantSection": "Síntomas y tipologías",
+      "reviewStatus": "draft",
+      "reviewedAt": null,
+      "reviewRef": null,
+      "reviewDigest": null
+    },
+    {
+      "id": "self-diagnosis-alternative-causes",
+      "topic": "self-diagnosis",
+      "category": "limits",
+      "statement": "Atribuirse depresión solo por reconocer síntomas puede pasar por alto otras explicaciones.",
+      "explanation": "El NIMH describe problemas médicos y medicamentos que pueden producir síntomas similares, y explica cómo una evaluación profesional puede explorar esas posibilidades.",
+      "limitations": "La fuente justifica este límite de interpretación. No cuantifica errores causados por publicaciones en redes.",
+      "sourceIds": [
+        "nimh-depression"
+      ],
+      "relevantSection": "How is depression diagnosed?",
+      "reviewStatus": "draft",
+      "reviewedAt": null,
+      "reviewRef": null,
+      "reviewDigest": null
+    },
+    {
+      "id": "self-diagnosis-duration-context",
+      "topic": "self-diagnosis",
+      "category": "limits",
+      "statement": "Reconocer una experiencia descrita en una publicación no aporta todo el contexto que se considera en una evaluación de depresión.",
+      "explanation": "El NIMH describe una entrevista en la que se exploran el inicio, la frecuencia, la duración y el efecto de los síntomas sobre las actividades cotidianas.",
+      "limitations": "Este alcance corresponde a la evaluación de depresión. No mide el efecto de las publicaciones sobre la búsqueda de ayuda.",
+      "sourceIds": [
+        "nimh-depression"
+      ],
+      "relevantSection": "How is depression diagnosed?",
+      "reviewStatus": "draft",
+      "reviewedAt": null,
+      "reviewRef": null,
+      "reviewDigest": null
+    },
+    {
+      "id": "literacy-provenance",
+      "topic": "social-media-literacy",
+      "category": "provenance",
+      "statement": "Al evaluar una publicación de salud conviene identificar de dónde proviene la información.",
+      "explanation": "MedlinePlus sugiere preguntar por el origen de lo publicado incluso si la publicación fue compartida por una persona conocida.",
+      "limitations": "Identificar la procedencia no verifica por sí solo la afirmación clínica.",
+      "sourceIds": [
+        "medlineplus-evaluating-health"
+      ],
+      "relevantSection": "¿Cómo puedo evaluar la información de salud en las redes sociales?",
+      "reviewStatus": "draft",
+      "reviewedAt": null,
+      "reviewRef": null,
+      "reviewDigest": null
+    },
+    {
+      "id": "literacy-purpose",
+      "topic": "social-media-literacy",
+      "category": "funding",
+      "statement": "El propósito de la publicación y quién la financia son datos pertinentes al evaluar información de salud en redes.",
+      "explanation": "MedlinePlus recomienda considerar por qué se publicó y quién la financia.",
+      "limitations": "Un interés comercial no demuestra que una afirmación sea falsa.",
+      "sourceIds": [
+        "medlineplus-evaluating-health"
+      ],
+      "relevantSection": "¿Cómo puedo evaluar la información de salud en las redes sociales?",
+      "reviewStatus": "draft",
+      "reviewedAt": null,
+      "reviewRef": null,
+      "reviewDigest": null
+    },
+    {
+      "id": "literacy-references",
+      "topic": "social-media-literacy",
+      "category": "traceability",
+      "statement": "Las referencias y la fecha ayudan a evaluar información de salud publicada en internet.",
+      "explanation": "MedlinePlus propone buscar el respaldo de la información y cuándo se redactó o revisó.",
+      "limitations": "Una cita o fecha reciente no demuestra que la fuente respalde la afirmación concreta.",
+      "sourceIds": [
+        "medlineplus-evaluating-health"
+      ],
+      "relevantSection": "¿Cómo puedo evaluar la información de salud en internet?",
+      "reviewStatus": "draft",
+      "reviewedAt": null,
+      "reviewRef": null,
+      "reviewDigest": null
+    },
+    {
+      "id": "literacy-uncertain-sharing",
+      "topic": "social-media-literacy",
+      "category": "sharing",
+      "statement": "Si no se ha aclarado la fiabilidad de una publicación de salud en redes, MedlinePlus recomienda no compartirla.",
+      "explanation": "La recomendación se aplica cuando aún hay dudas sobre la fiabilidad del contenido.",
+      "limitations": "Es una recomendación de alfabetización digital. No clasifica la publicación como falsa.",
+      "sourceIds": [
+        "medlineplus-evaluating-health"
+      ],
+      "relevantSection": "¿Cómo puedo evaluar la información de salud en las redes sociales?",
+      "reviewStatus": "draft",
+      "reviewedAt": null,
+      "reviewRef": null,
+      "reviewDigest": null
+    }
+  ]
+}
