@@ -634,3 +634,37 @@ Node 26.14.0 and npm 11.21.3. Full checks ran in demo mode. The isolated product
 | Live provider comparison | BLOCKED. Automatic approval review rejected network execution. |
 
 **Independent review requested through the owner handoff.** AGY should review the differential from `79c84bea` under [AUDIT_STANDARD.md](AUDIT_STANDARD.md), [QA_PLAN.md](QA_PLAN.md) and the [E03 gate](IMPLEMENTATION_PLAN.md#e03--verification-engine). Review the block reason tests and the verified production boundaries. Live comparison and the final provider decision remain pending.
+
+#### Live evaluation completion after direct owner authorization
+
+The owner explicitly authorized the same one-shot run in chat, and automatic review granted network execution. The original runner reached its normal exit (0) with **16/16 generation attempts**, eight per model, and no early-stop condition. Fifteen responses finished with HTTP 200 and `STOP`. Gemini 3.5 returned one HTTP 503 (case 6), which counted against the budget and was not retried. No safety blocks, timeouts, quota, credential, billing or privacy guard failures were observed. Standard generation on the owner-confirmed Free tier implies USD 0 for this run. No invoice was inspected.
+
+| Measure | Gemini 3.1 Flash-Lite | Gemini 3.5 Flash-Lite |
+|---|---:|---:|
+| Attempts / structured completions / canonical schema passes | 8 / 8 / 8 | 8 / 7 / 7 |
+| Exact UTF-16 spans / proposed | 0/9 | 1/8 |
+| Literal references / proposed | 6/7 | 5/6 |
+| Relevant references by the fixture oracle / proposed | 6/7 | 5/6 |
+| Correct proposal-level abstentions in cases 4 and 8 | 2/2 | 2/2 |
+| Application results passing extraction, classification and expected score | 1/8 | 2/8 |
+| Deterministic score and coverage reconciliations on accepted results | 1/1 | 2/2 |
+| Median request latency, all attempts | 0.944 s | 3.116 s |
+| Request latency range, all attempts | 0.637–17.616 s | 0.972–7.412 s |
+| Reported input / output tokens | 4,933 / 858 across 8 responses | 4,310 / 737 across 7 responses |
+| Thinking token metadata | N/A | N/A |
+| Literal duplicates and overlaps in schema-valid proposals | 0 observed | 0 observed |
+
+| Case | Gemini 3.1 Flash-Lite | Gemini 3.5 Flash-Lite |
+|---|---|---|
+| 1. Support | Span rejected; citation passed | Span rejected; citation passed |
+| 2. Contradiction | Span rejected; citation passed | Span rejected; citation passed |
+| 3. Partial | Span and evidence excerpt failed | Span and evidence excerpt failed |
+| 4. Abstention | Correct proposal-level abstention; span rejected | Accepted; abstention, N/A unsupported and 0% coverage |
+| 5. No claim | Accepted; empty extraction and both metrics N/A | Accepted; empty extraction and both metrics N/A |
+| 6. Refuted quotation | Single proposal with relevant citation; span rejected | HTTP 503; semantic metrics N/A |
+| 7. Unicode | Span rejected; citation passed | Span rejected; citation passed |
+| 8. Mixed repeat | Three proposals, no overlap or literal repeat, correct abstention; spans rejected | Three proposals, no overlap or literal repeat, correct abstention; spans rejected |
+
+No provider schema incompatibility was observed. Invalid model offsets triggered application validation, and both case 3 responses also failed the exact excerpt and relevance checks. Rejected responses produced no accepted extraction, classification or score. No fixture ambiguity was identified by the recorded checks. No raw responses, prompts or credentials were persisted. No production path or acceptance check changed.
+
+**Recommendation after the live run.** Neither model qualifies for production activation. Gemini 3.5 accepted one more case and generated the only exact proposed span. Gemini 3.1 completed one more response and had a lower median latency. Both failed every claim-bearing case except Gemini 3.5 in case 4. Keep OBS-E03-01 open. The weak evidence excerpts in case 3 warrant follow-up, and the sample provides limited evidence about overlap and semantic relevance. B02, B03 and B05 remain open. The owner retains provider selection and the separate decisions about OpenAI removal and offline transcription.
