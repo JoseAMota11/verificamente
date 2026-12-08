@@ -147,6 +147,16 @@ type AnalyzeError = { status: "error"; code: string; message: string };
 
 Zero relevant claims is HTTP 200 with empty claims and null percentages; not an error and not proof of reliability. A nonempty all-insufficient result has null unsupported percentage and 0% coverage. For over-limit extracted claims, refuse complete-score output rather than silently dropping claims. Validate exact supporting spans, duplicates, status/evidence consistency and complete response schema. Do not use untrusted generated URLs; resolve `sources` server-side by catalog IDs. Render all user/model content as plain text, not raw HTML.
 
+### Deterministic claim spans
+
+The owner authorized this refinement after the [controlled Gemini evaluation](PROJECT_STATUS.md#live-evaluation-completion-after-direct-owner-authorization). Both adapters use a shared strict proposal schema. The provider supplies a verbatim `originalText` quotation and the existing classification and evidence fields. Provider-supplied position fields are outside the schema and cause rejection.
+
+The server analyzes the original decoded text field, preserving its whitespace and Unicode composition. Demo fixture comparison retains its existing outer-whitespace trim. The server requires well-formed source text and nonblank, well-formed quotations. It finds exactly one literal occurrence of each quotation, counting overlapping occurrences when checking uniqueness. The server computes zero-based UTF-16 start and exclusive end offsets, confirms the slice against the exact quotation, and retains the trusted internal position and `claim-<start>-<end>` ID format.
+
+A provider may include exact wording that preserves the claim's meaning and distinguishes its context. A missing or ambiguous match fails the entire proposal with the existing provider error. The server does not select an arbitrary occurrence, match normalized or paraphrased text, or discard claims to return a partial score. It sorts by source position and rejects distinct intersecting spans. Identical proposals at one span and other matching literal deduplication keys retain the earliest verified ID only when their assessments agree. The existing normalization for deduplication applies only after exact localization. The maximum remains 20 distinct claims.
+
+For evidence, a nonblank, well-formed excerpt must occur literally in the statement of the identified approved, same-topic criterion. The criterion ID identifies the parent statement, so excerpt positions and occurrence uniqueness add no provenance for this contract. A literal excerpt check establishes textual integrity. Scientific relevance, entailment and claim atomicity still require separate validation under the evidence methodology and OBS-E03-01.
+
 ## 5. Modes and evidence
 
 | Mode | Behavior |

@@ -63,12 +63,13 @@ describe("authoritative request validation", () => {
       .toMatchObject({ ok: false, error: { code: "INVALID_INPUT" } });
   });
 
-  it.each(["tiktok", "instagram", "whatsapp"])("allows manual text for %s", (platform) => {
+  it.each(["tiktok", "instagram", "whatsapp"])("preserves the supplied manual text for %s", (platform) => {
     expect(validateAnalyzeRequest({ platform, inputType: "text", content: "  Un texto.  " }))
-      .toEqual({ ok: true, request: { platform, inputType: "text", content: "Un texto." } });
+      .toEqual({ ok: true, request: { platform, inputType: "text", content: "  Un texto.  " } });
   });
 
   it.each([null, [], { platform: "whatsapp", inputType: "text", content: 1 },
+    { platform: "whatsapp", inputType: "text", content: "Texto \ud83d" },
     { platform: "tiktok", inputType: "example", exampleId: "../local" },
     { platform: "tiktok", inputType: "example", exampleId: "known", content: "extra" },
     { platform: "tiktok", inputType: "example", exampleId: "known", mode: "ai" },

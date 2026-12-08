@@ -210,13 +210,13 @@ it("serves the production demo with no provider credentials", async () => {
 it("assembles the controlled result from exact spans and trusted evidence, computing scores on the server", async () => {
   authorizeMockEvidence();
   const undecidable = "El estante verde tiene una caja.";
-  const content = `${blue.statement} ${undecidable}`;
+  const content = `  ${blue.statement} ${undecidable}  `;
   sdk.create.mockResolvedValue(output([{
-    start: 0, end: blue.statement.length, originalText: blue.statement,
+    originalText: blue.statement,
     topic: blue.topic, status: "SUPPORTED", explanation: "substantiated",
     evidence: [{ criterionId: blue.id, excerpt: blue.statement }],
   }, {
-    start: content.indexOf(undecidable), end: content.length, originalText: undecidable,
+    originalText: undecidable,
     topic: blue.topic, status: "INSUFFICIENT_EVIDENCE", explanation: "no_applicable_evidence", evidence: [],
   }]));
   const response = await controlled(request({ ...text, platform: "instagram", content }));
@@ -231,11 +231,27 @@ it("assembles the controlled result from exact spans and trusted evidence, compu
     },
     sources: [{ id: source.id, url: source.url, title: source.title, organization: source.organization }],
     claims: [
-      expect.objectContaining({ originalText: blue.statement, evidenceIds: [source.id] }),
-      expect.objectContaining({ originalText: undecidable, evidenceIds: [] }),
+      expect.objectContaining({
+        id: `claim-2-${2 + blue.statement.length}`, originalText: blue.statement, evidenceIds: [source.id],
+      }),
+      expect.objectContaining({
+        id: `claim-${3 + blue.statement.length}-${content.length - 2}`, originalText: undecidable, evidenceIds: [],
+      }),
     ],
   });
-  expect(sdk.create).toHaveBeenCalledWith(expect.objectContaining({ store: false }), expect.anything());
+  expect(sdk.create).toHaveBeenCalledWith(expect.objectContaining({
+    store: false, input: [{ role: "user", content: JSON.stringify({ content }) }],
+  }), expect.anything());
+});
+
+it("rejects legacy OpenAI offsets even when the quotation is exact", async () => {
+  authorizeMockEvidence();
+  sdk.create.mockResolvedValue(output([{
+    originalText: blue.statement, start: 1, end: 2,
+    topic: blue.topic, status: "SUPPORTED", explanation: "substantiated",
+    evidence: [{ criterionId: blue.id, excerpt: blue.statement }],
+  }]));
+  await expectError(await controlled(request({ ...text, content: blue.statement })), 502, "PROVIDER_ERROR");
 });
 
 it("returns completed null percentages for zero claims and refuses a claim-limit result", async () => {

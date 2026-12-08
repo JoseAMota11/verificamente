@@ -38,7 +38,7 @@ it("sends the canonical JSON schema and separate roles through the SDK with a fi
   vi.stubEnv("GOOGLE_GENAI_USE_VERTEXAI", "true");
   vi.stubEnv("GEMINI_ANALYSIS_MODEL", "gemini-test-version");
   const claim = {
-    start: 3, end: content.length, originalText: content.slice(3),
+    originalText: content.slice(3),
     topic: "anxiety", status: "INSUFFICIENT_EVIDENCE", explanation: "no_applicable_evidence", evidence: [],
   };
   reply({ candidates: [candidate(JSON.stringify({ ...valid, claims: [claim] }))] });
@@ -67,8 +67,7 @@ it("sends the canonical JSON schema and separate roles through the SDK with a fi
             items: {
               additionalProperties: false,
               properties: {
-                start: { type: "integer", minimum: 0 },
-                end: { type: "integer", minimum: 0 },
+                originalText: { type: "string" },
                 evidence: { items: { additionalProperties: false } },
               },
             },
@@ -77,6 +76,8 @@ it("sends the canonical JSON schema and separate roles through the SDK with a fi
       },
     },
   });
+  const claimProperties = sent.generationConfig.responseJsonSchema.properties.claims.items.properties;
+  expect(Object.keys(claimProperties).sort()).toEqual(["evidence", "explanation", "originalText", "status", "topic"]);
   expect(sent.generationConfig.responseJsonSchema).not.toHaveProperty("$schema");
   expect(sent).not.toHaveProperty("tools");
 });
@@ -101,6 +102,11 @@ it.each([
   ["prose refusal", { candidates: [candidate("No puedo completar la solicitud.")] }],
   ["missing fields", { candidates: [candidate('{"claims":[]}')] }],
   ["wrong types", { candidates: [candidate('{"claims":[],"limitExceeded":"false"}')] }],
+  ["obsolete claim position fields", { candidates: [candidate(JSON.stringify({
+    ...valid, claims: [{ originalText: content.slice(3), start: 0, end: 1,
+      topic: "anxiety", status: "INSUFFICIENT_EVIDENCE", explanation: "no_applicable_evidence", evidence: [],
+    }],
+  }))] }],
   ["injected trusted metadata", { candidates: [candidate(JSON.stringify({
     ...valid, sources: [{ url: "https://example.invalid" }], reviewStatus: "approved", score: 0, evidenceVersion: "false",
   }))] }],

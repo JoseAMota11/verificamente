@@ -17,14 +17,8 @@ function ref(criterion = blue, excerpt = criterion.statement) {
   return { criterionId: criterion.id, excerpt };
 }
 
-function span(content: string, originalText: string, from = 0) {
-  const start = content.indexOf(originalText, from);
-  if (start < 0) throw new Error("Synthetic text does not contain the test span");
-  return { originalText, start, end: start + originalText.length };
-}
-
 const supported = {
-  ...span(blue.statement, blue.statement), topic: blue.topic, status: "SUPPORTED",
+  originalText: blue.statement, topic: blue.topic, status: "SUPPORTED",
   explanation: "substantiated", evidence: [ref()],
 };
 const insufficient = {
@@ -64,11 +58,11 @@ describe("verification with synthetic approved criteria", () => {
     const unclear = "El estante verde tiene el mismo número de cajas.";
     const content = `📚 ${blue.statement} ${original} ${partial} ${unclear}`;
     reply([
-      { ...insufficient, ...span(content, unclear) },
-      { ...supported, ...span(content, partial), status: "PARTIAL", topic: red.topic,
+      { ...insufficient, originalText: unclear },
+      { ...supported, originalText: partial, status: "PARTIAL", topic: red.topic,
         explanation: "overgeneralized_scope", evidence: [ref(red)] },
-      { ...supported, ...span(content, original), status: "UNSUPPORTED", explanation: "contradicted" },
-      { ...supported, ...span(content, blue.statement) },
+      { ...supported, originalText: original, status: "UNSUPPORTED", explanation: "contradicted" },
+      { ...supported, originalText: blue.statement },
     ]);
     const signal = new AbortController().signal;
     const result = await verifyContent({ content, inputOrigin: "transcript", signal });
@@ -102,6 +96,65 @@ describe("verification with synthetic approved criteria", () => {
     expect(result.summary).toMatchObject({ totalClaims: 0, unsupportedPercentage: null, coveragePercentage: null });
   });
 
+  it("derives exact UTF-16 IDs for adjacent quotations at both ends of the source", async () => {
+    const first = "¿Está aquí? 🧪";
+    const last = "¡Sí, aquí está!";
+    reply([{ ...insufficient, originalText: last }, { ...insufficient, originalText: first }]);
+
+    const result = await verify(first + last);
+    expect(result.claims.map(({ id, originalText }) => [id, originalText])).toEqual([
+      ["claim-0-14", first], ["claim-14-29", last],
+    ]);
+  });
+
+  it.each([
+    ["Caja azul. Caja azul.", "Caja azul."],
+    ["Mito: Caja azul. Confirmado: Caja azul.", "Caja azul."],
+    ["ababa", "aba"],
+  ])("rejects an ambiguous quotation in %s even if another claim is valid", async (content, quotation) => {
+    reply([supported, { ...insufficient, originalText: quotation }]);
+    await expect(verify(`${blue.statement} ${content}`)).rejects.toMatchObject(invalid);
+  });
+
+  it("accepts a uniquely located verbatim quotation with distinguishing context", async () => {
+    const originalText = "Confirmado: Caja azul.";
+    reply([{ ...insufficient, originalText }]);
+    const result = await verify(`Mito: Caja azul. ${originalText}`);
+    expect(result.claims).toMatchObject([{ id: "claim-17-39", originalText }]);
+  });
+
+  it.each([
+    ["La caja azul está abierta.", "caja azul", "azul está"],
+    ["La caja azul está abierta.", "La caja azul", "caja azul"],
+  ])("rejects intersecting distinct spans in %s", async (content, first, second) => {
+    reply([{ ...insufficient, originalText: second }, { ...insufficient, originalText: first }]);
+    await expect(verify(content)).rejects.toMatchObject(invalid);
+  });
+
+  it("does not normalize source text or quotations to obtain a match", async () => {
+    const originalText = "La caja está aquí.";
+    reply([{ ...insufficient, originalText }]);
+    await expect(verify(originalText.normalize("NFD"))).rejects.toMatchObject(invalid);
+  });
+
+  it("rejects ill-formed source text before calling the provider", async () => {
+    await expect(verify(`\ud83d ${blue.statement}`)).rejects.toMatchObject(invalid);
+    expect(provider).not.toHaveBeenCalled();
+  });
+
+  it("requires a well-formed literal evidence excerpt from the identified criterion", async () => {
+    vi.mocked(catalog.loadApprovedEvidence).mockReturnValue({
+      ...projection,
+      criteria: projection.criteria.map((criterion) => criterion.id === blue.id
+        ? { ...criterion, statement: `🧪 ${criterion.statement}` } : criterion),
+    });
+
+    reply([{ ...supported, evidence: [ref(blue, "🧪 El estante azul")] }]);
+    await expect(verify()).resolves.toMatchObject({ sources: [{ id: source.id }] });
+    reply([{ ...supported, evidence: [ref(blue, "\ud83e")] }]);
+    await expect(verify()).rejects.toMatchObject(invalid);
+  });
+
   it("abstains for a claim without applicable evidence and provides no unsupported score", async () => {
     reply([{ ...supported, ...insufficient }]);
     const result = await verify();
@@ -125,15 +178,16 @@ describe("verification with synthetic approved criteria", () => {
   it("deduplicates literal repeats and preserves the earliest IDs regardless of provider ordering", async () => {
     const repeat = "EL  ESTANTE AZUL TIENE CINCO CAJAS.";
     const content = `${blue.statement} ${red.statement} ${repeat}`;
-    const first = { ...supported, ...span(content, blue.statement) };
-    const second = { ...supported, ...span(content, red.statement), topic: red.topic, evidence: [ref(red)] };
-    const duplicate = { ...supported, ...span(content, repeat) };
+    const first = { ...supported, originalText: blue.statement };
+    const second = { ...supported, originalText: red.statement, topic: red.topic, evidence: [ref(red)] };
+    const duplicate = { ...supported, originalText: repeat };
     reply([duplicate, second, first, first]);
     const initial = await verify(content);
     reply([first, second, duplicate]);
     expect(await verify(content)).toEqual(initial);
     expect(initial.claims.map(({ id }) => id)).toEqual([
-      `claim-${first.start}-${first.end}`, `claim-${second.start}-${second.end}`,
+      `claim-0-${blue.statement.length}`,
+      `claim-${blue.statement.length + 1}-${blue.statement.length + 1 + red.statement.length}`,
     ]);
     expect(initial.summary.totalClaims).toBe(2);
   });
@@ -146,7 +200,7 @@ describe("verification with synthetic approved criteria", () => {
   it("accepts 20 distinct claims and rejects over-limit output without truncation", async () => {
     const clauses = Array.from({ length: MAX_CLAIMS + 1 }, (_, index) => `La caja ${index + 1} está vacía.`);
     const content = clauses.join(" ");
-    const proposals = clauses.map((clause) => ({ ...span(content, clause), ...insufficient }));
+    const proposals = clauses.map((originalText) => ({ originalText, ...insufficient }));
     reply(proposals.slice(0, MAX_CLAIMS));
     expect((await verify(clauses.slice(0, MAX_CLAIMS).join(" "))).claims).toHaveLength(MAX_CLAIMS);
     reply(proposals);
@@ -156,9 +210,11 @@ describe("verification with synthetic approved criteria", () => {
   });
 
   it.each([
-    ["negative index", { start: -1 }], ["fractional index", { start: 0.5 }],
-    ["empty range", { end: 0 }], ["past the end", { end: 10_000 }],
-    ["mismatched offset", { start: 1 }], ["paraphrase", { originalText: "Un texto inventado." }],
+    ["removed offsets on a correct quotation", { start: 30, end: 31 }],
+    ["paraphrase", { originalText: "Hay cinco cajas en el estante azul." }],
+    ["fabricated quotation", { originalText: "Un texto inventado." }],
+    ["empty quotation", { originalText: "" }],
+    ["whitespace-only quotation", { originalText: " " }],
     ["unknown status", { status: "TRUE" }], ["unknown topic", { topic: "nutrition" }],
     ["no explanation", { explanation: undefined }], ["blank explanation", { explanation: " " }],
     ["unsupported without a reason", { status: "UNSUPPORTED" }],
@@ -180,7 +236,7 @@ describe("verification with synthetic approved criteria", () => {
   });
 
   it("rejects a split surrogate even when the substring matches", async () => {
-    reply([{ ...insufficient, originalText: "\ud83d", start: 0, end: 1 }]);
+    reply([{ ...insufficient, originalText: "\ud83d" }]);
     await expect(verify(`📚 ${blue.statement}`)).rejects.toMatchObject(invalid);
   });
 
