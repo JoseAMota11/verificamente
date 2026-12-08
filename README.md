@@ -6,7 +6,7 @@ Academic prototype for critical verification of social media information on anxi
 
 ## Current state
 
-Planning only. The application has not yet been initialized or deployed. The public target is a Next.js demo on Vercel using authorized, professionally reviewed examples. Arbitrary social media URL transcription is not guaranteed. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for actual state and blockers.
+E00 provides a local Next.js foundation screen. The public target is a Next.js demo on Vercel using authorized, professionally reviewed examples. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for verification results, gate status and open dependencies.
 
 ## Root documentation
 
@@ -23,17 +23,31 @@ Start with [AGENTS.md](AGENTS.md). All planning files live here, not in `docs/`.
 | [QA_PLAN.md](QA_PLAN.md) | Test inventory and quality rules |
 | [PROJECT_STATUS.md](PROJECT_STATUS.md) | Decisions, current stage and handoff |
 
-## Getting started (owner / WSL)
+## Local development
 
-Create a Linux-side project directory (or use your existing workspace) and extract the Markdown pack into its root. Example:
+Use the Node.js LTS version in [.node-version](.node-version). E00 uses Node.js 26.13.0 with npm 11.20.0. Run these commands from the repository root in WSL or Linux:
 
 ```bash
-mkdir -p ~/projects/verificamente
-cd ~/projects/verificamente
-ls -la
+npm ci
+npm run dev
 ```
 
-No npm commands are expected to work until E00 establishes the actual project scaffold. Ask the technical lead to read AGENTS.md and execute E00 only, preserving these files. Do not run a scaffolder that overwrites an existing root README or specifications. Once initialized, the agent updates this README with the actual Node version, install/run/test commands and deployment instructions. No API key is needed for the intended demo.
+Open `http://localhost:3000`. The foundation screen runs without environment setup or external API credentials. [.env.example](.env.example) records the planned demo default and the server-side variable names. Keep local values in an ignored `.env.local` file when configuration is needed.
+
+## Verification
+
+```bash
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+The Chromium smoke test starts the production build on `127.0.0.1:3100`. On Linux runners that need system packages for the browser, use `npx playwright install --with-deps chromium`. GitHub Actions defines the `Foundation checks` job for pull requests targeting `main` and pushes to `main`.
+
+The direct dependency versions are recorded in [package.json](package.json) and the resolved versions in [package-lock.json](package-lock.json). The foundation uses Next.js App Router with React, strict TypeScript, Tailwind CSS via PostCSS, ESLint with the Next.js rules, Vitest for unit tests and Playwright for Chromium. Deployment requires separate owner authorization at E06.
 
 ## License and review
 
