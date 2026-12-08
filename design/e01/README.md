@@ -1,6 +1,6 @@
 # E01 creative direction preview
 
-Temporary, self-contained design preview for owner review of E01-A, E01-B and E01-C. It is **not** a production route, is not imported by the Next.js app and adds no dependencies. The canonical design specification remains [DESIGN_SYSTEM.md](../../DESIGN_SYSTEM.md). Everything here is a proposal pending owner approval.
+Self-contained design preview for E01-A, E01-B and E01-C. The owner approved it at commit `7561d3e`. It is **not** a production route, is not imported by the Next.js app and adds no dependencies. The canonical design specification remains [DESIGN_SYSTEM.md](../../DESIGN_SYSTEM.md). E01-D implemented it in `src/`. The production tokens are in `src/styles/tokens.css`, and the shipped assets are in `public/` and `src/app/icon.svg`. Keep this folder as the archived approved reference.
 
 ## View it
 
@@ -22,7 +22,7 @@ Static renders of every page and state at 1440 px and 390 px are in [renders/](r
 |---|---|
 | `index.html` | Design board: concept, logo directions, color, type, icons, illustrations, components, evidence visualization, page frames, motion, accessibility, owner decisions |
 | `inicio.html`, `verificar.html`, `aprender.html`, `orientacion.html` | Responsive compositions for `/`, `/verificar` (all states), `/aprender`, `/orientacion` |
-| `assets/tokens.css` | Proposed design tokens. They move to `src/styles/tokens.css` in E01-D once approved. |
+| `assets/tokens.css` | Approved proposal tokens. The canonical copy is `src/styles/tokens.css`. |
 | `assets/preview.css` | Preview component styles (reference for E01-D, not production code) |
 | `assets/icons.svg` | Original 24 px icon sprite, including the four claim-status glyphs |
 | `assets/brand/` | Brandmark (direction A), alternative mark (direction B), horizontal, stacked, reversed and monochrome logos, favicon |
