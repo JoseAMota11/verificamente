@@ -25,7 +25,7 @@ Start with [AGENTS.md](AGENTS.md). All planning files live here, not in `docs/`.
 
 ## Local development
 
-Use the Node.js LTS version in [.node-version](.node-version). E00 uses Node.js 26.13.0 with npm 11.20.0. Run these commands from the repository root in WSL or Linux:
+Use the Node.js LTS version in [.node-version](.node-version). E00 uses Node.js 26.14.0 with npm 11.21.3. Run these commands from the repository root in WSL or Linux:
 
 ```bash
 npm ci

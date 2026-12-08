@@ -8,7 +8,7 @@ Planning baseline: 2026-12-08.
 - Workspace: local WSL checkout. The branch started with a clean working tree.
 - Repository: public `JoseAMota11/verificamente`, verified against GitHub's repository API. The local fetch and push remote is `https://github.com/JoseAMota11/verificamente.git`.
 - Current stage: **E00 — READY FOR INDEPENDENT REVIEW**. Work is paused at G00 pending AGY's verdict and owner authorization.
-- Branch: `feat/00-foundation`. Initial commit and verified `main` and `origin/main` baseline: `4fbdcd526a73808ff728200b11bc1c14e09b5041`. Foundation commit: `d68a971cae670921fd0c4cc36145b5682f3d9286`. Use `git log -1 --format=%H -- next.config.ts` to identify the follow-up commit that preserves `AGENTS.md` during development.
+- Branch: `feat/00-foundation`. Initial commit and verified `main` and `origin/main` baseline: `4fbdcd526a73808ff728200b11bc1c14e09b5041`. Foundation commit: `d68a971cae670921fd0c4cc36145b5682f3d9286`. Governance preservation fix: `72524eb05f45b1dbfe395b3ed5d2b9267e70e290`. Use `git log -1 --format=%H -- .node-version` to identify the commit that pins the verified runtime.
 - The foundation screen builds and runs locally. GitHub Actions execution and deployment are pending.
 
 | Stage | Status | Gate |
@@ -72,7 +72,7 @@ Codex implemented T001–T007 on `feat/00-foundation`. The implementation includ
 | `.env.example`, `.gitignore`, `.github/workflows/ci.yml` | Credential-free environment template, Git exclusions and CI |
 | `README.md`, `PROJECT_STATUS.md` | Setup, verification, decisions and handoff |
 
-Runtime and main dependencies verified locally were Node.js 26.13.0, npm 11.20.0, Next.js 16.5.1, React and React DOM 19.3.1, TypeScript 6.0.3, Tailwind CSS and its PostCSS plugin 4.3.5, PostCSS 8.5.34, ESLint 10.16.0, Vitest 5.1.2 and Playwright 1.65.2. ESLint uses the official Next.js plugin, React Hooks and TypeScript ESLint directly because several plugins bundled by `eslint-config-next` still declare ESLint 9 as their upper supported major. The final dependency install enforced peer compatibility.
+Runtime and main dependencies verified locally were Node.js 26.14.0, npm 11.21.3, Next.js 16.5.1, React and React DOM 19.3.1, TypeScript 6.0.3, Tailwind CSS and its PostCSS plugin 4.3.5, PostCSS 8.5.34, ESLint 10.16.0, Vitest 5.1.2 and Playwright 1.65.2. Initial development used the preinstalled Node.js 26.13.0, then the foundation pinned 26.14.0 to include the November security updates. ESLint uses the official Next.js plugin, React Hooks and TypeScript ESLint directly because several plugins bundled by `eslint-config-next` still declare ESLint 9 as their upper supported major. The lockfile install enforced peer compatibility.
 
 | Command | Result |
 |---|---|
@@ -92,4 +92,4 @@ The planning audit found no blocking conflict. Earlier setup and Git status were
 
 The build and smoke test ran with `ANALYSIS_MODE=demo`, empty provider variables and Next.js telemetry disabled. The shell has no user inputs, data storage, external font requests, provider calls or credentials. The prototype's future clinical and visual acceptance criteria remain scheduled for their assigned stages. No scope deviations were required.
 
-**G00 readiness** — Local foundation acceptance passed. GitHub Actions has no hosted result yet. AGY is requested to compare the implementation against T001–T007 and the baseline, independently rerun the available checks, and return findings by severity with a PASS or FAIL verdict. The first headless invocation returned no review because command execution required an interactive approval. The owner gate decision remains pending.
+**G00 readiness** — Local foundation acceptance passed. GitHub Actions has no hosted result yet. AGY is requested to compare the implementation against T001–T007 and the baseline, independently rerun the available checks, and return findings by severity with a PASS or FAIL verdict. Two headless invocations returned no review because command execution required an interactive approval. The owner gate decision remains pending.
