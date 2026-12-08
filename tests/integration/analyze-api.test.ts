@@ -199,10 +199,10 @@ it("assembles the controlled result from exact spans and trusted evidence, compu
   outbound.mockResolvedValue(output([{
     originalText: blue.statement,
     topic: blue.topic, status: "SUPPORTED", explanation: "substantiated",
-    evidence: [{ criterionId: blue.id, excerpt: blue.statement }],
+    segmentIds: ["s1"], criterionIds: [blue.id],
   }, {
     originalText: undecidable,
-    topic: blue.topic, status: "INSUFFICIENT_EVIDENCE", explanation: "no_applicable_evidence", evidence: [],
+    topic: blue.topic, status: "INSUFFICIENT_EVIDENCE", explanation: "no_applicable_evidence", segmentIds: ["s2"], criterionIds: [],
   }]));
   const response = await controlled(request({ ...text, platform: "instagram", content }));
   expect(response.status).toBe(200);
@@ -227,8 +227,11 @@ it("assembles the controlled result from exact spans and trusted evidence, compu
   expect(outbound).toHaveBeenCalledOnce();
   const [url, options] = outbound.mock.calls[0];
   expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent");
-  expect(JSON.parse(String(options.body))).toMatchObject({
-    contents: [{ role: "user", parts: [{ text: JSON.stringify({ content }) }] }],
+  const { contents } = JSON.parse(String(options.body));
+  expect(contents).toMatchObject([{ role: "user", parts: [{ text: expect.any(String) }] }]);
+  expect(JSON.parse(contents[0].parts[0].text)).toMatchObject({
+    sourceSegments: [{ id: "s1", text: `  ${blue.statement} ` }, { id: "s2", text: `${undecidable}  ` }],
+    approvedCriteria: expect.arrayContaining([expect.objectContaining({ id: blue.id, limitations: blue.limitations })]),
   });
 });
 
@@ -237,7 +240,7 @@ it("rejects legacy provider offsets even when the quotation is exact", async () 
   outbound.mockResolvedValue(output([{
     originalText: blue.statement, start: 1, end: 2,
     topic: blue.topic, status: "SUPPORTED", explanation: "substantiated",
-    evidence: [{ criterionId: blue.id, excerpt: blue.statement }],
+    segmentIds: ["s1"], criterionIds: [blue.id],
   }]));
   await expectError(await controlled(request({ ...text, content: blue.statement })), 502, "PROVIDER_ERROR");
 });

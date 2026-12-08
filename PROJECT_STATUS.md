@@ -7,7 +7,7 @@ Planning baseline: 2026-12-08.
 - Product planning direction: owner agreed to the technical proposal and emphasized original art direction.
 - Workspace: local WSL checkout. The branch started with a clean working tree.
 - Repository: public `JoseAMota11/verificamente`, verified against GitHub's repository API. The local fetch and push remote is `https://github.com/JoseAMota11/verificamente.git`.
-- Current work: **Gemini provider consolidation**, a bounded follow-up to integrated E03. E04 is outside this assignment. Qualified Psychology review, authorized examples and live AI authorization remain open.
+- Current work: **Deterministic model input preparation**, a bounded follow-up to the accepted Gemini provider consolidation. E04 is outside this assignment. Qualified Psychology review, authorized examples and live AI authorization remain open.
 - E00 merged to `main` through pull request #1 as merge commit `304b57d344634ec5436c74034fe85013aa695bd5`. The tip of the merged branch was `9364e0d`.
 - E01 baseline: `main` and `origin/main` at `304b57d`, verified with a clean working tree before branching.
 - E03-A baseline: clean `main`, `HEAD`, local `origin/main` and GitHub `refs/heads/main` at `f5b17e3c1d4e3e5c568cfb672d7a2a6580c06aa9` before branching to `feat/03-verification`.
@@ -803,3 +803,57 @@ Node 26.14.0 and npm 11.21.3. Tests and build used a clean npm install in a sour
 | Browser suites and owner manual checks | NOT RUN for this checkpoint. Existing owner-led Firefox, Edge, 200% zoom, visual and assistive-technology verification remains scheduled under E05. |
 
 **Independent review requested through the owner handoff.** AGY should differentially audit the local implementation commit against `084f50728de2fafde60c186155d3d2b5552743db` under [AUDIT_STANDARD.md](AUDIT_STANDARD.md), [QA_PLAN.md](QA_PLAN.md) and the [G03 gate](IMPLEMENTATION_PLAN.md#e03--verification-engine). The local checkpoint does not convey an independent verdict or release approval.
+
+
+### Deterministic model input preparation checkpoint — 2026-12-08
+
+**Scope.** Owner-authorized E03 refinement on `feat/gemini-provider` from `634e178be53c4525c20e907a82f9f503b8c761f7` over approved main `59ed8b74dd3558d59c364008b4873e9acb23db1f`. Prior independent implementation evidence through `91cc4d820423377344d092f2c0c61efe0823378d` and both historical evaluation rounds remain above. The owner accepted the consolidation for this continuation pending the differential audit.
+
+**Implementation.** Reuses the literal unique-match helper, approved clinical projection, canonical result assembly and score/coverage functions. Ordered Spanish sentence segments preserve all original UTF-16 code units with request-local IDs. A claim must quote exactly from one referenced segment, or from two adjacent segments that the quote actually crosses. Validation rejects unknown or ambiguous references and intersecting distinct spans. Compatible lexical duplicates collapse after localization. Fixed system instructions are separate from structured source and catalog data. Gemini selects criterion IDs. The server supplies the same full approved statement, explanation and qualifications to the displayed result and resolves the reviewed catalog's source links and version. [Technical contract](TECHNICAL_SPEC.md#deterministic-source-preparation-and-claim-spans)
+
+**Observed failures.** All eight historical source strings and score expectations are reproduced in tests with handcrafted proposals. Case 3 uses the approved synthetic red-shelf criterion ID for partial support and retains its original qualification, with 0% unsupported and 100% coverage. Case 8 localizes both identical blue-shelf assertions by segment and collapses them, preserving the contradicted and insufficient assertions for 50% unsupported and exact coverage of 200/3 percent. This demonstrates a deterministic acceptance pathway for both cases. The historical live failures remain unchanged. A valid identifier or localized span does not establish entailment, contextual interpretation, semantic deduplication across distinct wording, or compound-claim atomicity. Those limits and evidence relevance keep OBS-E03-01 open. OBS-SPAN-01 stays open at Low pending independent review and broader evidence of handling repeated assertions.
+
+**Gates.** B02, B03 and B05 remain open. All 18 production criteria are drafts, with zero professionally approved criteria and zero reviewed production examples. Public controlled analysis remains disabled independently of credentials and request values. No live provider requests, public activation, evidence approval, transcription changes or E04 work took place.
+
+#### Proposed eight-request synthetic evaluation — pending separate authorization
+
+Use only `gemini-3.5-flash-lite` and the eight preserved source strings, synthetic projection and frozen answer expectations exercised in [controlled-evaluation.ts](tests/fixtures/analysis/controlled-evaluation.ts). Use the actual revised preparation, adapter and canonical verification/scoring in an isolated runner. The historical quote comparison allowed an incidental separator in case 8 and the nonassertive Unicode prefix in case 7. Preserve the historical semantic comparison allowances separately from exact segment localization. Accept either occurrence of the repeated assertion when the model returns one correctly referenced, endorsed quotation. Record duplicate proposals separately even if the canonical result collapses them. Freeze the expected topics, statuses, reasons, selected criteria, distinct assertions and scores before sending anything. The eight expected outcomes are direct support, contradiction, partial scope, missing-evidence abstention, zero evaluable claims, exclusion of a refuted quotation, Unicode localization, and mixed repeated assertions.
+
+Run at most one serial attempt per case and eight total, with no retry or fallback, the existing 30-second deadline and 4,096 output-token cap, and an interval of at least 5.05 seconds subject to verified quotas. Require current account eligibility, applicable terms/privacy acceptance and a verified USD 0 cap before execution. Stop for authorization, quota, spend, billing or privacy issues. Report attempts and unexecuted cases separately. Retain only sanitized metrics and case outcomes. The route remains disabled. This is a proposal for after independent audit and separate explicit owner authorization.
+
+| Metric | Denominator and check |
+|---|---|
+| Strict-schema completion | Complete, strict-schema-valid proposals / attempted requests. Report transport, HTTP, refusals and schema errors separately. |
+| Segment-reference validity | Claims with one present ID or two known consecutive IDs in order / proposed claims from schema-valid responses. |
+| Exact localization | Claims with one nonblank, exact UTF-16 slice inside the smallest referenced region / proposed claims. Record wrong-region, ambiguous and nonliteral failures separately. For pairs, require the quote to cross the boundary. |
+| Evidence-ID integrity | Known, approved, same-topic, nonduplicate IDs / all selected IDs. Also report status/reference consistency per proposed claim, including missing evidence. |
+| Semantic evidence relevance | Selections matching the predefined supporting or contradicting criterion and its scope / proposed references. Track missing expected references separately. |
+| Classification correctness | Fixture-aligned statuses and reason codes / expected distinct assertions, reporting misses and false positives. Also record exact extraction/classification agreement per case. |
+| Abstention | Correct insufficient status, reason and reference behavior / two designated assertions in cases 4 and 8. Report false abstentions and assess case 5 as an empty extraction. |
+| Duplicate assertion handling | Number of blue-assertion proposals and uniquely localized occurrences in case 8, their compatibility, and number of retained assertions after validation. Check for zero score inflation. |
+| Application acceptance | Canonical completed results / attempted requests, with valid UTF-16 IDs and independently reconciled score and coverage. |
+| Full fixture oracle | Accepted cases matching extraction, attribution, statuses, reasons, abstentions, sources, version, score and coverage / attempted requests, with coverage of the full eight-case roster also reported. |
+
+The set lacks dedicated context-expanded or paraphrased semantic duplicate cases, compound-claim isolation cases, cross-segment semantic interpretation and difficult negation, quotation or scope variants. It cannot establish general scientific validity or public suitability.
+
+#### Local verification
+
+Node 26.14.0 and npm 11.21.3. The source snapshot contained tracked files and the four new implementation/test files. Provider credentials were unset for tests and build. Gemini requests in tests used synthetic inputs and mocked transport.
+
+| Check | Actual result |
+|---|---|
+| `npm ci --offline --no-audit --no-fund` | PASS, exit 0, 263 packages. The same dependency deprecation and install-script notices as in the preceding checkpoint were reported. |
+| `npm run lint` and `npm run typecheck` | PASS, exit 0 each. One lint rerun exited 1 after temporary loopback probe files had been copied into the snapshot. Lint passed again after those files moved outside the source snapshot. |
+| `npm run test` | PASS, exit 0, 281/281 across 14 files. The first run exited 1 because a prompt-injection test expected an extra sentence break before inline markup. The regression now asserts exact source reconstruction, ordered IDs and separation from instructions. |
+| `npm run test -- tests/unit/source-segments.test.ts tests/unit/verify-content.test.ts tests/unit/gemini-analysis.test.ts tests/integration/segmented-evaluation.test.ts tests/integration/analyze-api.test.ts` | PASS, exit 0, 146/146. Includes the eight mocked historical cases, strict schema and segment validation, approved evidence resolution, Gemini request serialization and public authorization probes. |
+| `npm run test -- tests/unit/scoring.test.ts -t 'matches the E02 oracle'` | PASS, exit 0, 9/9. The seven other scoring tests passed in the full suite. |
+| `npm run prebuild` | PASS, exit 0, 31/31. |
+| `npm run build -- --webpack` | PASS, exit 0. Credential-free build with approved build-time font access. Evidence prebuild 31/31, eight generated static pages and compiled dynamic analysis API. Webpack was selected for verification based on the preceding checkpoint's environment restrictions. |
+| `node production-probe.mjs` (temporary guarded loopback probe) | PASS, exit 0. With no credentials, `/verificar` returned HTTP 200 and `/api/analyze` returned 422. In AI mode with a synthetic key and attempted query overrides, the same routes returned 200 and 503. Both API responses were no-store and zero external fetches were attempted. |
+| Python isolation scan of `.next/static` and `.next/server/app` HTML/RSC | PASS, exit 0. 36 client files and 24 prerender files contained no provider, schema, synthetic fixture or catalog criterion markers. The client retained its API reference. |
+| `git diff --check`, staged credential-pattern scan and protected-path diff | PASS. The production route, UI, evidence and example inventories, evidence validation, scoring, dependencies, environment example and offline transcription are identical to the starting revision. |
+| Live evaluation and owner manual verification | NOT RUN. The proposed synthetic evaluation awaits audit and separate authorization. Browser and assistive-technology checks remain with the owner at E05. |
+
+**Test inventory.** The change from 285 to 259 during consolidation removed 23 OpenAI adapter cases. These include three retired transcription transport cases and cases specific to OpenAI configuration and its response envelope. Provider-independent strict output, refusal, timeout, cancellation and transport-failure behaviors are covered by the Gemini and application tests. The other three cases were redundant tests of the retired provider/model switches. The local media, application verification and scoring regressions were adapted or preserved. This checkpoint adds 22 executed cases, from 259 to 281. There are 11 net additions to verification-core coverage, three source preparation cases and eight historical mock-oracle cases. The existing Gemini adapter and API integration case totals are unchanged.
+
+**Independent review requested through the owner handoff.** AGY should audit the consolidated local candidate against approved main, using `91cc4d820423377344d092f2c0c61efe0823378d` as the previously audited implementation reference and `634e178be53c4525c20e907a82f9f503b8c761f7` as the parent of this refinement. Apply [AUDIT_STANDARD.md](AUDIT_STANDARD.md), [QA_PLAN.md](QA_PLAN.md) and the [G03 gate](IMPLEMENTATION_PLAN.md#e03--verification-engine). The owner checkpoint is local and the independent verdict is pending.

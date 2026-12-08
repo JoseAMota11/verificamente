@@ -13,7 +13,8 @@ const valid = { claims: [], limitExceeded: false };
 const validJson = JSON.stringify(valid);
 const instructions = "Synthetic analysis instructions.";
 const content = "🧪 El estante azul tiene dos cajas.";
-const input = { schema: providerOutputSchema, instructions, content };
+const data = { sourceSegments: [{ id: "s1", text: content }], approvedCriteria: [] };
+const input = { schema: providerOutputSchema, instructions, data };
 const outbound = vi.fn<(url: string, init: RequestInit) => Promise<Response>>();
 const reply = (data: unknown, status = 200) => outbound.mockResolvedValue(Response.json(data, { status }));
 
@@ -38,7 +39,7 @@ it("sends the canonical JSON schema and separate roles through the SDK with a fi
   vi.stubEnv("ANALYSIS_PROVIDER", "other");
   const claim = {
     originalText: content.slice(3),
-    topic: "anxiety", status: "INSUFFICIENT_EVIDENCE", explanation: "no_applicable_evidence", evidence: [],
+    topic: "anxiety", status: "INSUFFICIENT_EVIDENCE", explanation: "no_applicable_evidence", segmentIds: ["s1"], criterionIds: [],
   };
   reply({ candidates: [candidate(JSON.stringify({ ...valid, claims: [claim] }))] });
   await expect(requestGeminiAnalysis(input)).resolves.toEqual({ untrustedOutput: { ...valid, claims: [claim] } });
@@ -50,7 +51,7 @@ it("sends the canonical JSON schema and separate roles through the SDK with a fi
   expect(new Headers(init.headers).get("x-goog-api-key")).toBe("synthetic-gemini-key");
   const sent = JSON.parse(String(init.body));
   expect(sent).toMatchObject({
-    contents: [{ role: "user", parts: [{ text: JSON.stringify({ content }) }] }],
+    contents: [{ role: "user", parts: [{ text: JSON.stringify(data) }] }],
     systemInstruction: { parts: [{ text: instructions }] },
     generationConfig: {
       candidateCount: 1,
@@ -67,7 +68,8 @@ it("sends the canonical JSON schema and separate roles through the SDK with a fi
               additionalProperties: false,
               properties: {
                 originalText: { type: "string" },
-                evidence: { items: { additionalProperties: false } },
+                segmentIds: { minItems: 1, maxItems: 2, items: { type: "string" } },
+                criterionIds: { items: { type: "string" } },
               },
             },
           },
@@ -76,7 +78,7 @@ it("sends the canonical JSON schema and separate roles through the SDK with a fi
     },
   });
   const claimProperties = sent.generationConfig.responseJsonSchema.properties.claims.items.properties;
-  expect(Object.keys(claimProperties).sort()).toEqual(["evidence", "explanation", "originalText", "status", "topic"]);
+  expect(Object.keys(claimProperties).sort()).toEqual(["criterionIds", "explanation", "originalText", "segmentIds", "status", "topic"]);
   expect(sent.generationConfig.responseJsonSchema).not.toHaveProperty("$schema");
   expect(sent).not.toHaveProperty("tools");
 });
@@ -103,7 +105,7 @@ it.each([
   ["wrong types", { candidates: [candidate('{"claims":[],"limitExceeded":"false"}')] }],
   ["obsolete claim position fields", { candidates: [candidate(JSON.stringify({
     ...valid, claims: [{ originalText: content.slice(3), start: 0, end: 1,
-      topic: "anxiety", status: "INSUFFICIENT_EVIDENCE", explanation: "no_applicable_evidence", evidence: [],
+      topic: "anxiety", status: "INSUFFICIENT_EVIDENCE", explanation: "no_applicable_evidence", segmentIds: ["s1"], criterionIds: [],
     }],
   }))] }],
   ["injected trusted metadata", { candidates: [candidate(JSON.stringify({

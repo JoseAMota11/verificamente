@@ -60,7 +60,7 @@ export async function requestGeminiAnalysis<Schema extends z.ZodObject>(
     });
     response = await client.models.generateContent({
       model,
-      contents: [{ role: "user", parts: [{ text: JSON.stringify({ content: input.content }) }] }],
+      contents: [{ role: "user", parts: [{ text: JSON.stringify(input.data) }] }],
       config: {
         systemInstruction: input.instructions,
         responseMimeType: "application/json",
