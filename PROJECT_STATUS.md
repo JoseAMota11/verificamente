@@ -11,6 +11,7 @@ Planning baseline: 2026-12-08.
 - Branch: `feat/00-foundation`. Initial commit and verified `main` and `origin/main` baseline: `4fbdcd526a73808ff728200b11bc1c14e09b5041`. Tested and statically reviewed implementation: `ef3fd3834d80fec264a11e19dbf7a8c34c32d291`.
 - The foundation screen builds and runs locally. GitHub Actions execution and deployment are pending.
 - AGY's original runtime verdict on `012d760` was **PASS**. The owner-side assessment maps that historical result to **PASS WITH OBSERVATIONS** under the adopted audit vocabulary. The governance delta follows the audited commit.
+- Sanitized E00 review range: `4fbdcd5..3cab512`, plus the documentation-only L1 closure entry below. The sanitized audit-equivalent snapshot is `37d2401`. Its tree matches the independently audited `012d760` exactly.
 
 | Stage | Status | Gate |
 |---|---|---|
@@ -129,7 +130,7 @@ The owner supplied AGY's independent runtime audit results for `012d7600310de235
 
 The governance delta updates `AGENTS.md`, `AUDIT_STANDARD.md`, `CLAUDE.md`, `IMPLEMENTATION_PLAN.md`, `QA_PLAN.md`, `README.md` and `PROJECT_STATUS.md`. The owner-supplied `CLAUDE.md` points to canonical governance. The one-time `GOVERNANCE_UPDATE.md` was removed after integration. The QA inventory and product scope were preserved. Reassessing JSX accessibility and React lint coverage remains assigned to E01.
 
-#### Redacted history inspection and cleanup proposal
+#### Historical redacted inspection and cleanup proposal
 
 Read the four unpublished snapshots in `origin/main..012d760`, their messages, author and committer identities, and 33 unique tracked blobs. The effective identity and all four existing commit identities matched the human identity on the baseline. No AI attribution trailers or promotional signatures, credential values, or private academic attachments were identified in the inspected material. The two credential-pattern matches were blank `OPENAI_API_KEY` placeholders. One workstation path in `PROJECT_STATUS.md` was present in `d68a971`, `72524eb` and `ef3fd38`. `012d760` removed it from the current tree. The earlier local objects still contain it.
 
@@ -155,8 +156,14 @@ The following implementer checks ran through `fnm exec --using 26.14.0` with the
 
 | Finding | Closure status | Evidence or clearance action |
 |---|---|---|
-| L1 Workstation metadata in unpublished history | **PARTIALLY OPEN** | Redacted inspection complete. Earlier unpublished snapshots still contain the path. Owner authorization is required for the proposed sanitized replacement branch. |
+| L1 Workstation metadata in unpublished history | **CLOSED** on the sanitized feature branch | All five unpublished snapshots were replayed and checked. The original history and full mapping are retained strictly locally. |
 | L2 Persistent development toolchain | **CLOSED** | Pinned Node.js and npm via fnm and verified actionlint are installed at user level. The requested checks passed with persistent executables. |
 | L3 Project status currency | **CLOSED** | The historical AGY verdict, owner-side terminology mapping, governance adoption, toolchain results and remaining conditions are recorded. |
 
-**G00 remains open.** AGY is requested to review the governance delta and L1–L3 under [AUDIT_STANDARD.md](AUDIT_STANDARD.md), using `012d760` as the independently audited reference. Required GitHub Actions verification and final owner approval are pending.
+### E00 L1 history sanitization — 2026-12-08
+
+The owner authorized a local replay from the public baseline `4fbdcd5`. The replay preserved the five commits in order, their logical separation, original human authors, and author dates. Three snapshots required the same redaction in `PROJECT_STATUS.md`. The other two snapshots were reproduced exactly. Every replayed tree and commit message was checked for workstation paths and unauthorized attribution. The original commits and full old-to-new mapping are retained locally for audit traceability.
+
+The replay tip `3cab512` has the same Git tree as the original tip `10d9af9`. The replayed audit-equivalent snapshot `37d2401` has the same Git tree as `012d760`. This closure entry is the sole file difference from `10d9af9` at the branch tip. All executable files, tests, dependency inputs and CI configuration match both original references. Targeted verification covered Git whitespace checks for every replayed commit, documentation links, QA inventory and commit metadata. The application suite was not rerun because executable and dependency inputs were identical.
+
+**G00 remains open.** AGY is requested to review the sanitized range and closure documentation under [AUDIT_STANDARD.md](AUDIT_STANDARD.md), with `012d760` as the historical independent audit reference. GitHub Actions is **NOT RUN**, and final owner approval is pending.
