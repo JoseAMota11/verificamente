@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificar — VerificaMente (propuesta de diseño E01)</title>
+<link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Geist:wght@300..700&display=swap">
+<link rel="stylesheet" href="assets/preview.css">
+<style>[data-show] { display: none; } .claim-map[data-show], .state-panel[data-show] { display: none; }</style>
+</head>
+<body>
+<div class="review-bar" role="navigation" aria-label="Herramienta de revisión de diseño (no forma parte del producto)"><div class="wrap"><b>Revisión E01</b><a href="index.html">Tablero</a><a href="inicio.html">/</a><a href="verificar.html" aria-current="true">/verificar</a><a href="aprender.html">/aprender</a><a href="orientacion.html">/orientacion</a>
+  <b style="margin-left:12px">Estado</b><span id="state-links"></span></div></div>
+<a class="sr-only" href="#main">Saltar al contenido</a>
+<div class="band"><div class="wrap"><b>Prototipo académico</b><span>Proyecto estudiantil. No es un servicio clínico ni sustituye la evaluación de un profesional.</span></div></div>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="inicio.html" aria-label="VerificaMente, inicio"><img src="assets/brand/brandmark.svg" alt=""><span class="wordmark" aria-hidden="true">Verifica<em>Mente</em></span></a>
+  <nav class="nav" aria-label="Principal"><a href="verificar.html" aria-current="page">Verificar</a><a href="aprender.html">Aprender</a><a href="orientacion.html">Orientación</a></nav>
+  <button class="btn secondary small menu-btn" type="button" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-menu"/></svg>Menú</button>
+</div></header>
+
+<main id="main">
+  <section class="page-intro" data-show="inicial invalido procesando no-disponible sin-afirmaciones error"><div class="wrap grid">
+    <div class="copy">
+      <span class="label">Verificar</span>
+      <h1>Revisa lo que viste <em>antes de creerlo</em>.</h1>
+      <p class="lead" style="max-width:46ch">Indica de dónde viene el contenido y compártelo aquí. Te mostraremos qué afirmaciones encontramos y qué dice la evidencia sobre cada una.</p>
+      <div class="notice demo" style="margin-top:24px;max-width:620px"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-example"/></svg><p style="margin:0"><strong>Modo demostración.</strong> Por ahora solo se analizan ejemplos preparados por el equipo. Si compartes un enlace o un texto que no conocemos, te lo diremos en lugar de inventar un resultado.</p></div>
+    </div>
+    <div class="art"><img src="assets/illustrations/verification.svg" alt=""></div>
+  </div></section>
+
+  <section class="desk" data-show="inicial invalido procesando no-disponible sin-afirmaciones error"><div class="wrap grid">
+    <form class="desk-form" novalidate aria-labelledby="form-title" onsubmit="return false">
+      <h2 id="form-title" class="sr-only">Formulario de verificación</h2>
+      <div class="error-summary" role="alert" data-show="invalido">
+        <h2><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-alert"/></svg>Revisa un dato antes de continuar</h2>
+        <a href="#url">El enlace no corresponde a TikTok.</a>
+      </div>
+      <fieldset class="field-block">
+        <div class="q"><span class="n" aria-hidden="true">1</span><legend>¿De dónde viene el contenido?</legend></div>
+        <div class="platforms">
+          <label class="platform"><input type="radio" name="platform" value="tiktok" checked><span class="face"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-video-vertical"/></svg><span class="name">TikTok</span><span class="kind">Video · enlace</span><svg class="sel" aria-hidden="true"><use href="assets/icons.svg#i-st-supported"/></svg></span></label>
+          <label class="platform"><input type="radio" name="platform" value="instagram"><span class="face"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-video-square"/></svg><span class="name">Instagram</span><span class="kind">Video · enlace</span><svg class="sel" aria-hidden="true"><use href="assets/icons.svg#i-st-supported"/></svg></span></label>
+          <label class="platform"><input type="radio" name="platform" value="whatsapp"><span class="face"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-message"/></svg><span class="name">WhatsApp</span><span class="kind">Mensaje · texto copiado</span><svg class="sel" aria-hidden="true"><use href="assets/icons.svg#i-st-supported"/></svg></span></label>
+        </div>
+      </fieldset>
+
+      <div class="field-block field">
+        <div class="q"><span class="n" aria-hidden="true">2</span><label class="qt" for="url">Pega el enlace del video</label></div>
+        <p class="hint" id="url-hint">Usa la dirección completa (https://www.tiktok.com/…). No descargamos videos ni seguimos enlaces acortados.</p>
+        <div class="input-wrap"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-link"/></svg><input class="input" id="url" type="url" inputmode="url" autocomplete="off" placeholder="https://www.tiktok.com/@cuenta/video/…" aria-describedby="url-hint url-error"></div>
+        <p class="field-error" id="url-error" data-show="invalido"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-alert"/></svg>Este enlace no es de TikTok. Copia la dirección completa del video desde la aplicación.</p>
+        <div class="or">o usa un ejemplo preparado</div>
+        <div class="examples" role="group" aria-label="Ejemplos preparados">
+          <button class="example" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-video-vertical"/></svg><span><b>Ejemplo de TikTok</b><span class="small">Video preparado por el equipo · pendiente de validación</span></span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-arrow-right"/></svg></button>
+          <button class="example" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-video-square"/></svg><span><b>Ejemplo de Instagram</b><span class="small">Video preparado por el equipo · pendiente de validación</span></span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-arrow-right"/></svg></button>
+          <button class="example" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-message"/></svg><span><b>Ejemplo de WhatsApp</b><span class="small">Texto preparado por el equipo · pendiente de validación</span></span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-arrow-right"/></svg></button>
+        </div>
+      </div>
+
+      <div class="submit-row">
+        <p class="privacy"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-privacy"/></svg><span>No guardamos lo que compartes. En modo demostración, el contenido no se envía a servicios externos.</span></p>
+        <button class="btn" type="submit" id="submit">Analizar contenido <svg class="icon icon-go" aria-hidden="true"><use href="assets/icons.svg#i-arrow-right"/></svg></button>
+      </div>
+    </form>
+
+    <aside class="desk-aside" aria-label="Antes de empezar">
+      <div class="note"><h3><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-contrast"/></svg>Qué analizamos</h3><p>Afirmaciones verificables sobre ansiedad y depresión. Las opiniones y experiencias personales no se puntúan.</p></div>
+      <div class="note"><h3><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-info"/></svg>Qué no hacemos</h3><p>No evaluamos a quien publica ni a quien consulta, y no damos diagnósticos.</p></div>
+      <div class="note"><h3><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-privacy"/></svg>Tu privacidad</h3><p>Sin cuentas, sin historial y sin guardar el contenido que compartes.</p></div>
+    </aside>
+
+    <div id="status" aria-live="polite" style="grid-column:1 / span 8">
+      <div class="state-panel" data-show="procesando" role="status">
+        <svg class="lens-anim" viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="lc"><circle cx="100" cy="100" r="74"/></clipPath></defs><circle cx="100" cy="100" r="76" fill="#F5F4EC"/><g clip-path="url(#lc)"><rect class="frag" style="--r:34deg" x="46" y="66" width="70" height="11" rx="5.5" fill="#D8AB68"/><rect class="frag" style="--r:-26deg" x="52" y="88" width="90" height="11" rx="5.5" fill="#176B63"/><rect class="frag" style="--r:18deg" x="44" y="110" width="80" height="11" rx="5.5" fill="#D9806A"/><rect class="frag" style="--r:-40deg" x="56" y="132" width="64" height="11" rx="5.5" fill="#A9CFC4"/></g><circle cx="100" cy="100" r="76" fill="none" stroke="#123B38" stroke-width="4"/></svg>
+        <div>
+          <h2>Analizando el contenido…</h2>
+          <p>Estamos identificando las afirmaciones y buscándolas en el catálogo de criterios. Puede tardar unos segundos.</p>
+          <p class="small muted" style="margin:0">No mostramos un porcentaje de avance porque no podemos medirlo con precisión.</p>
+        </div>
+      </div>
+      <div class="state-panel quiet" data-show="no-disponible" tabindex="-1">
+        <img src="assets/illustrations/empty-state.svg" alt="">
+        <div>
+          <h2>No podemos analizar este enlace</h2>
+          <p>En esta demostración solo analizamos ejemplos preparados. No descargamos videos ni inventamos resultados para enlaces que no conocemos.</p>
+          <p class="small muted">Tu enlace sigue en el formulario.</p>
+          <div class="actions"><button class="btn" type="button">Usar un ejemplo preparado</button><a href="#url">Revisar el enlace</a></div>
+        </div>
+      </div>
+      <div class="state-panel quiet" data-show="sin-afirmaciones" tabindex="-1">
+        <svg viewBox="0 0 200 200" aria-hidden="true" style="max-width:220px"><circle cx="100" cy="100" r="76" fill="#F5F4EC" stroke="#123B38" stroke-width="4"/><rect x="58" y="80" width="84" height="10" rx="5" fill="#DCDBD2"/><rect x="58" y="100" width="64" height="10" rx="5" fill="#DCDBD2"/><rect x="58" y="120" width="74" height="10" rx="5" fill="#DCDBD2"/></svg>
+        <div>
+          <h2>No encontramos afirmaciones verificables sobre ansiedad o depresión</h2>
+          <p>Esto no significa que el contenido sea confiable ni que sea falso. Solo indica que no contiene afirmaciones que podamos contrastar con nuestros criterios.</p>
+          <p class="small muted">Afirmaciones evaluadas: 0 · Porcentaje sin respaldo: N/D · Cobertura: N/D</p>
+          <div class="actions"><button class="btn secondary" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-reset"/></svg>Analizar otro contenido</button></div>
+        </div>
+      </div>
+      <div class="state-panel error" data-show="error" role="alert" tabindex="-1">
+        <svg viewBox="0 0 200 200" aria-hidden="true" style="max-width:220px"><circle cx="100" cy="100" r="76" fill="#F5F4EC" stroke="#123B38" stroke-width="4" stroke-dasharray="300 18"/><rect x="50" y="94" width="44" height="12" rx="6" fill="#A63D2E"/><rect x="104" y="80" width="44" height="12" rx="6" fill="#A63D2E" transform="rotate(-24 126 86)"/></svg>
+        <div>
+          <h2>No pudimos completar el análisis</h2>
+          <p>Hubo un problema con el servicio de análisis. Tu contenido sigue en el formulario y no lo guardamos.</p>
+          <div class="actions"><button class="btn" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-reset"/></svg>Intentar de nuevo</button><button class="btn quiet" type="button">Usar un ejemplo preparado</button></div>
+        </div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- RESULT (same route, transient state) -->
+  <section class="result" data-show="resultado insuficiente" aria-labelledby="r-title" tabindex="-1"><div class="wrap">
+    <p class="illustrative" style="margin-top:32px"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-info"/></svg>Contenido ilustrativo para revisar el diseño. No es un análisis real ni ha sido validado por un profesional.</p>
+    <div class="result-head" style="margin-top:24px">
+      <div>
+        <span class="label">Resultado</span>
+        <h1 id="r-title" style="font-size:var(--vm-text-h2);margin-top:10px">Lo que encontramos en este contenido</h1>
+        <div class="result-meta" style="margin-top:12px"><span class="tag-demo">Ejemplo preparado · demo</span><span class="chip-platform"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-video-vertical"/></svg>TikTok</span><span>Catálogo de criterios v0 · borrador</span></div>
+      </div>
+      <button class="btn secondary small" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-reset"/></svg>Analizar otro contenido</button>
+    </div>
+
+    <div class="summary">
+      <div data-show="resultado">
+        <span class="label plain">Sin respaldo</span>
+        <p class="big-figure" style="margin:10px 0 0">50<small>%</small></p>
+        <p class="summary-caption">de las afirmaciones evaluadas no tienen respaldo, según los criterios utilizados.</p>
+        <div class="coverage"><b>Cobertura: 80 %</b> — 4 de 5 afirmaciones pudieron evaluarse.
+          <div class="coverage-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="out"></i></div>
+          <span class="small muted">1 afirmación con evidencia insuficiente no entra en el porcentaje.</span></div>
+      </div>
+      <div data-show="insuficiente">
+        <span class="label plain">Sin respaldo</span>
+        <p class="big-figure nd" style="margin:10px 0 0">N/D</p>
+        <p class="summary-caption">No hay afirmaciones evaluadas: ninguna pudo contrastarse con los criterios disponibles.</p>
+        <div class="coverage"><b>Cobertura: 0 %</b> — 0 de 3 afirmaciones pudieron evaluarse.
+          <div class="coverage-bar" aria-hidden="true"><i class="out"></i><i class="out"></i><i class="out"></i></div>
+          <span class="small muted">N/D no equivale a 0 %: no sabemos si tienen respaldo.</span></div>
+      </div>
+      <div>
+        <h2 style="font-size:1.375rem">Cómo leer este resultado</h2>
+        <div class="reading-notes">
+          <p>El porcentaje se calcula solo sobre las afirmaciones evaluadas. Las parcialmente respaldadas cuentan como evaluadas, no como sin respaldo.</p>
+          <p>«Evidencia insuficiente» no significa falso: los criterios actuales no permiten evaluarla.</p>
+          <p>Un 0 % no significa que todo el contenido sea cierto, ni un 100 % que cada palabra sea falsa.</p>
+          <p>El resultado describe el contenido, no a ti ni a quien lo publicó.</p>
+        </div>
+      </div>
+    </div>
+
+    <section class="claim-map" aria-labelledby="map-title">
+      <h2 id="map-title">Mapa de afirmaciones</h2>
+      <p class="small muted" style="margin-top:6px">Cada fragmento es una afirmación, numerada en el orden en que aparece, y ordenada según lo que dice la evidencia.</p>
+      <div class="map with-order" data-show="resultado">
+        <svg class="map-order" viewBox="0 0 270 256" width="270" height="256" aria-hidden="true">
+          <g font-family="Geist, sans-serif" font-size="13" font-weight="600" fill="#52635D"><text x="6" y="32">1</text><text x="6" y="82">2</text><text x="6" y="132">3</text><text x="6" y="182">4</text><text x="6" y="232">5</text></g>
+          <g fill="none" stroke="#7A8681" stroke-width="1.25"><path d="M84 28C170 28 180 160 266 160"/><path d="M84 78C170 78 180 32 266 32"/><path d="M84 128C170 128 180 224 266 224" stroke-dasharray="3 4"/><path d="M84 178C170 178 180 96 266 96"/><path d="M84 228C170 228 180 160 266 160"/></g>
+          <rect x="30" y="23" width="46" height="11" rx="5.5" fill="#A63D2E" transform="rotate(-24 53 28)"/>
+          <rect x="30" y="73" width="46" height="11" rx="5.5" fill="#2E6A3A" transform="rotate(18 53 78)"/>
+          <rect x="31" y="123" width="44" height="9" rx="4.5" fill="none" stroke="#5A605D" stroke-width="1.6" stroke-dasharray="3 2.5" transform="rotate(-10 53 128)"/>
+          <rect x="30" y="173" width="46" height="11" rx="5.5" fill="#8A5A12" transform="rotate(30 53 178)"/>
+          <rect x="30" y="223" width="46" height="11" rx="5.5" fill="#A63D2E" transform="rotate(-16 53 228)"/>
+        </svg>
+        <div class="lanes">
+          <div class="lane"><span class="lane-label st-supported"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-st-supported"/></svg>Respaldada<span class="count">1</span></span><span class="lane-frags"><a class="frag-link st-supported" href="#c2"><svg class="bar" aria-hidden="true"><use href="assets/icons.svg#i-st-supported"/></svg>Afirmación 2</a></span></div>
+          <div class="lane"><span class="lane-label st-partial"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-st-partial"/></svg>Parcialmente respaldada<span class="count">1</span></span><span class="lane-frags"><a class="frag-link st-partial" href="#c4"><svg class="bar" aria-hidden="true"><use href="assets/icons.svg#i-st-partial"/></svg>Afirmación 4</a></span></div>
+          <div class="lane"><span class="lane-label st-unsupported"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-st-unsupported"/></svg>Sin respaldo<span class="count">2</span></span><span class="lane-frags"><a class="frag-link st-unsupported" href="#c1"><svg class="bar" aria-hidden="true"><use href="assets/icons.svg#i-st-unsupported"/></svg>Afirmación 1</a><a class="frag-link st-unsupported" href="#c5"><svg class="bar" aria-hidden="true"><use href="assets/icons.svg#i-st-unsupported"/></svg>Afirmación 5</a></span></div>
+          <div class="lane"><span class="lane-label st-insufficient"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-st-insufficient"/></svg>Evidencia insuficiente<span class="count">1</span></span><span class="lane-frags"><a class="frag-link st-insufficient" href="#c3"><svg class="bar" aria-hidden="true"><use href="assets/icons.svg#i-st-insufficient"/></svg>Afirmación 3</a></span></div>
+        </div>
+      </div>
+      <div class="map lanes-only" data-show="insuficiente">
+        <div class="lanes">
+          <div class="lane"><span class="lane-label st-supported"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-st-supported"/></svg>Respaldada<span class="count">0</span></span><span class="lane-frags small muted">Ninguna</span></div>
+          <div class="lane"><span class="lane-label st-partial"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-st-partial"/></svg>Parcialmente respaldada<span class="count">0</span></span><span class="lane-frags small muted">Ninguna</span></div>
+          <div class="lane"><span class="lane-label st-unsupported"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-st-unsupported"/></svg>Sin respaldo<span class="count">0</span></span><span class="lane-frags small muted">Ninguna</span></div>
+          <div class="lane"><span class="lane-label st-insufficient"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-st-insufficient"/></svg>Evidencia insuficiente<span class="count">3</span></span><span class="lane-frags"><a class="frag-link st-insufficient" href="#c1"><svg class="bar" aria-hidden="true"><use href="assets/icons.svg#i-st-insufficient"/></svg>Afirmación 1</a><a class="frag-link st-insufficient" href="#c2"><svg class="bar" aria-hidden="true"><use href="assets/icons.svg#i-st-insufficient"/></svg>Afirmación 2</a><a class="frag-link st-insufficient" href="#c3"><svg class="bar" aria-hidden="true"><use href="assets/icons.svg#i-st-insufficient"/></svg>Afirmación 3</a></span></div>
+        </div>
+      </div>
+      <details class="map-table" data-show="resultado">
+        <summary>Ver el resumen como tabla</summary>
+        <table class="data"><caption class="sr-only">Afirmaciones por estado</caption>
+          <thead><tr><th scope="col">Estado</th><th scope="col">Cantidad</th><th scope="col">Afirmaciones</th></tr></thead>
+          <tbody><tr><td>Respaldada</td><td>1</td><td>2</td></tr><tr><td>Parcialmente respaldada</td><td>1</td><td>4</td></tr><tr><td>Sin respaldo</td><td>2</td><td>1, 5</td></tr><tr><td>Evidencia insuficiente</td><td>1</td><td>3</td></tr></tbody>
+          <tfoot><tr><th scope="row">Total</th><td>5</td><td>Evaluadas: 4 · Sin respaldo: 50 % · Cobertura: 80 %</td></tr></tfoot>
+        </table>
+      </details>
+    </section>
+
+    <section class="claims" aria-labelledby="claims-title" data-show="resultado">
+      <h2 id="claims-title">Afirmación por afirmación</h2>
+      <p class="muted">Cita textual del contenido, qué dicen los criterios y en qué fuentes se basan.</p>
+
+      <article class="claim" id="c1">
+        <div class="claim-side"><span class="cnum">1</span><span class="status-chip unsupported"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-st-unsupported"/></svg>Sin respaldo</span><span class="reason">Contradicha por la evidencia consultada</span></div>
+        <div>
+          <blockquote class="quote st-unsupported"><span>«Afirmación ilustrativa 1: frase tal como aparece en el contenido analizado.»</span></blockquote>
+          <h3>Qué dice la evidencia</h3>
+          <p class="measure">Aquí se explicará, en lenguaje claro, qué indican los criterios aprobados y por qué esta afirmación no tiene respaldo. Texto de ejemplo para el diseño.</p>
+          <h3>Fuentes</h3>
+          <ul class="refs"><li class="ref"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-source"/></svg><span><span class="t">Título de la fuente del catálogo aprobado</span><br><span class="m">Organización · Año · Sección consultada · <code>SRC-000</code></span></span><a class="small" href="#c1">Abrir fuente <span class="sr-only">(se abre en otra pestaña)</span><svg class="icon" aria-hidden="true" style="display:inline;vertical-align:-4px;width:16px;height:16px"><use href="assets/icons.svg#i-external"/></svg></a></li></ul>
+        </div>
+      </article>
+      <article class="claim" id="c2">
+        <div class="claim-side"><span class="cnum">2</span><span class="status-chip supported"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-st-supported"/></svg>Respaldada</span></div>
+        <div>
+          <blockquote class="quote st-supported"><span>«Afirmación ilustrativa 2: frase tal como aparece en el contenido analizado.»</span></blockquote>
+          <h3>Qué dice la evidencia</h3>
+          <p class="measure">Explicación breve de por qué los criterios respaldan esta afirmación tal como está planteada. Texto de ejemplo para el diseño.</p>
+          <h3>Fuentes</h3>
+          <ul class="refs"><li class="ref"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-source"/></svg><span><span class="t">Título de la fuente del catálogo aprobado</span><br><span class="m">Organización · Año · Sección consultada · <code>SRC-000</code></span></span><a class="small" href="#c2">Abrir fuente</a></li><li class="ref"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-source"/></svg><span><span class="t">Segunda fuente del catálogo aprobado</span><br><span class="m">Organización · Año · Sección consultada · <code>SRC-000</code></span></span><a class="small" href="#c2">Abrir fuente</a></li></ul>
+        </div>
+      </article>
+      <article class="claim" id="c3">
+        <div class="claim-side"><span class="cnum">3</span><span class="status-chip insufficient"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-st-insufficient"/></svg>Evidencia insuficiente</span></div>
+        <div>
+          <blockquote class="quote st-insufficient"><span>«Afirmación ilustrativa 3: frase tal como aparece en el contenido analizado.»</span></blockquote>
+          <h3>Por qué no se pudo evaluar</h3>
+          <p class="measure">Explicación de la limitación: la afirmación es ambigua o los criterios actuales no la cubren. No la consideramos falsa.</p>
+          <ul class="refs"><li class="ref none"><svg class="icon" aria-hidden="true" style="color:var(--vm-insufficient)"><use href="assets/icons.svg#i-st-insufficient"/></svg><span class="m" style="font-size:.9375rem">Sin fuente: el catálogo actual no contiene criterios para evaluar esta afirmación.</span><span></span></li></ul>
+        </div>
+      </article>
+      <article class="claim" id="c4">
+        <div class="claim-side"><span class="cnum">4</span><span class="status-chip partial"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-st-partial"/></svg>Parcialmente respaldada</span></div>
+        <div>
+          <blockquote class="quote st-partial"><span>«Afirmación ilustrativa 4: frase tal como aparece en el contenido analizado.»</span></blockquote>
+          <h3>Qué dice la evidencia</h3>
+          <p class="measure">Qué parte tiene respaldo y qué matiz, contexto o alcance le falta. Texto de ejemplo para el diseño.</p>
+          <h3>Fuentes</h3>
+          <ul class="refs"><li class="ref"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-source"/></svg><span><span class="t">Título de la fuente del catálogo aprobado</span><br><span class="m">Organización · Año · Sección consultada · <code>SRC-000</code></span></span><a class="small" href="#c4">Abrir fuente</a></li></ul>
+        </div>
+      </article>
+      <article class="claim" id="c5">
+        <div class="claim-side"><span class="cnum">5</span><span class="status-chip unsupported"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-st-unsupported"/></svg>Sin respaldo</span><span class="reason">No respaldada por la evidencia consultada</span></div>
+        <div>
+          <blockquote class="quote st-unsupported"><span>«Afirmación ilustrativa 5: frase tal como aparece en el contenido analizado.»</span></blockquote>
+          <h3>Qué dice la evidencia</h3>
+          <p class="measure">Explicación de por qué la evidencia consultada no respalda esta afirmación concreta. Texto de ejemplo para el diseño.</p>
+          <h3>Fuentes</h3>
+          <ul class="refs"><li class="ref"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-source"/></svg><span><span class="t">Título de la fuente del catálogo aprobado</span><br><span class="m">Organización · Año · Sección consultada · <code>SRC-000</code></span></span><a class="small" href="#c5">Abrir fuente</a></li></ul>
+        </div>
+      </article>
+    </section>
+
+    <aside class="guidance-strip" aria-labelledby="g-title">
+      <img src="assets/illustrations/guidance.svg" alt="">
+      <div><h2 id="g-title">Si este tema te está afectando, no tienes que resolverlo sin apoyo.</h2><p style="margin:0">Hablar con un profesional de la salud mental puede ayudarte a entender lo que sientes. Este resultado no es un diagnóstico.</p></div>
+      <a class="btn secondary" href="orientacion.html">Ver orientación <svg class="icon icon-go" aria-hidden="true"><use href="assets/icons.svg#i-arrow-right"/></svg></a>
+    </aside>
+
+    <div class="reset-row">
+      <p class="small muted" style="margin:0;display:flex;gap:10px;align-items:center"><span class="tag-demo">Demo</span>Resultado de un ejemplo preparado. No se guardó ninguna información.</p>
+      <button class="btn" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-reset"/></svg>Analizar otro contenido</button>
+    </div>
+  </div></section>
+</main>
+
+<footer class="site-footer on-dark"><div class="wrap">
+  <div><a class="logo" href="inicio.html" aria-label="VerificaMente, inicio"><img src="assets/brand/brandmark-reversed.svg" alt=""><span class="wordmark" aria-hidden="true">Verifica<em>Mente</em></span></a><p style="margin-top:16px">Menos ruido. Más claridad.</p></div>
+  <nav aria-label="Pie de página"><ul><li><a href="verificar.html">Verificar</a></li><li><a href="aprender.html">Aprender</a></li><li><a href="orientacion.html">Orientación</a></li></ul></nav>
+  <p class="small">VerificaMente INTEC es un proyecto académico estudiantil. No implica aval ni operación institucional.</p>
+  <p class="fine">Este prototipo no ofrece diagnósticos ni recomendaciones de tratamiento. Los resultados describen afirmaciones de un contenido según criterios limitados, no la salud de ninguna persona.</p>
+</div></footer>
+<script>
+  // Design-review state switcher only. Not product behaviour.
+  const states = ["inicial", "invalido", "procesando", "no-disponible", "sin-afirmaciones", "error", "resultado", "insuficiente"];
+  const q = new URLSearchParams(location.search);
+  const state = states.includes(q.get("state")) ? q.get("state") : "inicial";
+  if (q.has("shot")) document.body.classList.add("shot");
+  document.querySelectorAll("[data-show]").forEach((el) => {
+    if (el.dataset.show.split(" ").includes(state)) el.style.display = el.matches("span, a") ? "inline-flex" : (el.classList.contains("state-panel") || el.classList.contains("map") ? "grid" : "block");
+  });
+  document.getElementById("state-links").innerHTML = states.map((s) => `<a href="?state=${s}"${s === state ? ' aria-current="true"' : ""}>${s}</a>`).join(" ");
+  const url = document.getElementById("url"), submit = document.getElementById("submit");
+  if (state === "invalido") { url.value = "https://bit.ly/enlace-acortado"; url.setAttribute("aria-invalid", "true"); }
+  if (["no-disponible", "error", "procesando"].includes(state)) url.value = "https://www.tiktok.com/@cuenta/video/…";
+  if (state === "procesando") { url.disabled = true; submit.disabled = true; submit.innerHTML = 'Analizando <span class="spinner-dots" aria-hidden="true"><i></i><i></i><i></i></span>'; }
+</script>
+</body>
+</html>

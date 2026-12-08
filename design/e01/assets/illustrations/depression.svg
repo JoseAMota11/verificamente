@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-labelledby="t d">
+  <title id="t">Entender la depresión</title>
+  <desc id="d">Una persona de pie bajo capas grises y pesadas mira hacia una puerta en arco con luz cálida y una planta; las capas se aligeran cerca de la puerta.</desc>
+  <!-- doorway with warm light -->
+  <path d="M322 300V128a62 62 0 0 1 124 0v172z" fill="#F2E3C6"/>
+  <circle cx="384" cy="150" r="30" fill="#D8AB68"/>
+  <path d="M322 300V128a62 62 0 0 1 124 0v172" fill="none" stroke="#123B38" stroke-width="3"/>
+  <!-- heavy layers that lighten toward the light -->
+  <rect x="14" y="30" width="286" height="34" rx="17" fill="#B9BFBA"/>
+  <rect x="34" y="56" width="248" height="30" rx="15" fill="#C9CDC7"/>
+  <rect x="20" y="80" width="214" height="26" rx="13" fill="#DCDBD2"/>
+  <rect x="268" y="96" width="30" height="10" rx="5" fill="#C9CDC7" transform="rotate(-8 283 101)"/>
+  <rect x="290" y="70" width="24" height="9" rx="4.5" fill="#DCDBD2" transform="rotate(10 302 74)"/>
+  <rect x="300" y="110" width="20" height="8" rx="4" fill="#A9CFC4"/>
+  <!-- ground -->
+  <path d="M24 300h432" stroke="#123B38" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- plant -->
+  <path d="M410 300l-6-34h32l-6 34z" fill="#D9806A"/>
+  <path d="M420 266c-2-18-14-28-24-30 0 14 10 26 24 30zM420 266c2-22 14-34 28-36 0 18-12 32-28 36z" fill="#176B63"/>
+  <path d="M420 266c0-12 2-24 6-34" fill="none" stroke="#123B38" stroke-width="2"/>
+  <!-- person, standing, facing the light -->
+  <rect x="184" y="228" width="17" height="70" rx="8" fill="#182B29"/>
+  <rect x="206" y="228" width="17" height="70" rx="8" fill="#182B29" transform="rotate(-7 214 230)"/>
+  <ellipse cx="196" cy="298" rx="14" ry="6" fill="#123B38"/>
+  <ellipse cx="225" cy="297" rx="14" ry="6" fill="#123B38"/>
+  <path d="M176 156c0-18 14-30 32-30s32 12 32 30l6 92h-76z" fill="#176B63"/>
+  <path d="M232 160c10 30 12 58 8 84" fill="none" stroke="#145C55" stroke-width="15" stroke-linecap="round"/>
+  <rect x="192" y="126" width="34" height="12" rx="6" fill="#D8AB68"/>
+  <circle cx="210" cy="102" r="25" fill="#E8B996"/>
+  <path d="M185 106c-5-26 10-44 30-44 17 0 27 11 27 24-10-4-23-2-29 6-6 7-6 18-4 28-11 2-20-3-24-14z" fill="#4A3228"/>
+  <path d="M233 100c4 3 5 7 3 10" fill="none" stroke="#D39F7B" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

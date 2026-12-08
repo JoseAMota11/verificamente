@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orientación — VerificaMente (propuesta de diseño E01)</title>
+<link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Geist:wght@300..700&display=swap">
+<link rel="stylesheet" href="assets/preview.css">
+</head>
+<body>
+<div class="review-bar" role="navigation" aria-label="Herramienta de revisión de diseño (no forma parte del producto)"><div class="wrap"><b>Revisión E01</b><a href="index.html">Tablero</a><a href="inicio.html">/</a><a href="verificar.html">/verificar</a><a href="aprender.html">/aprender</a><a href="orientacion.html" aria-current="true">/orientacion</a></div></div>
+<a class="sr-only" href="#main">Saltar al contenido</a>
+<div class="band"><div class="wrap"><b>Prototipo académico</b><span>Proyecto estudiantil. No es un servicio clínico ni sustituye la evaluación de un profesional.</span></div></div>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="inicio.html" aria-label="VerificaMente, inicio"><img src="assets/brand/brandmark.svg" alt=""><span class="wordmark" aria-hidden="true">Verifica<em>Mente</em></span></a>
+  <nav class="nav" aria-label="Principal"><a href="verificar.html">Verificar</a><a href="aprender.html">Aprender</a><a href="orientacion.html" aria-current="page">Orientación</a></nav>
+  <button class="btn secondary small menu-btn" type="button" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-menu"/></svg>Menú</button>
+</div></header>
+
+<main id="main">
+  <section class="orient-hero"><div class="wrap grid">
+    <div class="copy">
+      <span class="label">Orientación</span>
+      <h1>Hablarlo <em>puede ayudar</em>.</h1>
+      <p class="lead" style="max-width:44ch">Si algo de lo que viste o sientes te preocupa, un profesional de la salud mental puede escucharte y orientarte.</p>
+      <ul class="notdo" aria-label="Esta página no"><li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-close"/></svg>No agenda citas</li><li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-close"/></svg>No hace diagnósticos</li><li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-close"/></svg>No recomienda tratamientos</li></ul>
+    </div>
+    <div class="art"><img src="assets/illustrations/guidance.svg" alt=""></div>
+  </div></section>
+
+  <section class="why section" aria-labelledby="why"><div class="wrap grid">
+    <div style="grid-column:1 / span 4"><span class="label">Por qué importa</span><h2 id="why" style="margin-top:14px">Lo que un profesional puede hacer y un video no.</h2><p class="small muted" style="margin-top:14px">Textos provisionales, pendientes de revisión profesional.</p></div>
+    <div class="why-list">
+      <div><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-guide"/></svg><div><h3>Te escucha a ti</h3><p>Considera tu historia y tu contexto, algo que ninguna publicación puede hacer.</p></div></div>
+      <div><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-contrast"/></svg><div><h3>Ayuda a distinguir</h3><p>Puede ayudarte a entender cuándo una emoción cotidiana merece más atención.</p></div></div>
+      <div><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-source"/></svg><div><h3>Se basa en evidencia</h3><p>Orienta con información respaldada, no con tendencias.</p></div></div>
+    </div>
+  </div></section>
+
+  <section class="resources section" aria-labelledby="res"><div class="wrap">
+    <span class="label">Recursos institucionales</span>
+    <h2 id="res" style="margin-top:14px">Canales de orientación</h2>
+    <div class="pending">
+      <img src="assets/illustrations/empty-state.svg" alt="">
+      <div>
+        <h3>Estamos confirmando los canales disponibles</h3>
+        <p style="margin-top:8px">Solo publicaremos servicios de orientación cuya información haya sido verificada y autorizada. Mientras tanto, no mostramos contactos que podrían estar desactualizados.</p>
+        <p class="small muted" style="margin:0">Estado: pendiente de confirmación por el equipo académico.</p>
+      </div>
+    </div>
+    <div class="urgent" role="note">
+      <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-alert"/></svg>
+      <div><h3>Si es urgente</h3><p style="margin:0">Si tú o alguien más está en peligro inmediato, contacta a los servicios de emergencia de tu localidad o acude al centro de salud más cercano.</p></div>
+    </div>
+  </div></section>
+</main>
+
+
+<footer class="site-footer on-dark"><div class="wrap">
+  <div><a class="logo" href="inicio.html" aria-label="VerificaMente, inicio"><img src="assets/brand/brandmark-reversed.svg" alt=""><span class="wordmark" aria-hidden="true">Verifica<em>Mente</em></span></a><p style="margin-top:16px;max-width:36ch">Menos ruido. Más claridad.</p></div>
+  <nav aria-label="Pie de página"><ul><li><a href="verificar.html">Verificar</a></li><li><a href="aprender.html">Aprender</a></li><li><a href="orientacion.html">Orientación</a></li></ul></nav>
+  <p class="small">VerificaMente INTEC es un proyecto académico estudiantil. No implica aval ni operación institucional.</p>
+  <p class="fine">Este prototipo no ofrece diagnósticos ni recomendaciones de tratamiento. Los resultados describen afirmaciones de un contenido según criterios limitados, no la salud de ninguna persona.</p>
+</div></footer>
+<script>if (new URLSearchParams(location.search).has("shot")) document.body.classList.add("shot");</script>
+</body>
+</html>

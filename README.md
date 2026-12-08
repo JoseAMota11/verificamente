@@ -6,7 +6,7 @@ Academic prototype for critical verification of social media information on anxi
 
 ## Current state
 
-E00 provides a local Next.js foundation screen. The public target is a Next.js demo on Vercel using authorized, professionally reviewed examples. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for verification results, gate status and open dependencies.
+E01-D implements the four routes (`/`, `/verificar`, `/aprender`, `/orientacion`) in the owner-approved visual system. There is no analysis service yet: valid input is reported as unavailable, and the example buttons show clearly labeled illustrative result shells, not analyses. Educational and orientation copy is provisional and pending professional review. The public target is a Next.js demo on Vercel using authorized, professionally reviewed examples. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for verification results, gate status and open dependencies.
 
 ## Root documentation
 
@@ -38,7 +38,9 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. The foundation screen runs without environment setup or external API credentials. [.env.example](.env.example) records the planned demo default and the server-side variable names. Keep local values in an ignored `.env.local` file when configuration is needed.
+Open `http://localhost:3000`. The app runs without environment setup or external API credentials. [.env.example](.env.example) records the planned demo default and the server-side variable names. Keep local values in an ignored `.env.local` file when configuration is needed.
+
+For design review, the development server alone accepts `/verificar?estado=<state>` with `inicial`, `invalido`, `procesando`, `no-disponible`, `sin-afirmaciones`, `error`, `resultado` or `insuficiente`. Production builds compile this hook out.
 
 ## Verification
 
@@ -51,9 +53,9 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The Chromium smoke test starts the production build on `127.0.0.1:3100`. On Linux runners that need system packages for the browser, use `npx playwright install --with-deps chromium`. GitHub Actions defines the `Foundation checks` job for pull requests targeting `main` and pushes to `main`.
+The Chromium end-to-end suite starts the production build on `127.0.0.1:3100`. It covers navigation, the mobile menu, the verification states reachable in production, 320 px reflow and automated WCAG checks with axe-core. On Linux runners that need system packages for the browser, use `npx playwright install --with-deps chromium`. GitHub Actions defines the `Foundation checks` job for pull requests targeting `main` and pushes to `main`.
 
-The direct dependency versions are recorded in [package.json](package.json) and the resolved versions in [package-lock.json](package-lock.json). The foundation uses Next.js App Router with React, strict TypeScript, Tailwind CSS via PostCSS, ESLint with the Next.js rules, Vitest for unit tests and Playwright for Chromium. Deployment requires separate owner authorization at E06.
+The direct dependency versions are recorded in [package.json](package.json) and the resolved versions in [package-lock.json](package-lock.json). The foundation uses Next.js App Router with React, strict TypeScript, Tailwind CSS via PostCSS, ESLint with the Next.js rules, Vitest for unit tests and Playwright with axe-core for Chromium. Fraunces and Geist are self-hosted through `next/font` at build time, so pages make no runtime font requests. Deployment requires separate owner authorization at E06.
 
 ### Local workflow validation
 

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 460" role="img" aria-labelledby="t d">
+  <title id="t">Del ruido a la claridad</title>
+  <desc id="d">Una estudiante mira su teléfono; fragmentos desordenados salen de la pantalla, atraviesan una lente y se convierten en líneas ordenadas dentro de una ficha con fuente.</desc>
+  <defs><clipPath id="lens"><circle cx="360" cy="170" r="76"/></clipPath></defs>
+  <!-- fields -->
+  <path d="M318 34c104-22 214 36 228 146 12 98-52 196-160 214-112 18-212-24-232-118-20-92 62-218 164-242z" fill="#DDEEE9"/>
+  <circle cx="132" cy="392" r="96" fill="#F2E3C6"/>
+  <!-- noise fragments (outside lens) -->
+  <g>
+    <rect x="224" y="196" width="28" height="9" rx="4.5" fill="#D8AB68" transform="rotate(-32 238 200)"/>
+    <rect x="252" y="170" width="24" height="9" rx="4.5" fill="#D9806A" transform="rotate(52 264 174)"/>
+    <rect x="206" y="146" width="26" height="9" rx="4.5" fill="#A9CFC4" transform="rotate(16 219 150)"/>
+    <rect x="250" y="124" width="22" height="9" rx="4.5" fill="#123B38" transform="rotate(-58 261 128)"/>
+    <rect x="226" y="96" width="26" height="9" rx="4.5" fill="#D8AB68" transform="rotate(24 239 100)"/>
+    <rect x="186" y="214" width="18" height="8" rx="4" fill="#123B38" transform="rotate(68 195 218)"/>
+    <rect x="270" y="222" width="20" height="8" rx="4" fill="#A9CFC4" transform="rotate(-12 280 226)"/>
+    <circle cx="204" cy="182" r="4.5" fill="#D9806A"/>
+    <circle cx="284" cy="200" r="3.5" fill="#123B38"/>
+    <circle cx="214" cy="120" r="3" fill="#123B38"/>
+    <path d="M168 132h30a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6h-18l-9 7v-7h-3a6 6 0 0 1-6-6v-14a6 6 0 0 1 6-6z" fill="#F2E3C6" stroke="#123B38" stroke-width="2.5" stroke-linejoin="round" transform="rotate(-10 184 148)"/>
+    <path d="M176 141l14 4M175 150l9 1" stroke="#123B38" stroke-width="2.5" stroke-linecap="round" transform="rotate(-10 184 148)"/>
+  </g>
+  <!-- lens -->
+  <circle cx="360" cy="170" r="78" fill="#F5F4EC"/>
+  <g clip-path="url(#lens)">
+    <rect x="290" y="128" width="26" height="9" rx="4.5" fill="#D8AB68" transform="rotate(28 303 132)"/>
+    <rect x="296" y="182" width="24" height="9" rx="4.5" fill="#D9806A" transform="rotate(-18 308 186)"/>
+    <rect x="318" y="155" width="24" height="9" rx="4.5" fill="#A9CFC4" transform="rotate(9 330 159)"/>
+    <rect x="320" y="206" width="22" height="9" rx="4.5" fill="#123B38" transform="rotate(-5 331 210)"/>
+    <rect x="352" y="128" width="96" height="9" rx="4.5" fill="#176B63"/>
+    <rect x="354" y="150" width="96" height="9" rx="4.5" fill="#123B38"/>
+    <rect x="358" y="172" width="96" height="9" rx="4.5" fill="#176B63"/>
+    <rect x="354" y="194" width="96" height="9" rx="4.5" fill="#A9CFC4"/>
+  </g>
+  <circle cx="360" cy="170" r="78" fill="none" stroke="#123B38" stroke-width="3"/>
+  <!-- lines leaving the lens into the evidence card -->
+  <path d="M438 154.5h14M436 176.5h16" stroke="#123B38" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 6"/>
+  <!-- evidence card -->
+  <rect x="456" y="92" width="90" height="156" rx="4" fill="#FFFFFF" stroke="#123B38" stroke-width="2.5"/>
+  <path d="M522 92h14v24l-7-6-7 6z" fill="#D8AB68"/>
+  <rect x="468" y="108" width="40" height="7" rx="3.5" fill="#123B38"/>
+  <rect x="468" y="128" width="64" height="6" rx="3" fill="#A9CFC4"/>
+  <rect x="468" y="142" width="54" height="6" rx="3" fill="#A9CFC4"/>
+  <rect x="468" y="156" width="60" height="6" rx="3" fill="#A9CFC4"/>
+  <rect x="468" y="176" width="66" height="34" rx="2" fill="#DDEEE9"/>
+  <path d="M476 187h36M476 198h24" stroke="#176B63" stroke-width="3" stroke-linecap="round"/>
+  <rect x="468" y="224" width="34" height="9" rx="4.5" fill="#176B63"/>
+  <!-- student -->
+  <path d="M46 460c0-70 44-112 106-112s106 42 106 112z" fill="#176B63"/>
+  <path d="M112 360c14 22 66 22 80 0" fill="none" stroke="#145C55" stroke-width="3"/>
+  <rect x="138" y="314" width="28" height="44" rx="10" fill="#B07A57"/>
+  <ellipse cx="154" cy="284" rx="38" ry="43" fill="#C98F6B"/>
+  <path d="M112 330c-18-62 2-114 56-116 34-1 52 22 48 50-12-10-32-14-48-9-14 4-20 16-20 30 0 17 4 32 10 45-18 7-38 8-46 0z" fill="#2B211C"/>
+  <ellipse cx="158" cy="296" rx="6" ry="9" fill="#B07A57"/>
+  <path d="M191 282c5 4 7 9 4 13" fill="none" stroke="#B07A57" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M207 372c18-14 30-40 36-72" fill="none" stroke="#145C55" stroke-width="22" stroke-linecap="round"/>
+  <g transform="rotate(14 262 268)">
+    <rect x="240" y="232" width="44" height="76" rx="8" fill="#123B38"/>
+    <rect x="245" y="240" width="34" height="58" rx="3" fill="#F5F4EC"/>
+    <rect x="250" y="248" width="20" height="5" rx="2.5" fill="#D9806A"/>
+    <rect x="250" y="259" width="24" height="5" rx="2.5" fill="#D8AB68"/>
+    <rect x="250" y="270" width="16" height="5" rx="2.5" fill="#A9CFC4"/>
+  </g>
+  <circle cx="246" cy="296" r="13" fill="#C98F6B"/>
+</svg>

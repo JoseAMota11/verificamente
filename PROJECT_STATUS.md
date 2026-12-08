@@ -7,16 +7,14 @@ Planning baseline: 2026-12-08.
 - Product planning direction: owner agreed to the technical proposal and emphasized original art direction.
 - Workspace: local WSL checkout. The branch started with a clean working tree.
 - Repository: public `JoseAMota11/verificamente`, verified against GitHub's repository API. The local fetch and push remote is `https://github.com/JoseAMota11/verificamente.git`.
-- Current stage: **E00 — INDEPENDENT RUNTIME AUDIT COMPLETE**. G00 remains open pending the limited closure review, required remote CI verification and final owner approval.
-- Branch: `feat/00-foundation`. Initial commit and verified `main` and `origin/main` baseline: `4fbdcd526a73808ff728200b11bc1c14e09b5041`. Tested and statically reviewed implementation: `ef3fd3834d80fec264a11e19dbf7a8c34c32d291`.
-- The foundation screen builds and runs locally. GitHub Actions execution and deployment are pending.
-- AGY's original runtime verdict on `012d760` was **PASS**. The owner-side assessment maps that historical result to **PASS WITH OBSERVATIONS** under the adopted audit vocabulary. The governance delta follows the audited commit.
-- Sanitized E00 review range: `4fbdcd5..3cab512`, plus the documentation-only L1 closure entry below. The sanitized audit-equivalent snapshot is `37d2401`. Its tree matches the independently audited `012d760` exactly.
+- Current stage: **E01 — STOPPED AT G01 (CORRECTIVE RE-REVIEW)**. The independent G01 audit of `588cb54` returned **FAIL** because of a Firefox SVG icon defect. Corrections are committed locally on `feat/01-interface`, which is not pushed. They await AGY re-review and owner manual verification in Firefox.
+- E00 merged to `main` through pull request #1 as merge commit `304b57d344634ec5436c74034fe85013aa695bd5`. The tip of the merged branch was `9364e0d`.
+- E01 baseline: `main` and `origin/main` at `304b57d`, verified with a clean working tree before branching.
 
 | Stage | Status | Gate |
 |---|---|---|
-| E00 Foundation | Implemented, locally verified and independently audited at `012d760` | G00 pending limited closure review, hosted CI and owner approval |
-| E01 Design | Not started | G01 pending |
+| E00 Foundation | Merged to `main` (`304b57d`). Hosted CI passed on the PR and after the merge. | G00 closed per owner-supplied AGY closure verdict PASS WITH OBSERVATIONS and owner merge |
+| E01 Design | E01-D committed (`588cb54`). G01 audit FAIL. Corrective commit made, not pushed. | G01 pending: AGY re-review, owner Firefox check and visual sign-off |
 | E02 Evidence | Not started | G02 pending |
 | E03 Verification | Not started | G03 pending |
 | E04 Education | Not started | G04 pending |
@@ -39,6 +37,8 @@ Planning baseline: 2026-12-08.
 | D10 | Codex owns infrastructure, architecture, backend, AI integration and automated tests. Claude Code owns visual identity, art direction, illustrations, frontend and UX. AGY (Antigravity) owns independent technical and visual review. ChatGPT provides technical leadership, planning and coordination. The owner decides stage gates and authorizes merges. | Owner assignment. [AGENTS.md](AGENTS.md) remains canonical for governance. |
 | D11 | Use only the authorized human Git identity. Keep AI attribution out of commits, contributor records and public credits. Preserve legitimate human attribution and required third-party notices. Check unpublished commits before the first push. | Owner adopted 2026-12-08 in `AGENTS.md`. |
 | D12 | All independent reviewers follow [AUDIT_STANDARD.md](AUDIT_STANDARD.md) v1.0. [QA_PLAN.md](QA_PLAN.md) defines required tests and the active stage defines acceptance. Owner approval and required hosted CI verification remain separate from audit verdicts. | Owner adopted 2026-12-08. E00 requires hosted CI verification before G00 approval. |
+| D13 | The creative proposal at `7561d3e` is approved, including concept, palette and token deviations, illustration and icon family, page compositions and provisional copy. The owner selected logo direction A («Filtro V»). | Owner decision 2026-12-08 (E01-D closure). |
+| D14 | The E01-D copy accuracy changes and the corrected links to the educational pieces are approved. The jsx-a11y and React lint gap is temporarily accepted as OBS-E01-01. `@axe-core/playwright` is accepted as a partial compensating control. It does not replace static lint rules or manual accessibility verification. | Owner decision 2026-12-08 (E01-D closure). |
 
 ## Open dependencies
 
@@ -49,8 +49,19 @@ Planning baseline: 2026-12-08.
 | B03 | Authorized videos/text and reviewed transcripts/examples | Group + reviewer | Not supplied |
 | B04 | Current authorized INTEC orientation services | Group | Not confirmed |
 | B05 | OpenAI credentials, consent, budget and chosen model IDs | Owner + backend | Not supplied; demo independent |
-| B06 | Final logo, illustrations, visual approvals | Frontend/UX + owner | E01 pending |
+| B06 | Final logo, illustrations, visual approvals | Frontend/UX + owner | Creative proposal and logo direction A approved. E01-D implementation awaits owner visual sign-off at G01. |
 | B07 | Repository/remote and Vercel configuration | Owner + Lead | GitHub repository and `main` verified. Vercel configuration and deployment pending E06 authorization. |
+
+## Open observations
+
+| ID | Observation | State |
+|---|---|---|
+| AUD-E01-02 | Client pre-validation accepts URLs with userinfo (`https://user@www.tiktok.com/…`) and has no input length limit. | Deferred to E03 T022 (server schema and limits). |
+| OBS-E01-01 | `eslint-plugin-jsx-a11y` 6.10.2 and `eslint-plugin-react` 7.37.5 declare ESLint ≤9 peer ranges and cannot be installed against ESLint 10 with strict peers. JSX accessibility and React static lint rules are therefore absent. axe-core end-to-end checks are a partial compensating control (D14). | Open. Reassess in E05. |
+| OBS-E01-02 | Firefox 159 (Playwright build 1572) crashes its content process when six axe-core 4.14.1 rules run after text is typed into a form field. The rules are `aria-allowed-attr`, `aria-conditional-attr`, `aria-prohibited-attr`, `label-content-name-mismatch`, `nested-interactive` and `target-size`. A minimal static page does not reproduce the crash, so its exact trigger is unconfirmed. The six rules pass in Chromium. The CI suite runs in Chromium only. | Open, tooling observation. Reassess in E05. No further investigation now. |
+| OBS-E01-03 | Screen reader verification has not been performed. | Owner-led manual verification in E05. |
+| DEF-E01-01 | Standalone logo exports (`design/e01/assets/brand/logo*.svg`) use live text. | Outline before any external asset distribution. |
+| DEF-E01-02 | Open Graph image (DESIGN_SYSTEM.md §3) | E06. |
 
 B01–B04 do not prevent foundation work. They may prevent full academic release or require transparent incomplete delivery; never fabricate completion. B05 is needed only for controlled live integration tests/activation.
 
@@ -167,3 +178,136 @@ The owner authorized a local replay from the public baseline `4fbdcd5`. The repl
 The replay tip `3cab512` has the same Git tree as the original tip `10d9af9`. The replayed audit-equivalent snapshot `37d2401` has the same Git tree as `012d760`. This closure entry is the sole file difference from `10d9af9` at the branch tip. All executable files, tests, dependency inputs and CI configuration match both original references. Targeted verification covered Git whitespace checks for every replayed commit, documentation links, QA inventory and commit metadata. The application suite was not rerun because executable and dependency inputs were identical.
 
 **G00 remains open.** AGY is requested to review the sanitized range and closure documentation under [AUDIT_STANDARD.md](AUDIT_STANDARD.md), with `012d760` as the historical independent audit reference. GitHub Actions is **NOT RUN**, and final owner approval is pending.
+
+### E00 merge and hosted CI — 2026-12-08
+
+Verified on 2026-12-08 with `gh` against `JoseAMota11/verificamente`:
+
+| Check | Result |
+|---|---|
+| Pull request #1 (`feat/00-foundation` → `main`) | MERGED at 2026-12-08T16:42:11Z. Head `9364e0d`, merge commit `304b57d`. |
+| PR check `CI / Foundation checks` | SUCCESS. Run 48108861306 completed at 2026-12-08T16:41:27Z. |
+| Post-merge `CI` run on `main` (push, `304b57d`) | SUCCESS. Run 48109218670. |
+| Branch protection on `main` | The classic protection API reports none (404). Repository ruleset «Protect main» (29034752) is **active** on the default branch. It blocks deletion and non-fast-forward pushes. It requires a pull request with resolved review threads, the merge method only and zero required approvals. It requires the strict status check `Foundation checks`. |
+
+The independent closure verdict for E00 (AGY, **PASS WITH OBSERVATIONS**, findings L1–L3 closed) is recorded as supplied by the owner in the E01 assignment. The audit report itself is not in this repository.
+
+### E01 creative proposal handoff — 2026-12-08
+
+- Stage: E01-A, E01-B and E01-C (creative direction, assets and tokens, page compositions). Branch `feat/01-interface` from `304b57d`.
+- Delivered: a self-contained preview in `design/e01/`, which is not a production route and is not imported by the app. It contains a design board, four responsive page compositions, all eight `/verificar` states, 2 logo directions with variants and favicon, tokens, a 25-icon sprite, 7 original SVG illustrations and 23 PNG renders. `DESIGN_SYSTEM.md` §8 records asset provenance, and the new §9 summarizes the proposal and the token deviations awaiting approval.
+- No production source, dependencies, tests, CI or routes changed. No evidence, clinical content, analysis logic or provider integration was added. All result, claim, source and educational copy is marked illustrative or pending review.
+
+| Command or check | Result |
+|---|---|
+| `npm run lint` (Node 26.14.0 via fnm) | PASS (0) |
+| `npm run typecheck` | PASS. Route types generated, and `tsc --noEmit` reported no errors. |
+| `npm run test` | PASS. 1 of 1 test. |
+| Playwright Chromium render of 12 desktop and 11 mobile views from a local static server | PASS. No console errors, failed requests or horizontal overflow at 1440, 390 and 320 px. |
+| WCAG contrast of proposed text and control pairs (computed) | PASS. Every text pair is at least 4.5:1. Control borders are 3.43:1. |
+| `npm run build`, `npm run test:e2e` | NOT RUN. The application code is unchanged from `304b57d`. |
+| Keyboard, screen reader and 200% zoom checks | NOT RUN. Deferred to the E01-D implementation. |
+
+Owner decisions requested are listed in `DESIGN_SYSTEM.md` §9 and on the board (section 11): overall concept, logo A or B, palette deviations, illustration and icon family, page compositions and provisional visible copy. The deferred E01 task to add JSX accessibility and React lint coverage (`eslint-plugin-jsx-a11y`, `eslint-plugin-react`) remains open for E01-D. Independent review has not been requested yet. Next action: owner creative review. Do not start E01-D until it is approved.
+
+### E01-D implementation handoff — 2026-12-08
+
+- Stage: E01-D (T010b navigation, T011 home, T012 verification, T013 results shell, T014 responsive and accessibility). Branch `feat/01-interface`, baseline `7561d3e`. No commit yet. The owner's uncommitted `AGENTS.md` change is preserved and is not part of this work.
+- Summary: the approved `design/e01/` compositions are implemented as production Next.js routes. The tokens are in `src/styles/tokens.css`, and the global styles in `src/app/globals.css` port the preview stylesheet without the review toolbar. The approved SVG assets ship unmodified in `public/` and `src/app/icon.svg`. Fraunces and Geist are self-hosted through `next/font`.
+- Components: `src/components/{brand,ui,layout,results,verification}`. They include the header with an accessible mobile menu, the footer, the academic band, the platform selector, the verification form and state panels, and the result view with summary, coverage, claim map, accessible lanes and table, claim blocks, source references and guidance strip.
+- Contract types in `src/types/analysis.ts` mirror TECHNICAL_SPEC §4 and are to be replaced by Zod-inferred types in E03. The isolated placeholders in `src/data/illustrative-results.ts` are labeled «Contenido ilustrativo» wherever they render. Their sources carry no URLs. E03 must delete them.
+- Verification behavior without an analysis service: client-side pre-validation reports invalid input. Valid input is reported as unavailable, never as a result. The three example buttons open illustrative mixed, all-insufficient and no-claims shells. Processing and service-error states exist, but production cannot reach them until E03. The development-only `?estado=` review hook renders them and is compiled out of production builds (verified: absent from `.next/static`).
+- Copy changes from the approved preview, made for accuracy: «Disponible con ejemplos preparados de» became «Pensado para contenido de». The demo notice and example descriptions no longer claim that prepared examples exist. The guide tag reads «Borrador pendiente de revisión». The unavailable panel covers text as well as links. The preview's cover links all pointed to piece 1; each now points to its own piece.
+
+| Command or check (Node 26.14.0, `ANALYSIS_MODE=demo`, telemetry off) | Result |
+|---|---|
+| `npm install --strict-peer-deps --save-dev --save-exact @axe-core/playwright@4.14.1` | PASS (0). Zero vulnerabilities. |
+| `npm ci` | PASS (0). Zero vulnerabilities. |
+| `npm run lint` | PASS (0). Zero warnings. |
+| `npm run typecheck` | PASS (0) |
+| `npm run test` | PASS (0). 4 files, 27 tests: pages, formatting and placeholder consistency, input validation, and every verification state. |
+| `npm run build` | PASS (0). `/`, `/verificar`, `/aprender`, `/orientacion` and `/icon.svg` prerendered as static content. |
+| `env -u NO_COLOR CI=1 npm run test:e2e` | PASS (0). 18 Chromium tests. Each route has axe WCAG 2.0/2.1/2.2 A/AA checks with zero violations and no horizontal overflow at 320 px. Also covered: navigation and `aria-current`, mobile menu with Escape, skip link, the invalid, unavailable, result, all-insufficient and no-claims flows with focus management, platform-change reset, result reflow at 320 px and zero third-party requests. |
+| `git diff --check` | PASS (0) |
+| Visual comparison: Playwright screenshots of 11 views at 1440 and 390 px from `next dev`, compared with `design/e01/renders/` | PASS on inspection. The compositions match. The link underlines removed by Tailwind preflight were restored. |
+| Manual screen reader, 200% browser zoom, Firefox spot check | Initially NOT RUN. See the closure verification below. |
+| `eslint-plugin-jsx-a11y` / `eslint-plugin-react` lint coverage | BLOCKED. The latest releases (6.10.2 and 7.37.5) declare ESLint ≤9 peers, and the project uses ESLint 10 with strict peers. axe-core end-to-end checks partly mitigate the gap. |
+| GitHub Actions hosted CI | NOT RUN. Nothing is pushed. The existing workflow already installs Chromium and runs `test:e2e`. |
+
+| E01-D criterion | Status |
+|---|---|
+| T010b navigation | PASS. Desktop and mobile navigation, current page, skip link and Escape. |
+| T011 home | PASS. Matches the approved composition. |
+| T012 verification | PASS. All eight designed states are implemented. Production does not fake processing or errors. |
+| T013 results shell | PASS. Summary derives from data, including null and zero values. The map has a text and table equivalent and isolated labeled placeholders. |
+| T014 responsive and accessibility | PASS for automated checks at 320, 390 and 1440 px. Manual screen reader and zoom checks NOT RUN. |
+| G01 | BLOCKED pending independent review under AUDIT_STANDARD.md and owner visual sign-off. |
+
+- Security and privacy: no storage, cookies, analytics, provider calls or runtime third-party requests. Input stays in component state only and never enters the URL.
+- Not added: Open Graph image, outlined standalone logo exports, final educational content, institutional contacts.
+- Owner decisions on this handoff are recorded as D13 and D14.
+
+### E01-D closure verification — 2026-12-08
+
+Targeted checks ran with scripted Playwright against the unchanged production build (`next start`). Chromium 159.0.8154.6 and Firefox 159.0 (Playwright build 1572, installed to the user cache) were used. The scripts were temporary and are not part of the repository. The reduced-motion check used the development server for the dev-only processing state. No application code changed after the full suite recorded above, so the full suites were not repeated.
+
+| Check | Result |
+|---|---|
+| `npx playwright test --browser=firefox` (existing 18-test suite) | 16 PASS, 2 FAIL. Both failures are OBS-E01-02 content-process crashes during the axe scan in the invalid and unavailable states. Repeated three times with the same result. Every functional assertion before the scan passed. |
+| Firefox axe in those two states, excluding the six crashing rules | PASS. Zero WCAG 2.0/2.1/2.2 A/AA violations. Focus was on the error summary and the unavailable panel respectively. |
+| 200% zoom, emulated as 720×450 and 640×400 CSS px at device scale factor 2 (1440- and 1280-px windows), Chromium and Firefox | PASS. Zero horizontal overflow on all four routes and the result view. The mobile menu takes over. The full-page result view at 640 px reflows to a single column without clipping (inspected). |
+| Keyboard, Chromium and Firefox | PASS. `/verificar` tab order is skip link, logo, three navigation links, the platform radio group, input, three examples, then submit. Every stop shows a focus ring of 2 px or more. Arrow keys change platform. Enter submits. Focus moves to the unavailable panel, the result heading (Tab then reaches «Analizar otro contenido») and, after reset, the page heading. Claim-map links jump to their claim. The mobile menu opens with Enter and Tab enters it. Escape handling and the skip link are covered by the end-to-end suite. |
+| `prefers-reduced-motion`, Chromium and Firefox | PASS. With `reduce`, the lens and button animations compute to `none`, and the duration tokens and navigation transitions compute to `0s`. Without the preference, `align`, `settle` and 0.2 s apply. |
+| Screen reader | NOT RUN. Pending manual review (OBS-E01-03). |
+
+**Remaining E01-D items.** No authorized E01-D implementation task is incomplete. These items remain outside it or are deferred:
+
+- Standalone logo exports in `design/e01/assets/brand/logo*.svg` still use live Fraunces text. The production UI does not use them. Outline them before any standalone export.
+- The Open Graph image listed in DESIGN_SYSTEM.md §3 was not part of the E01-D tasks and does not exist.
+- Licensing for Fraunces and Geist (SIL OFL 1.1) is documented in DESIGN_SYSTEM.md §8, and the license permits self-hosting. The repository does not yet include the OFL text or a third-party notices file. Adding one before delivery (E06) is recommended.
+- Screen reader verification is pending (OBS-E01-03).
+
+**Screenshot retention.** Keep the committed 7.1 MB `design/e01/renders/` unchanged as the approved reference. Do not commit full-page implementation screenshots. Attach them to the pull request or audit report, or have the reviewer regenerate them. Regeneration is reproducible with `next dev` and `/verificar?estado=…`. If repository retention is required, commit at most about six viewport-height captures (four routes, the result view and one mobile view), compressed to WebP, under 1 MB in total.
+
+**Commit composition note.** The governance commit (`docs(governance): …`) unintentionally includes the deletion of the E00 test `tests/unit/home-page.test.tsx`, which had been staged earlier during E01-D. The test asserted the old foundation screen, so it would no longer pass. The E01-D commit adds its replacement, `tests/unit/pages.test.tsx`. Neither commit is pushed. Moving the deletion into the E01-D commit would rewrite local history and requires owner authorization.
+
+**Audit readiness.** The branch is ready for an independent G01 audit under AUDIT_STANDARD.md. The scope is `304b57d..feat/01-interface`, with the E01-D implementation commit and the separate governance commit. Mandatory owner visual sign-off remains separate. Reviewers should treat OBS-E01-01 to OBS-E01-03 as open observations. Nothing is pushed, merged or deployed, and E02 has not started.
+
+### G01 independent audit and corrective implementation — 2026-12-08
+
+- **Verdict:** AGY's independent G01 audit of `588cb54` returned **FAIL**, as reported by the owner. The audit report is not in this repository. The confirmed defect: Firefox ignores the `<style>` element inside an externally referenced SVG sprite (`<use href="/icons.svg#…">`). Icons styled by the sprite's `.s` class therefore rendered with default fill and no stroke. AGY also raised AUD-E01-01 (icon resilience) and AUD-E01-02 (input hardening, deferred).
+- **OWNER-E01-01 correction:** `public/icons.svg` no longer embeds a stylesheet. Each of the 29 elements that used `class="s"` now carries `fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"`. Geometry, colors, filled accents, the claim-status symbols and the elements that already had explicit attributes are unchanged, and the file parses as valid XML. `design/e01/assets/icons.svg` is synchronized with it. The approved renders in `design/e01/renders/` are kept unchanged as historical evidence.
+- **AUD-E01-01 correction:** the `Icon` host `<svg>` now declares `viewBox="0 0 24 24"` with fallback `width="24" height="24"`. The CSS sizing (`.icon`, 1.25em) still takes precedence, and `aria-hidden="true"` and `focusable="false"` are unchanged.
+- **Font licensing:** [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) adds the upstream copyright notices, and `licenses/` holds verbatim OFL 1.1 texts from google/fonts, with source commits recorded.
+- **Governance:** `AGENTS.md` adds the owner-led manual verification rule.
+- **Deferred, not implemented:** AUD-E01-02 → E03 T022; OBS-E01-01, OBS-E01-02, OBS-E01-03 → E05; logo outlining (DEF-E01-01) → before external distribution; Open Graph image (DEF-E01-02) → E06. See *Open observations*.
+
+| Command (Node 26.14.0, `ANALYSIS_MODE=demo`, telemetry off) | Result |
+|---|---|
+| `npm run lint` | PASS (0). Zero warnings. |
+| `npm run typecheck` | PASS (0) |
+| `npm run test` | PASS (0). 5 files, 32 tests, including 5 new sprite and `Icon` regression tests. |
+| `npm run build` | PASS (0). All routes prerendered as static. |
+| `env -u NO_COLOR CI=1 npm run test:e2e` (Chromium, targeted regression) | PASS (0). 18 of 18 Chromium tests, including axe WCAG A/AA checks on every route. |
+| Firefox icon rendering, Edge, 200% zoom and screen reader | NOT RUN by the agent, per the manual verification rule. Owner verification pending. |
+
+AUD-E01-01 and OWNER-E01-01 are implemented but not formally closed. Closure requires AGY re-review. G01 remains open, and E02 has not started.
+
+### G01 — Independent Audit Closure and Owner Approval
+
+- Audited candidate: `8e65f2a`.
+- Independent audit verdict: PASS WITH OBSERVATIONS.
+- OWNER-E01-01: CLOSED.
+- AUD-E01-01: CLOSED.
+- Font licensing: verified.
+- Owner visual verification: PASS in both browsers.
+- Unit tests: 32/32, independently verified.
+- Chromium E2E: 18/18, implementer-reported.
+- Lint and typecheck: independently verified PASS.
+- Production build: implementer-reported PASS.
+- New findings: none.
+- Remaining observations: accepted and deferred to their documented stages.
+- Owner decision: G01 approved, subject to successful hosted CI before merge.
+- Hosted CI and merge: pending.
+
+E02 remains unauthorized until E01 is merged and its closure requirements are satisfied.
