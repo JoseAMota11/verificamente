@@ -47,6 +47,18 @@ export const analysisResultSchema = z.strictObject({
   evidenceVersion: nonemptyText,
 });
 
+export const analyzeErrorSchema = z.strictObject({
+  status: z.literal("error"),
+  code: z.enum([
+    "INVALID_INPUT", "INPUT_TOO_LONG", "CONTENT_UNAVAILABLE", "RATE_LIMITED",
+    "PROVIDER_ERROR", "SERVICE_UNAVAILABLE", "ANALYSIS_TIMEOUT",
+  ]),
+  message: nonemptyText,
+});
+
+export const analyzeResponseSchema = z.discriminatedUnion("status", [analysisResultSchema, analyzeErrorSchema]);
+export type AnalyzeError = z.infer<typeof analyzeErrorSchema>;
+
 export type Platform = z.infer<typeof platformSchema>;
 export type ClaimStatus = z.infer<typeof claimStatusSchema>;
 export type UnsupportedReason = z.infer<typeof unsupportedReasonSchema>;

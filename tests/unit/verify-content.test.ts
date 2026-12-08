@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { zodTextFormat } from "openai/helpers/zod";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildAnalysisResult } from "@/lib/analysis/analysis-result";
@@ -8,46 +7,11 @@ import * as catalog from "@/lib/evidence/catalog";
 import { ProviderError } from "@/lib/providers/openai-client";
 import { MAX_CLAIMS } from "@/types/analysis";
 import { syntheticFixture } from "../fixtures/analysis/reviewed-shape";
+import { blue, contextual, draft, projection, red, source } from "../fixtures/analysis/approved-library";
 
 const provider = vi.hoisted(() => vi.fn());
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/providers/openai-analysis", () => ({ requestStructuredAnalysis: provider }));
-
-// Synthetic library statements exercise evidence mechanics without clinical assertions or real approvals.
-const source = {
-  id: "synthetic-library", title: "Inventario sintético", organization: "Biblioteca de prueba",
-  kind: "health-agency-publication", url: "https://example.org/synthetic-library",
-  publishedAt: null, accessedAt: "2026-01-01", verificationStatus: "verified",
-  relevantSection: "Estantes", limitations: "Solo inventario de prueba.",
-};
-const blue = {
-  id: "synthetic-blue-shelf", topic: "anxiety", category: "inventory",
-  statement: "El estante azul tiene cinco cajas.", explanation: "Las cajas se contaron en enero.",
-  limitations: "El recuento solo aplica a la biblioteca de prueba.", sourceIds: [source.id],
-  relevantSection: "Estante azul",
-};
-const red = {
-  ...blue, id: "synthetic-red-shelf", topic: "depression",
-  statement: "El estante rojo tiene siete cajas.", relevantSection: "Estante rojo",
-};
-const contextual = { ...blue, id: "synthetic-contextual", topic: "self-diagnosis" };
-const draft = { ...blue, id: "synthetic-draft" };
-
-function approve(content: typeof blue) {
-  const reviewedAt = "2026-01-02";
-  const reviewRef = "synthetic-test-only";
-  const reviewDigest = createHash("sha256")
-    .update(JSON.stringify({ content, sources: [source], reviewedAt, reviewRef })).digest("hex");
-  return { ...content, reviewStatus: "approved", reviewedAt, reviewRef, reviewDigest };
-}
-
-const projection = catalog.selectApprovedEvidence(catalog.validateEvidenceCatalog({
-  schemaVersion: 1,
-  sources: [source],
-  criteria: [approve(blue), approve(red), approve(contextual), {
-    ...draft, reviewStatus: "draft", reviewedAt: null, reviewRef: null, reviewDigest: null,
-  }],
-}));
 
 function ref(criterion = blue, excerpt = criterion.statement) {
   return { criterionId: criterion.id, excerpt };

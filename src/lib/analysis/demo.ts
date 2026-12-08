@@ -14,12 +14,26 @@ const unavailable = {
   },
 } as const;
 
+/** Only selector IDs and platforms can be shared with the verification page. */
+export function listReviewedExamples() {
+  const evidence = loadApprovedEvidence();
+  if (evidence.criteria.length === 0) return [];
+  return (validateReviewedFixtures(reviewedExamples, evidence) ?? [])
+    .map(({ id, platform }) => ({ id, platform }));
+}
+
 /** Accept only a validated request and the bundled, reviewed production inventory. */
 export function resolveDemoAnalysis(request: AnalyzeRequest) {
   const evidence = loadApprovedEvidence();
   const fixtures = validateReviewedFixtures(reviewedExamples, evidence);
   const match = fixtures && resolveReviewedContent(request, fixtures);
   if (!match) return unavailable;
+  if (evidence.criteria.length === 0) {
+    return { ok: false, error: {
+      code: "SERVICE_UNAVAILABLE",
+      message: "El servicio de análisis no está disponible por ahora.",
+    } } as const;
+  }
 
   const inputOrigin = request.inputType === "url" ? "transcript" : request.inputType;
   const result = buildAnalysisResult({
@@ -27,5 +41,5 @@ export function resolveDemoAnalysis(request: AnalyzeRequest) {
     inputOrigin,
     claims: match.reviewedResult.claims,
   }, evidence);
-  return result ? { ok: true, ...result } as const : unavailable;
+  return result ? { ok: true, result } as const : unavailable;
 }
