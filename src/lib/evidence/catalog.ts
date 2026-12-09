@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import catalogData from "@/data/evidence/catalog.json";
+import catalogData from "../../data/evidence/catalog.json" with { type: "json" };
 
 const identifier = z.string().regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
 const text = z.string().trim().min(1);
@@ -18,13 +18,19 @@ const sourceSchema = z.strictObject({
     return !url.username && !url.password;
   }, "Source URL must not contain credentials"),
   publishedAt: date.nullable(),
+  updatedAt: date.optional(),
   accessedAt: date,
   verificationStatus: z.literal("verified"),
   relevantSection: text,
   limitations: text,
 }).refine((source) => !source.publishedAt || source.publishedAt <= source.accessedAt, {
   path: ["publishedAt"],
-  message: "Publication or revision date must not follow source access",
+  message: "Publication date must not follow source access",
+}).refine((source) => !source.updatedAt || (
+  source.updatedAt <= source.accessedAt && (!source.publishedAt || source.publishedAt <= source.updatedAt)
+), {
+  path: ["updatedAt"],
+  message: "Update date must follow publication and must not follow source access",
 });
 
 const criterionSchema = z.strictObject({
@@ -110,12 +116,15 @@ export function loadEvidenceCatalog() {
   return validateEvidenceCatalog(catalogData);
 }
 
-/** Analysis projection for a catalog that has already passed validation. */
-export function selectApprovedEvidence(catalog: ReturnType<typeof validateEvidenceCatalog>) {
+export type EvidencePolicy = "professionally-approved-v1" | "academic-demonstration-v1";
+
+/** Both policies use the same validated catalog, clinical topics and source constraints. */
+function selectEvidence(catalog: ReturnType<typeof validateEvidenceCatalog>, policy: EvidencePolicy) {
   const { evidenceVersion, criteria, sources } = catalog;
   const approved = criteria.flatMap((criterion) => {
     const topic = clinicalTopic.safeParse(criterion.topic);
-    return criterion.reviewStatus === "approved" && topic.success
+    return topic.success && (criterion.reviewStatus === "approved"
+      || (policy === "academic-demonstration-v1" && criterion.reviewStatus === "draft"))
       ? [{ ...criterion, topic: topic.data }]
       : [];
   });
@@ -123,7 +132,15 @@ export function selectApprovedEvidence(catalog: ReturnType<typeof validateEviden
   return { evidenceVersion, criteria: approved, sources: sources.filter(({ id }) => sourceIds.has(id)) };
 }
 
+export function selectApprovedEvidence(catalog: ReturnType<typeof validateEvidenceCatalog>) {
+  return selectEvidence(catalog, "professionally-approved-v1");
+}
+
 /** Server boundary. Load only the bundled catalog and fail closed on invalid data. */
 export function loadApprovedEvidence() {
   return selectApprovedEvidence(loadEvidenceCatalog());
+}
+
+export function loadAcademicEvidence() {
+  return selectEvidence(loadEvidenceCatalog(), "academic-demonstration-v1");
 }

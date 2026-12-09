@@ -7,7 +7,7 @@ Planning baseline: 2026-12-08.
 - Product planning direction: owner agreed to the technical proposal and emphasized original art direction.
 - Workspace: local WSL checkout. The branch started with a clean working tree.
 - Repository: public `JoseAMota11/verificamente`, verified against GitHub's repository API. The local fetch and push remote is `https://github.com/JoseAMota11/verificamente.git`.
-- Current work: **Gemini migration accepted for credential-free demo integration**. Owner acceptance is recorded below. Hosted CI and merge are pending. E04 has not started.
+- Current work: **E04 accepted and ready for integration subject to hosted CI** on `feat/04-education-orientation` from approved baseline `ef00b56`. Integration into main is pending.
 - E00 merged to `main` through pull request #1 as merge commit `304b57d344634ec5436c74034fe85013aa695bd5`. The tip of the merged branch was `9364e0d`.
 - E01 baseline: `main` and `origin/main` at `304b57d`, verified with a clean working tree before branching.
 - E03-A baseline: clean `main`, `HEAD`, local `origin/main` and GitHub `refs/heads/main` at `f5b17e3c1d4e3e5c568cfb672d7a2a6580c06aa9` before branching to `feat/03-verification`.
@@ -19,7 +19,7 @@ Planning baseline: 2026-12-08.
 | E01 Design | Merged to `main` through PR #2 (`a5af39b`). Hosted CI passed on the PR and merge commit. | G01 closed following AGY PASS WITH OBSERVATIONS and owner approval |
 | E02 Evidence | Merged through PR #3 (`f5b17e3`) after technical approval and successful hosted CI. | G02 technical approved. Full G02 clinical and fixture approval BLOCKED (B02/B03). |
 | E03 Verification | Merged through PR #4 (`59ed8b7`). Hosted CI passed on the PR and merge commit. | G03 technical PASS WITH OBSERVATIONS. Full acceptance BLOCKED on B02/B03. Live verification BLOCKED on B05. |
-| E04 Education | Not started | G04 pending |
+| E04 Education | Independently audited and owner-accepted. Ready for integration subject to hosted CI. | G04 PASS WITH OBSERVATIONS. B02 remains open for clinical validation, B04 for operational confirmation, and B05 for live use. |
 | E05 QA | Not started | G05 pending |
 | E06 Delivery | Not started | G06 pending |
 
@@ -43,16 +43,18 @@ Planning baseline: 2026-12-08.
 | D14 | The E01-D copy accuracy changes and the corrected links to the educational pieces are approved. The jsx-a11y and React lint gap is temporarily accepted as OBS-E01-01. `@axe-core/playwright` is accepted as a partial compensating control. It does not replace static lint rules or manual accessibility verification. | Owner decision 2026-12-08 (E01-D closure). |
 | D15 | Evaluate Gemini as the preferred candidate for a zero-recurring-cost prototype. Use synthetic, mocked inputs for implementation and retain OpenAI pending provider selection. | Owner authorization for the bounded E03 evaluation. Superseded for technical selection and transcription by D16. |
 | D16 | Select Google Gemini with `gemini-3.5-flash-lite` as the sole intended text analysis model. Retire OpenAI and adopt offline transcript preparation with human review. Maintain credential-free public demo and a USD 0 infrastructure and provider expenditure target. | Owner approved 2026-12-08. Scientific and public live approvals remain pending. |
+| D17 | Professional psychological approval is no longer a blocking prerequisite for completing and demonstrating the academic prototype. Educational materials use reliable, traceable sources and are labeled «Sin revisión profesional». Professional approval remains required for clinical validation or broader deployment. The owner authorized eligible clinical drafts in the fixed-input, explicitly authorized local academic demonstration. The approved-evidence projection, review records and public route authorization retain their strict behavior. | Owner decision 2026-12-09. Distinguishes academic prototype readiness from clinical or production readiness. |
+| D18 | Verification results must show their scientific sources: original claim, classification, explanation and sources with direct links, per claim and consolidated without duplicates. Sources come only from the catalog via the result contract. Show available publication dates and claim-specific sections, preserving distinct sections when consolidating. | Owner requirement 2026-12-09. Presentation and contract implemented. |
 
 ## Open dependencies
 
 | ID | Dependency | Responsible role | State |
 |---|---|---|---|
 | B01 | Questionnaire findings and priorities | Academic group | Not supplied |
-| B02 | Qualified Psychology reviewer and approval records | Academic group / reviewer | Not supplied |
+| B02 | Qualified Psychology reviewer and approval records | Academic group / reviewer | Not supplied. Not blocking the academic demonstration (D17). Still required for clinical validation or broader deployment. |
 | B03 | Authorized videos/text and reviewed transcripts/examples | Group + reviewer | Not supplied |
-| B04 | Current authorized INTEC orientation services | Group | Not confirmed |
-| B05 | Live authorization, eligibility and terms, privacy and consent, content authorization, server-only credentials, enforced USD 0 spend, cross-instance abuse controls and controlled verification against approved material | Owner + backend | OPEN / BLOCKED. The technical provider and model are selected. Demo is independent. |
+| B04 | Current authorized INTEC orientation services | Group | The technical lead independently retrieved the official OASIS «Descubrimiento Emocional» page and the government announcement dated 2026-02-09 concerning the 811 transition. The frontend implementer's direct requests returned HTTP 403 for both pages. Operational and appointment availability remain unconfirmed. The UI links to the official publications and gives no contact links, hours, prices or response times. |
+| B05 | Live authorization, eligibility and terms, privacy and consent, content authorization, server-only credentials, enforced USD 0 spend, cross-instance abuse controls and controlled verification against approved material | Owner + backend | OPEN. The fixed-input, local academic path is implemented and mock-verified. A live run requires separate authorization and account, privacy and USD 0 checks. Unrestricted public processing remains unauthorized and needs separate controls and approval. Credential-free demo is independent. |
 | B06 | Final logo, illustrations, visual approvals | Frontend/UX + owner | Creative proposal and logo direction A approved. Owner visual verification passed at G01. |
 | B07 | Repository/remote and Vercel configuration | Owner + Lead | GitHub repository and `main` verified. Vercel configuration and deployment pending E06 authorization. |
 
@@ -1004,3 +1006,52 @@ The selected model is `gemini-3.5-flash-lite`. OpenAI runtime integration and it
 The acceptance covers technical integration only. Full canonical G03 acceptance remains open. Public Gemini execution remains disabled. B02, B03 and B05 remain OPEN. All 18 production criteria remain drafts, none are professionally approved, and the reviewed example inventory remains empty. OBS-GEM-01 remains CLOSED, OBS-GEM-02 INFORMATIONAL, OBS-SPAN-01 OPEN and OBS-E03-01 PARTIALLY ADDRESSED and OPEN. Other observation dispositions are unchanged. Offline transcript generation depends on external tooling, authorized media and human review. Automated in-app URL transcription remains unimplemented.
 
 Preflight verified the expected branch and baseline, the authorized human attribution in unpublished commits, no attribution trailers, documentation-only changes after the audit, and passing Git whitespace and credential-pattern checks. The ignored local credential file remains untracked and was not read. `npm prune --offline --ignore-scripts --no-audit --no-fund` removed one stale OpenAI package from local dependencies, with no manifest or lockfile changes. Repository quality gates were reused from the audit. Hosted CI and owner merge are pending. E04 may proceed only after hosted CI passes, the owner merges, and the owner authorizes the next stage.
+
+## E04 technical completion checkpoint — 2026-12-09
+
+Branch `feat/04-education-orientation` at approved baseline `ef00b56`, with all E04 changes uncommitted. The preflight confirmed the inherited frontend changes and tests were present. T033–T035 preserve the three illustrated educational pieces, the five-step practical guide and the approved page compositions. The pieces and guide share one explicit professional-review disclaimer. T036 verifies traceability to the catalog. T037 uses official OASIS and 811 publications with transparent availability limits (B04). The orientation copy identifies the announcement date.
+
+D17 adds a versioned academic policy for the local operator-run demonstration. It currently selects 12 draft anxiety and depression criteria from two verified WHO sources. The six contextual criteria are excluded. The validated catalog still contains zero professionally approved criteria and the reviewed examples inventory is empty. The public route retains `controlledAnalysisAuthorized: false`, and the controlled application path and reviewed fixtures still require approved evidence. The terminal command uses fixed, authored text, one explicit operator flag and the existing adapter. It has no HTTP entry point or arbitrary input. See [local academic demonstration](TECHNICAL_SPEC.md#local-academic-demonstration) for the prospective owner procedure.
+
+D18 adds optional catalog publication/update dates and claim-specific criterion/source/section citations. The consolidated list retains the distinct cited sections. A targeted publisher-date check confirmed the WHO page dates and corrected the MedlinePlus date from publication to update. The catalog hash and synthetic reference fixture binding were updated to reflect that metadata correction. Missing dates and ambiguous section-to-source assignments are omitted. The result's policy and hash identify the evidence projection. Provider output validation, scoring formulas and classification rules were preserved.
+
+B01 questionnaire findings and B03 example permissions and transcript review are outstanding. B02 is outside the academic demonstration prerequisite and still gates clinical validation and broader deployment. B04 operations and appointments require independent confirmation. B05 still gates real provider use and separately gates unrestricted public analysis. QA01–QA03 remain blocked on reviewed fixtures. Actual audiovisual transcription and automated URL-to-transcript requirements remain unresolved. Existing E02/E03 observations retain their dispositions.
+
+### Verification and handoff
+
+| Check | Outcome |
+|---|---|
+| `npm run lint` | PASS, exit 0. |
+| `npm run typecheck` | PASS, exit 0. Next route types and TypeScript checked in the credential-free copy. |
+| `npm run test` | PASS, exit 0, 298 tests in 16 files. The first full run had 5 stale assertions against the new contract and labels. They were updated and the final suite passed. |
+| `npm run build` | BLOCKED, exit 1. The initial Turbopack build could not fetch Fraunces and Geist. The network-enabled retry failed when its PostCSS worker could not bind a port (`Operation not permitted`). |
+| `npm run build -- --webpack` | PASS, exit 0, on the credential-free copy. The 37-test evidence prebuild also passed. |
+| `npm run test:e2e` | PASS, exit 0, 23 Chromium tests against the Webpack production build in 10.2 s. Includes route accessibility, 320 px reflow and the browser/server bundle boundary. |
+| Local terminal guard checks | PASS. The authorized command with the credential unset returned `SERVICE_UNAVAILABLE` (exit 1). An extra argument returned usage (exit 1). The adapter was exercised only with mocked Gemini responses. |
+| `git diff --check` | PASS, exit 0. |
+
+Checks used Node 26.14.0. The Next.js and browser checks used a copy containing only the required project files and dependencies, with demo mode and an empty provider credential. Real provider verification, independent G04 audit, clinical review and owner acceptance were NOT RUN. Owner manual verification still covers Firefox, Edge, 200% zoom, visual comparison and assistive technology. No stage advance is recorded.
+
+
+## E04 independent audit and owner acceptance — 2026-12-09
+
+**G04 verdict: PASS WITH OBSERVATIONS.** The independently audited candidate on `feat/04-education-orientation` used baseline `ef00b56` and comprised 25 modified tracked files and four untracked files. Before acceptance preparation, all 29 file hashes, the working-tree status and the tracked diff matched the independent audit artifacts. The audit manifest SHA-256 is `9e0376e0201ddbe40b14247a2e952ab1776744ef97a89ced10c26b51d0095f9b`. This status record is the only post-audit candidate edit.
+
+| Independent check | Result |
+|---|---|
+| Lint and typecheck | Both PASS |
+| Evidence prebuild | 37/37 |
+| Unit and integration | 298/298 across 16 files |
+| Existing Chromium E2E | 23/23 |
+| Independent Vitest adversarial probes | 10/10 |
+| Independent Chromium browser probes | 3/3 |
+| Client bundle isolation | 25 assets scanned, zero detected leaks |
+| Local Markdown links | 92/92 |
+| Candidate integrity | 29/29 files unchanged |
+| New implementation defects | Zero Critical, High, Medium or Low |
+
+The default Turbopack production build was blocked by environmental restrictions. A Webpack production build passed in an isolated audit copy using cached fonts. Hosted CI must confirm the unadapted default production build before integration.
+
+The owner reported satisfactory manual E04 acceptance. Screen-reader verification remains scheduled for E05. A live Gemini request was neither authorized nor executed for this acceptance. The controlled real-provider demonstration is deferred to E05 and remains subject to B05 authorization and controls.
+
+E04 is ready for integration subject to hosted CI. The public demo remains credential-free, and the controlled academic demonstration remains terminal-only. Professional approval is non-blocking for the academic prototype under D17. B01–B05, reviewed public fixtures, audiovisual transcription, historical observations and future E05/E06 work retain their recorded dispositions.

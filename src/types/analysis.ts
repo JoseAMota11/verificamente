@@ -17,6 +17,14 @@ export const claimAnalysisSchema = z.strictObject({
   evidenceIds: z.array(nonemptyText),
 });
 
+const resultClaimSchema = claimAnalysisSchema.extend({
+  citations: z.array(z.strictObject({
+    criterionId: nonemptyText,
+    sourceId: nonemptyText,
+    relevantSection: nonemptyText.optional(),
+  })).optional(),
+});
+
 const count = z.number().int().nonnegative();
 const percentage = z.number().min(0).max(100).nullable();
 const summarySchema = z.strictObject({
@@ -35,6 +43,8 @@ const sourceReferenceSchema = z.strictObject({
   title: nonemptyText,
   organization: nonemptyText,
   url: z.url({ protocol: /^https$/ }),
+  publishedAt: z.iso.date().optional(),
+  updatedAt: z.iso.date().optional(),
 });
 
 export const analysisResultSchema = z.strictObject({
@@ -42,9 +52,10 @@ export const analysisResultSchema = z.strictObject({
   mode: z.enum(["demo", "ai"]),
   inputOrigin: z.enum(["example", "transcript", "text"]),
   summary: summarySchema,
-  claims: z.array(claimAnalysisSchema),
+  claims: z.array(resultClaimSchema),
   sources: z.array(sourceReferenceSchema),
   evidenceVersion: nonemptyText,
+  evidencePolicy: z.enum(["professionally-approved-v1", "academic-demonstration-v1"]).optional(),
 });
 
 export const analyzeErrorSchema = z.strictObject({

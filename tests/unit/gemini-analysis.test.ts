@@ -13,7 +13,7 @@ const valid = { claims: [], limitExceeded: false };
 const validJson = JSON.stringify(valid);
 const instructions = "Synthetic analysis instructions.";
 const content = "🧪 El estante azul tiene dos cajas.";
-const data = { sourceSegments: [{ id: "s1", text: content }], approvedCriteria: [] };
+const data = { sourceSegments: [{ id: "s1", text: content }], eligibleCriteria: [] };
 const input = { schema: providerOutputSchema, instructions, data };
 const outbound = vi.fn<(url: string, init: RequestInit) => Promise<Response>>();
 const reply = (data: unknown, status = 200) => outbound.mockResolvedValue(Response.json(data, { status }));

@@ -126,9 +126,15 @@ type AnalysisResult = {
     unsupportedPercentage: number | null;
     coveragePercentage: number | null;
   };
-  claims: ClaimAnalysis[];
-  sources: Array<{ id: string; title: string; organization: string; url: string }>;
+  claims: Array<ClaimAnalysis & {
+    citations?: Array<{ criterionId: string; sourceId: string; relevantSection?: string }>;
+  }>;
+  sources: Array<{
+    id: string; title: string; organization: string; url: string;
+    publishedAt?: string; updatedAt?: string;
+  }>;
   evidenceVersion: string;
+  evidencePolicy?: "professionally-approved-v1" | "academic-demonstration-v1";
 };
 type AnalyzeError = { status: "error"; code: string; message: string };
 ```
@@ -153,20 +159,21 @@ The server prepares source segments, controls the evidence projection, verifies 
 
 Use the original decoded text up to the existing 5,000 UTF-16 code-unit limit. Spanish `Intl.Segmenter` sentence boundaries define contiguous localization units. Common fragmented titles such as `Dra.` and `Sr.` are joined to the following text on the same line. Preserve exact punctuation, line breaks, whitespace and Unicode composition. Assign sequential request-local IDs (`s1`, `s2`, …) with internal UTF-16 start and exclusive end offsets. Unpunctuated text may occupy one segment. Segments are useful for localization even where sentence boundaries differ from claim boundaries.
 
-The system message contains fixed classification, claim extraction and abstention instructions. The user-role JSON contains two fields, ordered `sourceSegments` carrying the complete decoded source exactly once as `{ id, text }` entries, and `approvedCriteria` carrying version-resolved `{ id, topic, statement, explanation, limitations }` data. The source and catalog fields cannot supply trusted instructions. Offsets, source URLs and review metadata stay on the server. The adapter derives the strict JSON response schema from Zod and validates the decoded response against it.
+The system message contains fixed classification, claim extraction and abstention instructions. The user-role JSON contains two fields, ordered `sourceSegments` carrying the complete decoded source exactly once as `{ id, text }` entries, and `eligibleCriteria` carrying version-resolved `{ id, topic, statement, explanation, limitations }` data. The source and catalog fields cannot supply trusted instructions. Offsets, source URLs and review metadata stay on the server. The adapter derives the strict JSON response schema from Zod and validates the decoded response against it.
 
 The provider returns `{ limitExceeded, claims }`. Each claim contains `originalText`, `segmentIds`, `topic`, `status`, `explanation` (a known code) and `criterionIds`. A quotation can reference one segment or two consecutive segments in source order when it actually crosses the boundary. The server requires one well-formed nonblank literal match in that smallest region, including when searching for overlapping occurrences of the same quotation. Unknown, reversed, non-adjacent, overly broad or ambiguous references fail the entire response. Two segments are the supported bound for a single quotation. Complete surrounding context still reaches the model, which can identify the assertion with a shorter verbatim span if it preserves meaning.
 
 The server derives absolute UTF-16 offsets, confirms the exact source slice and emits `claim-<start>-<end>` IDs. Multiple nonintersecting claims may reference the same segment. Distinct overlapping or nested spans fail closed. Once localized, lexical repeats are grouped using the existing case, spacing and Unicode-composition key and an optional terminal period. Compatible repeats keep the earliest proposed verified span. Conflicts reject the entire proposal. The maximum remains 20 distinct claims. A limit signal with an empty list returns the existing limit error, while contradictory mixed limit-and-claims output fails schema/domain acceptance.
 
-Criterion IDs must belong to the approved clinical projection, match the claim topic, and satisfy the status/abstention rules without duplicates. The displayed explanation uses the server's classification reason and the complete approved statement, explanation and limitations, as in the previous result presentation. Source links and the evidence version resolve through that same validated catalog. The review digest, date and reference continue to govern approval. Models supply neither excerpts nor provenance. Identifier integrity establishes attribution to an approved criterion. Semantic relevance, scientific entailment, claim atomicity and deduplication of differently worded statements still require separate validation. [Evidence methodology](EVIDENCE_METHODOLOGY.md#4-classification)
+Criterion IDs must belong to the effective clinical projection, match the claim topic, and satisfy the status/abstention rules without duplicates. The displayed explanation uses the server's classification reason and the complete catalog statement, explanation and limitations, as in the previous result presentation. Source links, available publication and update dates, and the evidence version resolve through that same validated catalog. Result claim `evidenceIds` still identify sources. Optional `citations` associate each criterion with each of its sources and carry the relevant section when it can be attributed. For a multi-source criterion the server only exposes a section for a source whose catalog section list names it. The consolidated list groups by source ID and retains the union of cited sections. Existing result payloads without these optional fields still parse. Fresh results record the versioned policy alongside the catalog hash. The review digest, date and reference continue to govern approval. Models supply neither excerpts nor provenance. Identifier integrity establishes attribution to an eligible catalog criterion. Semantic relevance, scientific entailment, claim atomicity and deduplication of differently worded statements still require separate validation. [Evidence methodology](EVIDENCE_METHODOLOGY.md#4-classification)
 
 ## 5. Modes and evidence
 
 | Mode | Behavior |
 |---|---|
 | demo (default/public) | Prepared fixtures, no API key required, no provider calls, no arbitrary live text processing |
-| ai (controlled only) | Approved evidence + structured extraction/classification for non-fixture texts; no URL scraping; example route still works |
+| ai (controlled application) | Professionally approved clinical evidence for authorized non-fixture text. Reviewed examples still use demo mode. |
+| ai (local academic demonstration) | Versioned academic projection from the same catalog, one fixed authored text and one explicitly authorized terminal invocation. |
 
 Missing key or invalid config must not cause hidden fallback to an unrelated demo result. Use explicit server configuration and guard live mode. AI output is provisional/orientative, never professionally reviewed merely because it uses approved criteria. See EVIDENCE_METHODOLOGY.md.
 
@@ -192,15 +199,21 @@ The key is optional for demo, build and tests. Keep it server-only, without a `N
 
 ### Gemini analysis and authorization
 
-`gemini-3.5-flash-lite` is the single model fixed in server code. The server-only handler uses the Gemini adapter after server-owned authorization, text-input and mode checks. The published route passes `controlledAnalysisAuthorized: false`. Environment variables, keys, request bodies and query parameters cannot change the authorization. A server-side analysis dependency can be injected for isolated tests. An empty approved evidence catalog also prevents the verification engine from contacting the provider. [Google model documentation](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite)
+`gemini-3.5-flash-lite` is the single model fixed in server code. The server-only handler uses the Gemini adapter after server-owned authorization, text-input and mode checks. The published route passes `controlledAnalysisAuthorized: false`. Environment variables, keys, request bodies, headers and query parameters cannot change the authorization. A server-side analysis dependency can be injected for isolated tests. An empty effective evidence projection prevents the engine from contacting the provider. The strict application and reviewed fixture paths use the approved projection. [Google model documentation](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite)
 
-The adapter uses the Gemini Developer API's `generateContent` endpoint via the official `@google/genai` Node SDK. Its JSON Schema is derived from the existing strict Zod schema with the top-level dialect marker removed. The original schema validates decoded output before domain processing. Fixed system instructions are separate from source segments and criterion data in the user-role JSON. The request allows one candidate, up to 4,096 output tokens and 30 seconds, propagates caller cancellation and uses one attempt with a fixed HTTPS origin and redirects disabled. There is no fallback model or provider. The adapter requires a completed text candidate and rejects prompt/candidate blocks, incomplete output and schema violations using the E03 sanitized error contract. Provider quota and upstream failures map to `PROVIDER_ERROR`. Trusted sources, evidence versions, UTF-16 span resolution and scoring remain owned by the server verification pipeline.
+The adapter uses the Gemini Developer API's `generateContent` endpoint via the official `@google/genai` Node SDK. Its JSON Schema is derived from the existing strict Zod schema with the top-level dialect marker removed. The original schema validates decoded output before domain processing. Fixed system instructions are separate from `sourceSegments` and `eligibleCriteria` in the user-role JSON. The strict provider response schema is unchanged. The request allows one candidate, up to 4,096 output tokens and 30 seconds, propagates caller cancellation and uses one attempt with a fixed HTTPS origin and redirects disabled. There is no fallback model or provider. The adapter requires a completed text candidate and rejects prompt/candidate blocks, incomplete output and schema violations using the E03 sanitized error contract. Provider quota and upstream failures map to `PROVIDER_ERROR`. Trusted sources, evidence versions, UTF-16 span resolution and scoring remain owned by the server verification pipeline.
 
 ### Privacy and B05
 
 Unpaid Gemini inputs and outputs may be used for product improvement and processed by human reviewers under the applicable terms. Provider abuse-monitoring retention must be assessed separately from application storage. Do not submit personal, sensitive or confidential material, including private WhatsApp messages and personal health information. Assess applicable eligibility and terms, including age and regional restrictions, before any further use. A client acknowledgment cannot authorize provider submission. [Gemini API terms](https://aistudio.google.com/docs/terms)
 
-B05 remains open after technical model selection. It requires explicit owner authorization, verified account eligibility and terms, privacy and consent review, content authorization, server-only credentials, cross-instance abuse controls, enforcement of the USD 0 expenditure target, and controlled verification against approved material. Professional evidence and reviewed examples depend on B02 and B03. Demo access is independent of live controls.
+B05 remains open. A future local demonstration requires explicit owner authorization for the run, verified account eligibility, applicable terms and privacy settings, a server-only credential and confirmed USD 0 spend controls. Unrestricted public processing additionally requires a separate owner decision, cross-instance abuse controls, consent and content authorization, and scientific verification against professionally reviewed materials. B02 and B03 still govern that review and reviewed public fixtures.
+
+### Local academic demonstration
+
+1. Once the owner authorizes one run, verify the adult operator's eligibility, the account location and terms, the selected model's Free tier availability and quotas, and ensure billing cannot incur charges. Cancel the run if these conditions cannot be confirmed.
+2. In a private local terminal using the repository's Node version, provide `GEMINI_API_KEY` to that process through a secure prompt or secret manager. Keep it out of command history and screen sharing. Run `ANALYSIS_MODE=ai node --conditions=react-server scripts/demonstrate-academic.mjs --authorized`. The command takes no content or paths and loads no environment files. It submits the fixed eligible criterion data and authored text once through the existing adapter.
+3. Inspect the locally displayed result for exact spans, classifications, source citations, coverage, policy and catalog version. Present it as orientative academic output. End the session and remove the credential from the environment. Record only non-content verification outcomes. The public demo runs independently without credentials.
 
 ## 7. Security and privacy
 

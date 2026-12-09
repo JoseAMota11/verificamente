@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import catalogData from "@/data/evidence/catalog.json";
 import reviewedExamples from "@/data/examples/reviewed.json";
-import { loadApprovedEvidence, loadEvidenceCatalog, selectApprovedEvidence, validateEvidenceCatalog } from "@/lib/evidence/catalog";
+import { loadAcademicEvidence, loadApprovedEvidence, loadEvidenceCatalog, selectApprovedEvidence, validateEvidenceCatalog } from "@/lib/evidence/catalog";
 import referenceData from "../fixtures/evidence/reference-cases.json";
 import { referenceSuite } from "../fixtures/evidence/reference-cases";
 
@@ -45,6 +45,19 @@ describe("evidence catalog", () => {
     expect(validateEvidenceCatalog(changed).evidenceVersion).not.toBe(original.evidenceVersion);
   });
 
+  it("selects the verified clinical drafts reproducibly for academic use without changing their review status", () => {
+    const catalog = loadEvidenceCatalog();
+    const academic = loadAcademicEvidence();
+    expect(academic).toEqual(loadAcademicEvidence());
+    expect(academic.evidenceVersion).toBe(catalog.evidenceVersion);
+    expect(academic.criteria).toHaveLength(12);
+    expect(academic.criteria).toEqual(catalog.criteria.filter(({ topic }) => topic === "anxiety" || topic === "depression"));
+    expect(academic.criteria.every(({ reviewStatus, reviewDigest }) => reviewStatus === "draft" && reviewDigest === null)).toBe(true);
+    expect(academic.sources.map(({ id }) => id)).toEqual(["who-anxiety", "who-depression"]);
+    expect(academic.sources.every(({ verificationStatus }) => verificationStatus === "verified")).toBe(true);
+    expect(loadApprovedEvidence().criteria).toEqual([]);
+  });
+
   const invalidCases: [string, (data: typeof catalogData) => void, RegExp][] = [
     ["an invalid schema version", (data) => { data.schemaVersion = 2; }, /schemaVersion/],
     ["duplicate source IDs", (data) => { data.sources.push(data.sources[0]); }, /Duplicate source ID/],
@@ -58,10 +71,14 @@ describe("evidence catalog", () => {
     ["a non-HTTPS reference", (data) => { data.sources[0].url = "http://example.org"; }, /url/],
     ["a reference with credentials", (data) => { data.sources[0].url = "https://name@example.org"; }, /credentials/],
     ["an invalid calendar date", (data) => { data.sources[0].accessedAt = "2026-02-30"; }, /accessedAt/],
-    ["an inconsistent publication date", (data) => { data.sources[0].accessedAt = "2025-12-08"; }, /Publication or revision date/],
+    ["an inconsistent publication date", (data) => { data.sources[0].accessedAt = "2025-12-08"; }, /Publication date/],
+    ["an update after source access", (data) => { Object.assign(data.sources[0], { updatedAt: "2026-12-09" }); }, /Update date/],
+    ["an update before publication", (data) => { Object.assign(data.sources[0], { updatedAt: "2026-09-01" }); }, /Update date/],
     ["an incomplete criterion", (data) => { data.criteria[0].limitations = " "; }, /limitations/],
     ["an incomplete approval", (data) => { data.criteria[0].reviewStatus = "approved"; }, /Approval requires/],
     ["a draft with review metadata", (data) => { Object.assign(data.criteria[0], { reviewRef: "test-only" }); }, /Approval requires/],
+    ...["invalid", "rejected", "withdrawn"].map<[string, (data: typeof catalogData) => void, RegExp]>((status) =>
+      [`a criterion marked ${status}`, (data) => { data.criteria[0].reviewStatus = status; }, /reviewStatus/]),
   ];
   it.each(invalidCases)("rejects %s", (_label, mutate, error) => {
     const invalid = structuredClone(catalogData);

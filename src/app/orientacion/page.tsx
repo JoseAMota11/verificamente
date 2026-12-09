@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Orientación" };
 const reasons: Array<[IconName, string, string]> = [
   ["guide", "Te escucha a ti", "Considera tu historia y tu contexto, algo que ninguna publicación puede hacer."],
   ["contrast", "Ayuda a distinguir", "Puede ayudarte a entender cuándo una emoción cotidiana merece más atención."],
-  ["source", "Se basa en evidencia", "Orienta con información respaldada, no con tendencias."],
+  ["source", "Ofrece opciones con respaldo", "Existen tratamientos psicológicos eficaces para la depresión y la ansiedad, según la OMS."],
 ];
 
 export default function GuidancePage() {
@@ -46,7 +46,7 @@ export default function GuidancePage() {
             <h2 id="why" className="mt-3">
               Lo que un profesional puede hacer y un video no.
             </h2>
-            <p className="small muted mt-3">Textos provisionales, pendientes de revisión profesional.</p>
+            <p className="small muted mt-3">Información educativa general, sin revisión profesional.</p>
           </div>
           <div className="why-list">
             {reasons.map(([icon, title, text]) => (
@@ -68,18 +68,61 @@ export default function GuidancePage() {
           <h2 id="res" className="mt-3">
             Canales de orientación
           </h2>
-          {/* No institutional channel is confirmed yet (PROJECT_STATUS.md B04). Never show guessed contacts. */}
-          <div className="pending">
-            <Illustration name="empty-state" />
-            <div>
-              <h3>Estamos confirmando los canales disponibles</h3>
-              <p className="mt-2">
-                Solo publicaremos servicios de orientación cuya información haya sido verificada y autorizada. Mientras
-                tanto, no mostramos contactos que podrían estar desactualizados.
-              </p>
-              <p className="small muted mb-0">Estado: pendiente de confirmación por el equipo académico.</p>
-            </div>
-          </div>
+          {/* B04: publication verified by the technical lead on 2026-12-09; operational availability NOT confirmed.
+              Never add phone numbers, hours, prices or response times that are not published by the institution. */}
+          <h3 className="refs-heading">En el INTEC</h3>
+          <ul className="refs" aria-label="Recurso institucional del INTEC">
+            <li className="ref">
+              <Icon name="guide" />
+              <span>
+                <span className="t">OASIS — Descubrimiento Emocional</span>
+                <br />
+                <span className="m">
+                  INTEC · Salud y bienestar. Según la página institucional, ofrece consulta psicológica para situaciones
+                  emocionales personales y académicas, manejo del estrés y estrategias de adaptación, y un mecanismo para
+                  solicitar el servicio. Para saber cómo solicitarlo y su disponibilidad, consulta la página oficial.
+                </span>
+              </span>
+              <a
+                className="small"
+                href="https://oasis.intec.edu.do/salud-y-bienestar/descubrimiento-emocional"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Abrir OASIS <span className="sr-only">— Descubrimiento Emocional, INTEC (se abre en otra pestaña)</span>
+                <Icon name="external" className="ext-icon" />
+              </a>
+            </li>
+          </ul>
+          <h3 className="refs-heading">A nivel nacional</h3>
+          <ul className="refs" aria-label="Recurso nacional">
+            <li className="ref">
+              <Icon name="source" />
+              <span>
+                <span className="t">Línea 811 de salud mental (República Dominicana)</span>
+                <br />
+                <span className="m">
+                  El Gobierno dominicano anunció el 9 de febrero de 2026 la transición a este servicio. No confirmamos su disponibilidad
+                  actual ni su horario: verifica la información vigente en la fuente oficial. Puede que aún circulen
+                  referencias al número anterior.
+                </span>
+              </span>
+              <a
+                className="small"
+                href="https://presidencia.gob.do/noticias/presidente-abinader-encabeza-presentacion-de-avances-en-salud-mental-nivel-nacional-y-se"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Ver anuncio oficial <span className="sr-only">de la línea 811 (se abre en otra pestaña)</span>
+                <Icon name="external" className="ext-icon" />
+              </a>
+            </li>
+          </ul>
+          <p className="small muted mt-3">
+            Información institucional verificada el 9 de diciembre de 2026. La publicación oficial de estos recursos está
+            verificada; su funcionamiento actual no ha sido confirmado de forma independiente. VerificaMente es un
+            prototipo académico: no es un servicio de salud ni de atención.
+          </p>
           <div className="urgent" role="note">
             <Icon name="alert" />
             <div>

@@ -1,6 +1,6 @@
 # Project scope — VerificaMente
 
-Status: planning direction approved by owner; implementation and human review not started/verified. Academic baseline: [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), particularly PDF §§2.2–2.4 and Annex 2.
+Status: owner-approved scope. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for implementation and review status. Academic baseline: [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), particularly PDF §§2.2–2.4 and Annex 2.
 
 ## Product definition
 
@@ -16,12 +16,12 @@ Spanish-language academic web prototype for INTEC Economics and Business student
 | F04 | WhatsApp text | Prepared text example works end-to-end; arbitrary text requires authorized AI mode |
 | F05 | Video transcription flow | Authorized local media with a human-reviewed transcript and provenance from a documented offline workflow. Arbitrary URL audio extraction is outside the prototype. |
 | F06 | Claim extraction | Identify distinct in-scope verifiable statements, preserve context and original wording |
-| F07 | Scientific comparison | Use only approved catalog evidence for assessed claims |
+| F07 | Scientific comparison | Use professionally approved clinical criteria for reviewed examples and controlled application analysis. The authorized local academic demonstration may use eligible clinical drafts under D17. |
 | F08 | Estimated unsupported share | Deterministic formula, explicit denominator, coverage, N/D when none assessed |
-| F09 | Claim explanations/sources | Plain Spanish explanation and trusted catalog links per assessed claim; abstentions explained |
+| F09 | Claim explanations/sources | Plain Spanish explanation and trusted catalog citations per claim and in a consolidated list. Show available publication or update dates and claim-relevant sections. Explain abstentions. |
 | F10 | Educational pieces | Exactly three short illustrated pieces |
 | F11 | Verification guide | Exactly one concise practical guide |
-| F12 | Professional guidance | Non-diagnostic guidance and confirmed/authorized institutional contacts only |
+| F12 | Professional guidance | Non-diagnostic guidance and official institutional references. State when operations or appointments have not been confirmed. Publish contact details only after confirmation and authorization. |
 
 Four public routes only: `/`, `/verificar`, `/aprender`, `/orientacion`. Result is a state on `/verificar`, not a new persisted resource. One main endpoint: `POST /api/analyze`. Public release is demo mode; real AI integration is isolated for controlled testing, not automatically public.
 
@@ -29,8 +29,8 @@ Four public routes only: `/`, `/verificar`, `/aprender`, `/orientacion`. Result 
 
 - Minimum three fixtures: authorized TikTok video, authorized Instagram video, prepared WhatsApp text. Use team-created or properly permitted material. Do not invent public URLs or imply actual publication when none exists. Provide explicit example selection so users can exercise a fixture without needing a live link.
 - Public demo matches known inputs (or explicit fixture selection) to their own reviewed transcript, claims and result; no generic fallback result. No live provider calls in demo. Unknown URLs/text get a clear explanation; do not imply a live manual-transcript analyzer is available unless it is enabled.
-- Controlled AI mode uses approved evidence for text analysis, including manually pasted transcripts when authorized. Public authorization remains disabled. Authorized local video transcripts are prepared offline for reviewed examples.
-- If validated examples are unavailable, previews may show clearly labeled illustrative layout placeholders without presenting clinical conclusions as approved. Public academic completion is blocked until required review and examples are present.
+- Controlled application AI uses professionally approved evidence for authorized text analysis. The separate local academic demonstration uses one fixed, authored non-personal text and eligible catalog criteria under D17. The public route keeps live analysis disabled. Authorized local video transcripts are prepared offline for reviewed examples.
+- If validated examples are unavailable, previews may show clearly labeled illustrative layout placeholders without presenting clinical conclusions as approved. Reviewed public example acceptance depends on example permission and review. The local academic demonstration is independent of those examples.
 
 ## Explicit exclusions
 
@@ -44,3 +44,5 @@ Google Forms questionnaire, Excel analysis, summary of research findings and any
 - Professional approval of criteria, examples and educational materials, actual example permissions, confirmation of institutional contacts, and diagnostic research results are outstanding until documented.
 - No unsupported claims that the university endorses, certifies or operates the prototype. No use of official marks without permission.
 - No scope changes based solely on agent preference. Record owner-approved changes in PROJECT_STATUS.md and synchronize affected specs.
+
+- Academic prototype scope (owner decision D17, 2026-12-09): professional psychological approval is not a blocking prerequisite for the academic demonstration. It remains required for clinical validation or broader deployment. Materials must not be described as professionally approved.

@@ -1,41 +1,14 @@
 import type { Metadata } from "next";
 import { Fragment } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { Illustration, type IllustrationName } from "@/components/ui/Illustration";
+import { Illustration } from "@/components/ui/Illustration";
+import { educationDisclaimer, guide, guideIntro, pieces } from "@/content/education";
+import { loadEvidenceCatalog } from "@/lib/evidence/catalog";
 
 export const metadata: Metadata = { title: "Aprender" };
 
-// Titles and texts are provisional design placeholders. Final content is written in E04
-// and published only after review by a qualified Psychology professional.
-const pieces: Array<{ id: string; kicker: string; title: string; art: IllustrationName; artClass?: string }> = [
-  { id: "pieza-ansiedad", kicker: "Pieza 1 · Ansiedad", title: "¿Qué es la ansiedad y qué no lo es?", art: "anxiety" },
-  {
-    id: "pieza-depresion",
-    kicker: "Pieza 2 · Depresión",
-    title: "¿Qué sabemos sobre la depresión?",
-    art: "depression",
-    artClass: "cover-art-linen",
-  },
-  {
-    id: "pieza-autodiagnostico",
-    kicker: "Pieza 3 · Autodiagnóstico",
-    title: "¿Por qué un video no puede diagnosticarte?",
-    art: "self-diagnosis",
-    artClass: "cover-art-soft",
-  },
-];
-
-const guide = [
-  ["¿Quién lo dice?", "Fíjate si la persona explica su formación o de dónde obtiene la información."],
-  ["¿Cita alguna fuente?", "Busca referencias a instituciones o estudios que puedas consultar."],
-  ["¿Generaliza a partir de un caso?", "Una experiencia personal es valiosa, pero no aplica a todas las personas."],
-  ["¿Te invita a diagnosticarte?", "Las listas de síntomas en redes no sustituyen una evaluación profesional."],
-  ["¿Qué dicen fuentes confiables?", "Contrasta con organizaciones de salud reconocidas o usa VerificaMente."],
-] as const;
-
-function ReviewTag() {
-  return <span className="review">Pendiente de revisión profesional</span>;
-}
+const catalog = loadEvidenceCatalog();
+const sourcesById = new Map(catalog.sources.map((source) => [source.id, source]));
 
 export default function LearnPage() {
   const [lead, ...side] = pieces;
@@ -49,17 +22,20 @@ export default function LearnPage() {
               Lecturas breves para <em>entender antes de compartir</em>.
             </h1>
             <p className="lead lead-52">
-              Tres piezas cortas y una guía práctica. Su contenido está en preparación y será revisado por un
-              profesional de Psicología antes de publicarse.
+              Tres piezas cortas y una guía práctica, basadas en fuentes de salud verificables.
             </p>
           </div>
           <p className="issue">
             Edición 01
             <br />
-            Títulos y textos provisionales
+            Prototipo académico
           </p>
         </div>
       </header>
+
+      <p className="wrap small muted edu-disclaimer" role="note">
+        {educationDisclaimer}
+      </p>
 
       <section className="covers" aria-label="Lecturas">
         <div className="wrap grid">
@@ -69,13 +45,9 @@ export default function LearnPage() {
             </div>
             <div className="kicker">
               <span className="label plain">{lead.kicker}</span>
-              <ReviewTag />
             </div>
             <h2>{lead.title}</h2>
-            <p className="placeholder-text">
-              Resumen pendiente: una explicación breve y accesible, sin estigmas, que se publicará tras la revisión
-              profesional.
-            </p>
+            <p>{lead.summary}</p>
           </a>
           <div className="cover-side">
             {side.map((piece, index) => (
@@ -90,7 +62,7 @@ export default function LearnPage() {
                       <span className="label plain">{piece.kicker}</span>
                     </div>
                     <h2>{piece.title}</h2>
-                    <ReviewTag />
+                    <p className="small muted mb-0">{piece.summary}</p>
                   </div>
                 </a>
               </Fragment>
@@ -106,11 +78,10 @@ export default function LearnPage() {
             <h2 id="guia" className="my-head">
               Antes de creer o compartir, <em className="guide-accent">haz una pausa</em>.
             </h2>
-            <p>Cinco preguntas para revisar cualquier publicación sobre salud mental.</p>
-            <span className="review on-dark-review">Borrador pendiente de revisión</span>
+            <p>{guideIntro}</p>
           </div>
           <ol className="guide-steps">
-            {guide.map(([title, text]) => (
+            {guide.map(({ title, text }) => (
               <li key={title}>
                 <div>
                   <h3>{title}</h3>
@@ -132,34 +103,40 @@ export default function LearnPage() {
               <span className="label">{piece.kicker}</span>
               <h2 id={`${piece.id}-titulo`}>{piece.title}</h2>
               <p className="small muted">
-                Lectura breve · <ReviewTag />
+                Lectura breve
               </p>
             </header>
             <aside className="takeaway" aria-label="En breve">
               <b>En breve</b>
-              <p className="placeholder-text mb-0">
-                La idea clave de la pieza, en una o dos frases. Pendiente de redacción y revisión.
-              </p>
+              <p className="mb-0">{piece.takeaway}</p>
             </aside>
             <div className="article-body">
-              <p className="placeholder-text">
-                Texto provisional para mostrar la composición de lectura. El texto definitivo se redactará en una etapa
-                posterior y lo revisará un profesional de Psicología.
-              </p>
-              <p className="placeholder-text">
-                Las piezas serán breves, en lenguaje claro y sin listas de síntomas para autodiagnóstico.
-              </p>
+              {piece.body.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
               <h3 className="refs-heading">Fuentes</h3>
               <ul className="refs">
-                <li className="ref">
-                  <Icon name="source" />
-                  <span>
-                    <span className="t">Fuente pendiente de selección</span>
-                    <br />
-                    <span className="m">Organización · Año · Sección</span>
-                  </span>
-                  <span />
-                </li>
+                {piece.sourceIds.flatMap((id) => sourcesById.get(id) ?? []).map((source) => (
+                  <li className="ref" key={source.id}>
+                    <Icon name="source" />
+                    <span>
+                      <span className="t">{source.title}</span>
+                      <br />
+                      <span className="m">
+                        {[
+                          source.organization,
+                          source.publishedAt && `Publicado ${source.publishedAt}`,
+                          source.updatedAt && `Actualizado ${source.updatedAt}`,
+                          `Consultado ${source.accessedAt}`,
+                        ].filter(Boolean).join(" · ")}
+                      </span>
+                    </span>
+                    <a className="small" href={source.url} target="_blank" rel="noopener noreferrer">
+                      Abrir fuente <span className="sr-only">: {source.title} (se abre en otra pestaña)</span>
+                      <Icon name="external" className="ext-icon" />
+                    </a>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
