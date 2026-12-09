@@ -18,7 +18,7 @@ const explanations = {
   },
   no_applicable_evidence: { status: "INSUFFICIENT_EVIDENCE", text: "El catálogo aprobado carece de un criterio aplicable." },
   insufficient_evidence: { status: "INSUFFICIENT_EVIDENCE", text: "La evidencia disponible es insuficiente para evaluar la afirmación." },
-  insufficient_context: { status: "INSUFFICIENT_EVIDENCE", text: "El contexto disponible es insuficiente para interpretar la afirmación." },
+  insufficient_context: { status: "INSUFFICIENT_EVIDENCE", text: "Falta contexto para determinar qué afirma el contenido y poder contrastarlo." },
 } as const satisfies Record<string, { status: ClaimStatus; text: string }>;
 
 export const providerOutputSchema = z.strictObject({
@@ -114,7 +114,7 @@ function validateProviderClaims(
       start, end, claim: {
         id: `claim-${start}-${end}`, originalText, topic, status, unsupportedReason,
         explanation: [
-          proposal.explanation === "no_applicable_evidence" && evidencePolicy === "academic-demonstration-v1"
+          proposal.explanation === "no_applicable_evidence" && evidencePolicy !== "professionally-approved-v1"
             ? "El catálogo de la demostración carece de un criterio aplicable." : basis.text,
           ...support,
         ].join(" "), evidenceIds,
@@ -182,4 +182,12 @@ export function runAcademicDemonstration(requestAnalysis: RequestAnalysis) {
   const content = "Sentir ansiedad ocasional no basta para afirmar que existe un trastorno de ansiedad. "
     + "Los trastornos de ansiedad pueden incluir palpitaciones.";
   return verifyWithPolicy({ content, inputOrigin: "text" }, requestAnalysis, "academic-demonstration-v1");
+}
+
+/** Assemble authored judgments through the same span and evidence checks as live results. */
+export function buildStaticAcademicResult(content: string, judgment: unknown, evidence: EvidenceProjection) {
+  if (!content.isWellFormed()) throw invalidOutput();
+  const policy = "academic-static-v1";
+  const claims = validateProviderClaims(content, prepareSourceSegments(content), judgment, evidence, policy);
+  return buildAnalysisResult({ mode: "demo", inputOrigin: "example", claims }, evidence, policy);
 }

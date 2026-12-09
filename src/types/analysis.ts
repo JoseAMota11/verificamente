@@ -55,7 +55,7 @@ export const analysisResultSchema = z.strictObject({
   claims: z.array(resultClaimSchema),
   sources: z.array(sourceReferenceSchema),
   evidenceVersion: nonemptyText,
-  evidencePolicy: z.enum(["professionally-approved-v1", "academic-demonstration-v1"]).optional(),
+  evidencePolicy: z.enum(["professionally-approved-v1", "academic-demonstration-v1", "academic-static-v1"]).optional(),
 });
 
 export const analyzeErrorSchema = z.strictObject({

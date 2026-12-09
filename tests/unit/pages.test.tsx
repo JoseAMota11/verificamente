@@ -67,5 +67,6 @@ describe("static pages", () => {
     expect(markup).toContain("No confirmamos su disponibilidad");
     expect(markup).toContain("no ha sido confirmado de forma independiente");
     expect(markup).toContain("no es un");
+    expect(markup).toContain("contacta a los servicios de emergencia de tu localidad");
   });
 });

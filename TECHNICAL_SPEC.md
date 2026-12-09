@@ -134,7 +134,7 @@ type AnalysisResult = {
     publishedAt?: string; updatedAt?: string;
   }>;
   evidenceVersion: string;
-  evidencePolicy?: "professionally-approved-v1" | "academic-demonstration-v1";
+  evidencePolicy?: "professionally-approved-v1" | "academic-demonstration-v1" | "academic-static-v1";
 };
 type AnalyzeError = { status: "error"; code: string; message: string };
 ```
@@ -172,12 +172,17 @@ Criterion IDs must belong to the effective clinical projection, match the claim 
 | Mode | Behavior |
 |---|---|
 | demo (default/public) | Prepared fixtures, no API key required, no provider calls, no arbitrary live text processing |
+| demo (static academic scenarios) | Authored judgments and exact text from a version-bound bundled inventory, selected by exact platform and ID. No provider call. |
 | ai (controlled application) | Professionally approved clinical evidence for authorized non-fixture text. Reviewed examples still use demo mode. |
 | ai (local academic demonstration) | Versioned academic projection from the same catalog, one fixed authored text and one explicitly authorized terminal invocation. |
 
 Missing key or invalid config must not cause hidden fallback to an unrelated demo result. Use explicit server configuration and guard live mode. AI output is provisional/orientative, never professionally reviewed merely because it uses approved criteria. See EVIDENCE_METHODOLOGY.md.
 
 E03 consumes `loadApprovedEvidence()` from `src/lib/evidence/catalog.ts` on the Node server. It validates the bundled catalog and returns `{ evidenceVersion, criteria, sources }` for approved clinical evidence. Reject invalid or out-of-topic criterion IDs when validating classifications. Resolve result sources through each accepted criterion's `sourceIds` and the server-returned sources, and propagate the catalog version. An empty approved catalog prevents assessed classifications. E03 still needs reviewed, authorized fixture inputs and results before enabling prepared demo examples. The E02 synthetic reference suite is limited to tests. The project build command verifies catalog and reference fixture contracts before compiling the app.
+
+### Static academic web demonstration
+
+D19 extends D17 to separately labeled precomputed examples. The reserved `academic-` example IDs resolve only from `src/data/examples/academic.json` on explicit selection with the matching platform. The scenario selector exposes authored text for preview. The server validates the inventory, catalog version, exact quotations and eligible criterion IDs under `academic-static-v1`. The shared result assembler derives classifications' explanations, citation metadata and scores from authored judgments and the catalog. Stale or invalid fixture data disables this inventory. Arbitrary text and URLs cannot select this policy. The reviewed fixture path still requires professional approval and the published route remains unauthorized for live analysis.
 
 ### Offline transcript preparation
 

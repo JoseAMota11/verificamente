@@ -252,6 +252,14 @@ textarea.input { min-height: 160px; padding-left: 14px; resize: vertical; }
 .or { display: flex; align-items: center; gap: 16px; margin: 28px 0 18px; color: var(--vm-muted); font-size: 0.875rem; }
 .or::before, .or::after { content: ""; height: 1px; flex: 1; background: var(--vm-hairline); }
 .examples { display: grid; gap: 8px; }
+.academic-example { border: 1px solid var(--vm-line); border-radius: var(--vm-radius-sm); padding: 12px 14px; }
+.academic-example summary { cursor: pointer; font-weight: 600; color: var(--vm-forest-deep); }
+.academic-example summary:focus-visible { outline: var(--vm-focus); outline-offset: var(--vm-focus-offset); }
+.academic-quote { margin: 12px 0; padding: 10px 14px; border-inline-start: 3px solid var(--vm-forest); background: var(--vm-forest-soft); }
+.academic-quote-label { display: flex; gap: 6px; align-items: center; margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--vm-forest-deep); }
+.academic-quote-label span { font-family: var(--vm-font-display); font-size: 1.5rem; line-height: 1; }
+.academic-quote blockquote { margin: 4px 0; font-family: var(--vm-font-display); font-size: 1.125rem; line-height: 1.45; color: var(--vm-forest-deep); }
+.academic-quote figcaption { font-size: 0.8125rem; color: var(--vm-forest-deep); }
 .example { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 12px 14px; border: 1px dashed var(--vm-line); border-radius: var(--vm-radius-sm); background: transparent; text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; }
 .example:hover { background: var(--vm-canvas); border-style: solid; }
 .example .icon { color: var(--vm-forest); }

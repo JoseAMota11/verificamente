@@ -7,7 +7,7 @@ Planning baseline: 2026-12-08.
 - Product planning direction: owner agreed to the technical proposal and emphasized original art direction.
 - Workspace: local WSL checkout. The branch started with a clean working tree.
 - Repository: public `JoseAMota11/verificamente`, verified against GitHub's repository API. The local fetch and push remote is `https://github.com/JoseAMota11/verificamente.git`.
-- Current work: **E04 accepted and ready for integration subject to hosted CI** on `feat/04-education-orientation` from approved baseline `ef00b56`. Integration into main is pending.
+- Current work: **E05-C consolidated verification complete** on `feat/05-quality-assurance` from approved main `d8ca902`. The owner completed the single live academic run and authorized the static web examples.
 - E00 merged to `main` through pull request #1 as merge commit `304b57d344634ec5436c74034fe85013aa695bd5`. The tip of the merged branch was `9364e0d`.
 - E01 baseline: `main` and `origin/main` at `304b57d`, verified with a clean working tree before branching.
 - E03-A baseline: clean `main`, `HEAD`, local `origin/main` and GitHub `refs/heads/main` at `f5b17e3c1d4e3e5c568cfb672d7a2a6580c06aa9` before branching to `feat/03-verification`.
@@ -19,8 +19,8 @@ Planning baseline: 2026-12-08.
 | E01 Design | Merged to `main` through PR #2 (`a5af39b`). Hosted CI passed on the PR and merge commit. | G01 closed following AGY PASS WITH OBSERVATIONS and owner approval |
 | E02 Evidence | Merged through PR #3 (`f5b17e3`) after technical approval and successful hosted CI. | G02 technical approved. Full G02 clinical and fixture approval BLOCKED (B02/B03). |
 | E03 Verification | Merged through PR #4 (`59ed8b7`). Hosted CI passed on the PR and merge commit. | G03 technical PASS WITH OBSERVATIONS. Full acceptance BLOCKED on B02/B03. Live verification BLOCKED on B05. |
-| E04 Education | Independently audited and owner-accepted. Ready for integration subject to hosted CI. | G04 PASS WITH OBSERVATIONS. B02 remains open for clinical validation, B04 for operational confirmation, and B05 for live use. |
-| E05 QA | Not started | G05 pending |
+| E04 Education | Independently audited, owner-accepted and merged through PR #6 (`d8ca902`). The owner confirmed post-merge hosted CI passed, including the default production build. | G04 PASS WITH OBSERVATIONS. B02 remains open for clinical validation, B04 for operational confirmation, and B05 for live use. |
+| E05 QA | E05-A accepted for the controlled case, E05-B static demo implemented and E05-C consolidated verification complete. | Independent technical scope PASS WITH OBSERVATIONS. Canonical G05 BLOCKED on remaining owner checks and B03 disposition. |
 | E06 Delivery | Not started | G06 pending |
 
 ## Decision register
@@ -45,6 +45,7 @@ Planning baseline: 2026-12-08.
 | D16 | Select Google Gemini with `gemini-3.5-flash-lite` as the sole intended text analysis model. Retire OpenAI and adopt offline transcript preparation with human review. Maintain credential-free public demo and a USD 0 infrastructure and provider expenditure target. | Owner approved 2026-12-08. Scientific and public live approvals remain pending. |
 | D17 | Professional psychological approval is no longer a blocking prerequisite for completing and demonstrating the academic prototype. Educational materials use reliable, traceable sources and are labeled «Sin revisión profesional». Professional approval remains required for clinical validation or broader deployment. The owner authorized eligible clinical drafts in the fixed-input, explicitly authorized local academic demonstration. The approved-evidence projection, review records and public route authorization retain their strict behavior. | Owner decision 2026-12-09. Distinguishes academic prototype readiness from clinical or production readiness. |
 | D18 | Verification results must show their scientific sources: original claim, classification, explanation and sources with direct links, per claim and consolidated without duplicates. Sources come only from the catalog via the result contract. Show available publication dates and claim-specific sections, preserving distinct sections when consolidating. | Owner requirement 2026-12-09. Presentation and contract implemented. |
+| D19 | Extend D17 to three authored static scenarios under `academic-static-v1`, selectable by exact platform and ID in the credential-free web demo. Disclose precomputed results and lack of professional review. Preserve the reviewed fixture policy and public provider authorization. | Owner authorized in E05-B. |
 
 ## Open dependencies
 
@@ -54,7 +55,7 @@ Planning baseline: 2026-12-08.
 | B02 | Qualified Psychology reviewer and approval records | Academic group / reviewer | Not supplied. Not blocking the academic demonstration (D17). Still required for clinical validation or broader deployment. |
 | B03 | Authorized videos/text and reviewed transcripts/examples | Group + reviewer | Not supplied |
 | B04 | Current authorized INTEC orientation services | Group | The technical lead independently retrieved the official OASIS «Descubrimiento Emocional» page and the government announcement dated 2026-02-09 concerning the 811 transition. The frontend implementer's direct requests returned HTTP 403 for both pages. Operational and appointment availability remain unconfirmed. The UI links to the official publications and gives no contact links, hours, prices or response times. |
-| B05 | Live authorization, eligibility and terms, privacy and consent, content authorization, server-only credentials, enforced USD 0 spend, cross-instance abuse controls and controlled verification against approved material | Owner + backend | OPEN. The fixed-input, local academic path is implemented and mock-verified. A live run requires separate authorization and account, privacy and USD 0 checks. Unrestricted public processing remains unauthorized and needs separate controls and approval. Credential-free demo is independent. |
+| B05 | Live authorization, eligibility and terms, privacy and consent, content authorization, server-only credentials, enforced USD 0 spend, cross-instance abuse controls and controlled verification against approved material | Owner + backend | OPEN. The owner completed one separately authorized fixed-input local run under confirmed Free-tier conditions. That single case passed QA31. Any future live run requires separate authorization and current account, privacy and USD 0 checks. Unrestricted public processing remains unauthorized and needs separate controls and approval. Credential-free demo is independent. |
 | B06 | Final logo, illustrations, visual approvals | Frontend/UX + owner | Creative proposal and logo direction A approved. Owner visual verification passed at G01. |
 | B07 | Repository/remote and Vercel configuration | Owner + Lead | GitHub repository and `main` verified. Vercel configuration and deployment pending E06 authorization. |
 
@@ -62,11 +63,18 @@ Planning baseline: 2026-12-08.
 
 | ID | Observation | State |
 |---|---|---|
-| AUD-E01-02 | Client pre-validation accepts URLs with userinfo (`https://user@www.tiktok.com/…`) and has no input length limit. | Corrected in T022 with shared validation and Chromium regression coverage. Independent closure pending. |
-| AUD-E02-01 | EvidenceSource field order, identifier constraints and review digest serialization were incompletely documented. | Corrected in E03-A. Independent closure pending. |
+| AUD-E01-02 | Client pre-validation accepts URLs with userinfo (`https://user@www.tiktok.com/…`) and has no input length limit. | CLOSED by G03 after shared input validation and Chromium regression coverage. |
+| AUD-E02-01 | EvidenceSource field order, identifier constraints and review digest serialization were incompletely documented. | CLOSED by G03 after E03-A documentation corrections. |
 | OBS-E01-01 | `eslint-plugin-jsx-a11y` 6.10.2 and `eslint-plugin-react` 7.37.5 declare ESLint ≤9 peer ranges and cannot be installed against ESLint 10 with strict peers. JSX accessibility and React static lint rules are therefore absent. axe-core end-to-end checks are a partial compensating control (D14). | Open. Reassess in E05. |
 | OBS-E01-02 | Firefox 159 (Playwright build 1572) crashes its content process when six axe-core 4.14.1 rules run after text is typed into a form field. The rules are `aria-allowed-attr`, `aria-conditional-attr`, `aria-prohibited-attr`, `label-content-name-mismatch`, `nested-interactive` and `target-size`. A minimal static page does not reproduce the crash, so its exact trigger is unconfirmed. The six rules pass in Chromium. The CI suite runs in Chromium only. | Open, tooling observation. Reassess in E05. No further investigation now. |
 | OBS-E01-03 | Screen reader verification has not been performed. | Owner-led manual verification in E05. |
+| OBS-E03-01 | Scientific relevance, claim atomicity and overlapping spans. | Partially addressed and OPEN. Deterministic overlap guards pass. Broader semantic and scientific review remains pending. |
+| OBS-E03-02 | Insufficient-context and missing-source copy. | Corrected in E05-C. |
+| OBS-E03-03 | Accessible names for multiple examples on a platform. | CONDITIONAL. Current academic examples have distinct platform names. |
+| OBS-E03-04 | Explicitly empty analysis mode. | INFORMATIONAL. Verified fail-closed in E05-C. |
+| OBS-SPAN-01 | Contextual or semantic repeats. | Low and OPEN. Deterministic lexical deduplication has bounded coverage. |
+| AUD-E05-01 | Missing record of owner E05-B acceptance. | Documentation corrected. Differential verification pending. |
+| AUD-E05-02 | Stale observation summary. | Documentation corrected. Differential verification pending. |
 | DEF-E01-01 | Standalone logo exports (`design/e01/assets/brand/logo*.svg`) use live text. | Outline before any external asset distribution. |
 | DEF-E01-02 | Open Graph image (DESIGN_SYSTEM.md §3) | E06. |
 
@@ -1055,3 +1063,56 @@ The default Turbopack production build was blocked by environmental restrictions
 The owner reported satisfactory manual E04 acceptance. Screen-reader verification remains scheduled for E05. A live Gemini request was neither authorized nor executed for this acceptance. The controlled real-provider demonstration is deferred to E05 and remains subject to B05 authorization and controls.
 
 E04 is ready for integration subject to hosted CI. The public demo remains credential-free, and the controlled academic demonstration remains terminal-only. Professional approval is non-blocking for the academic prototype under D17. B01–B05, reviewed public fixtures, audiovisual transcription, historical observations and future E05/E06 work retain their recorded dispositions.
+
+## E05 planning and preflight checkpoint — 2026-12-09
+
+The owner requested `feat/05-quality-assurance` from clean main `d8ca9026e91f29a572590e642819180a089d601c`, which matched local `origin/main`. The branch name differs from the target in the implementation plan by explicit instruction. T038–T045 and G05 remain authoritative. The proposed local run, web demo assessment, consolidated QA and independent audit are work blocks within E05.
+
+**Local demonstration preflight PASS.** A read-only inline probe with `env -i <Node 26.14.0> --conditions=react-server --input-type=module` used a simulated provider callback with `fetch` disabled and exited 0. One callback confirmed the fixed authored text and eligible inventory. Schema v1 resolved `sha256-10bd7c171a76cc86304599eed0a6ad711164fb6bddc5535131242cd9ddb0c300`, 12 clinical drafts, two verified WHO sources and zero approved criteria. The oracle expects two supported anxiety claims citing `anxiety-occasional` and `anxiety-physical`, with both claim-specific WHO sections, 0% unsupported and 100% coverage. The live outcome remains unverified. The terminal path allows one Gemini request per invocation, no retries, 30 seconds and 4,096 output tokens. Live QA31 is pending separate authorization and owner confirmation of account eligibility, current quota, applicable terms/data handling, USD 0 billing and private credential injection. `.env.local` was not accessed. No live request or full test/build campaign ran.
+
+**Web demo assessment.** The reviewed fixture inventory is empty. QA01–QA03 remain BLOCKED on authorized reviewed inputs and, for video, transcript preparation and fidelity review. An authored academic-only web demo with precomputed catalog-backed results would need explicit owner authorization for audience and draft-evidence use. D17 authorizes the draft projection for the fixed local run. Preserve the reviewed fixture path and public fail-closed authorization. Authored examples cannot supply the missing canonical QA01–QA03 evidence without the required provenance and review.
+
+**G05 handoff.** Reuse the G04 and earlier audit evidence for unchanged behavior. Follow up on the E05 accessibility and copy observations, focused demo and regression coverage, security/dependency review, scientific traceability and owner manual checks. T045 and an independent verdict remain pending. Request AGY review through the owner once the integrated E05 candidate and evidence are available, under [AUDIT_STANDARD.md](AUDIT_STANDARD.md), [QA_PLAN.md](QA_PLAN.md) and [G05](IMPLEMENTATION_PLAN.md#e05--qa-and-hardening). E06 remains pending.
+
+### E05-A authorized execution checkpoint — 2026-12-09
+
+The owner authorized one live `gemini-3.5-flash-lite` request for the fixed authored example, zero retries and a USD 0 cap. The owner confirmed model availability on the Free tier, no billing account shown in Google AI Studio, and acceptance of the applicable data handling. Observed limits were 15 RPM, 250,000 TPM and 500 RPD. Current remaining quota was unverified. No invoice was inspected.
+
+**BLOCKED.** A credential presence and format check under Node 26.14.0 returned `CREDENTIAL_UNAVAILABLE` (exit 0). `.env.local` was not accessed. The audited terminal command was not invoked. Actual requests, retries and provider errors were all zero, with USD 0 estimated spend for this checkpoint. No provider result, latency or token metrics are available. Structural and semantic comparison against the frozen oracle is NOT RUN. QA31 for this specific case remains BLOCKED until the owner can inject the credential privately for the authorized attempt. Broader B05 restrictions remain in effect. No implementation changes or commits.
+
+
+### E05-A owner-executed result — PASS for the controlled case
+
+The owner reported one authorized terminal invocation and a completed AI result. Both exact claims were supported, with the full catalog qualifications. The first used `claim-0-85`, including the source's separator space after the period. The frozen oracle used `[0,84)`. The second matched `claim-85-141`. Both spans remained unique and non-overlapping. The first cited `anxiety-occasional` (Panorama general) and the second cited `anxiety-physical` (Síntomas y características). The result contained one distinct `who-anxiety` source, both citation sections, two evaluated claims, 0% unsupported and 100% coverage. It reported `academic-demonstration-v1` and `sha256-10bd7c171a76cc86304599eed0a6ad711164fb6bddc5535131242cd9ddb0c300`.
+
+The technical lead accepts the whitespace boundary variant and records QA31 PASS for this specific controlled case based on owner-supplied evidence. One request is attributed to the completed invocation. No retries were reported. Transport metrics were not independently observed. Latency and tokens are unavailable. Estimated cost was USD 0 under the owner-confirmed Free tier and no-billing configuration. No invoice was inspected. Clinical validity, general model accuracy and broader provider activation remain outside this result. B05 still applies to broader activation.
+
+
+### E05-B implementation and focused verification — 2026-12-09
+
+The credential-free `/verificar` demo now offers authored TikTok and Instagram scripts and a WhatsApp text. The TikTok script demonstrates support (0% unsupported, 100% coverage), Instagram demonstrates contradiction (100%, 100%), and WhatsApp demonstrates support and abstention (0%, 50%). Users can inspect the script before requesting its result. The result identifies itself as precomputed and without professional review. The `academic-static-v1` inventory uses exact selectors and catalog-derived explanations, source metadata and scoring. Stale or malformed data fails closed. Public provider authorization remains disabled, and the local terminal demonstration and reviewed approvals retain their separate policies.
+
+Node 26.14.0 checks:
+
+- `npm run lint` PASS, exit 0.
+- `npm run typecheck` PASS, exit 0 in a credential-free temporary copy.
+- `npm run test -- tests/integration/academic-web.test.ts tests/integration/academic-demonstration.test.ts tests/unit/demo-analysis.test.ts tests/unit/verification-view.test.tsx tests/unit/result-sources.test.tsx tests/integration/analyze-api.test.ts tests/unit/evidence.test.ts` PASS, exit 0, 115/115 in seven files. An intermediate projection refactor failed lint and typecheck before correction.
+- `npm run build` BLOCKED locally, exit 1. Initial Turbopack build could not reach Google Fonts. The retry reached compilation but PostCSS worker port binding failed. Unadapted `npm run build -- --webpack` exited 1 parsing TypeScript CLI output. A Webpack production build with `experimental.useTypeScriptCli: false` only in the temporary copy passed, exit 0, with 37/37 evidence prebuild tests. Repository build settings were not changed.
+- `npm run test:e2e -- --grep 'academic scenario|production demo sends|production verification assets|a valid but unknown'` PASS, exit 0, 4/4 in Chromium against that temporary production build. The new check covers keyboard preview and result focus, claim anchor navigation, citations and publication date, 320 px reflow and axe.
+- `git diff --check` PASS, exit 0. No real provider requests, credential file access, commits or deployment.
+
+QA01–QA03 and B03 retain their reviewed-fixture requirements. B01 questionnaire findings, B02 professional validation, B04 operational confirmation and original automated audiovisual transcription remain outstanding. Owner checks on Firefox, Edge, 200% zoom, approved visual composition and assistive technology remain pending. Full integrated regression and security review belong to E05-C. Request AGY's independent review through the owner at the integrated G05 checkpoint under AUDIT_STANDARD.md and QA_PLAN.md. G05 and E06 remain pending.
+
+
+### E05-C consolidated verification — 2026-12-09
+
+The uncommitted E05 candidate on `feat/05-quality-assurance` at `d8ca902` is ready for independent review. [QA_REPORT.md](QA_REPORT.md) records T038–T045, the QA01–QA32 matrix, defect corrections, manual acceptance instructions and pending evidence. Lint and strict typecheck passed. The full unit/integration suite passed 312/312, the evidence prebuild passed 37/37, the default credential-free Turbopack production build passed and the full Chromium suite passed 24/24. Full and runtime-only registry audits reported zero advisories. No live provider request was made.
+
+E05-B's temporary Webpack adaptation used the TypeScript compiler API by setting `experimental.useTypeScriptCli: false`. It retained type diagnostics. The captured CLI output failure was reproduced at baseline under restricted execution, while the same probe returned valid JSON with the build permissions. E05-C used the unchanged repository configuration. Owner Firefox/Edge, screen-reader, visual and zoom checks remain pending. QA01–QA03 reviewed examples and transcripts remain blocked, and QA32 is deferred to E06. Request AGY's independent G05 audit through the owner using the QA report and the canonical audit standard. No gate, merge or deployment is authorized by this checkpoint.
+
+
+### Independent G05 audit and post-audit refinement — 2026-12-09
+
+AGY returned **PASS WITH OBSERVATIONS** for scoped technical verification and **BLOCKED** for canonical G05. [QA_REPORT.md](QA_REPORT.md#independent-audit-and-owner-functional-acceptance) records audit evidence and the seven owner-reported E05-B functional checks, all passed before quotation refinement. AUD-E05-01 and AUD-E05-02 have documentation corrections pending differential verification. The 153-file candidate manifest and 23-file delta matched before edits. The quotation refinement preserves authored source text and the platform/ID request.
+
+Owner Firefox, Edge, 200% zoom and screen-reader checks remain pending. Accepting D19 as the bounded academic deliverable with the original B03 and QA01–QA03 requirements documented as open is a recommendation pending an explicit owner decision. No gate disposition is changed by this refinement.

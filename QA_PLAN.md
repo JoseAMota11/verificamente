@@ -21,7 +21,7 @@ This plan defines what must be tested. [AUDIT_STANDARD.md](AUDIT_STANDARD.md) de
 | QA11 | All insufficient or no claims | N/D; coverage 0% or N/D respectively | Unit/E2E |
 | QA12 | Mixed statuses, partial-only, low coverage and rounding | Exact denominator, counts and display | Unit/E2E |
 | QA13 | Segmented source, repeats, negation and refuted quotations | Exact reconstruction and UTF-16 spans, fail closed on ambiguous, invalid or intersecting references, and collapse compatible lexical repeats. Semantics require human review. | Unit/integration/human |
-| QA14 | Missing, unknown, unapproved, repeated, wrong-topic or irrelevant criterion selection | Reject IDs outside the effective policy or topic and invalid status/ID combinations. Verify the academic projection includes eligible drafts only in the local path and keeps approval safeguards intact. Check semantic relevance and abstention separately. | Unit/integration/human |
+| QA14 | Missing, unknown, unapproved, repeated, wrong-topic or irrelevant criterion selection | Reject IDs outside the effective policy or topic and invalid status/ID combinations. Verify the academic projection includes eligible drafts only in the fixed local run and explicit D19 static selections, while keeping approval safeguards intact. Check semantic relevance and abstention separately. | Unit/integration/human |
 | QA15 | No API key in demo / missing live config | Demo works without credentials. Published route fails closed with AI mode and a key present, including body, query, header and credential override attempts. Exercise the fixed local demonstration through the mocked adapter. | Integration |
 | QA16 | Provider timeout/refusal/malformed/incomplete result | Sanitized error and one fixed Gemini model with a single 30-second attempt. No provider retry or fallback. | Integration |
 | QA17 | Prompt injection and untrusted HTML | Ignore instructions, no secret disclosure or unsafe rendering | Integration |
@@ -40,6 +40,8 @@ This plan defines what must be tested. [AUDIT_STANDARD.md](AUDIT_STANDARD.md) de
 | QA30 | Assistive technology and color | Labels, landmarks, live status, chart text equivalent, contrast | Manual/E2E |
 | QA31 | Live abuse/cost controls if activated | Local live demonstration requires an explicitly authorized fixed-input run and verified USD 0 controls. Public activation additionally requires effective cross-instance limits and separate authorization. | Integration/manual; conditional |
 | QA32 | Deployment smoke | Actual preview/prod routes, fixtures and environment mode | Manual/E2E |
+
+D19 academic scenario checks cover the exact platform and ID, literal quotations, catalog version, criterion applicability, deterministic results, precomputed labeling and zero provider calls. These checks supplement QA01–QA03. Authored scenarios do not supply evidence of authorized video transcription or reviewed fixtures.
 
 T024 offline media validation covers local-file, size and header checks with synthetic inputs. Actual transcription and human review of fidelity and provenance are required for QA01 and QA02. Application automation of URL-to-transcript processing remains a documented academic limitation. [Offline preparation workflow](TECHNICAL_SPEC.md#offline-transcript-preparation)
 

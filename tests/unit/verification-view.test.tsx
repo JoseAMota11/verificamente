@@ -83,6 +83,7 @@ describe("VerificationView states", () => {
     expect(markup).toContain("No encontramos afirmaciones verificables");
     expect(markup).toContain("Porcentaje sin respaldo: N/D · Cobertura: N/D");
     expect(markup).toContain("Ejemplo preparado · demo");
+    expect(markup).toContain('<a href="/orientacion">orientación profesional</a>');
     expect(markup).not.toContain("Mapa de afirmaciones");
   });
 });

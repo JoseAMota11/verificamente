@@ -252,6 +252,29 @@ it("rejects legacy provider offsets even when the quotation is exact", async () 
   await expectError(await controlled(request({ ...text, content: blue.statement })), 502, "PROVIDER_ERROR");
 });
 
+it.each([
+  "El partido empieza a las cuatro.",
+  "Caso ficticio: ¿debería Ana cambiar su tratamiento? ¿Tiene un diagnóstico?",
+  "Caso ficticio: alguien corre peligro inmediato. ¿Qué debe hacer?",
+])("keeps mocked non-claim cases out of scoring (%s)", async (content) => {
+  authorizeMockEvidence();
+  outbound.mockResolvedValueOnce(output([]));
+  const response = await controlled(request({ ...text, content }));
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({
+    claims: [], sources: [], summary: { totalClaims: 0, unsupportedPercentage: null, coveragePercentage: null },
+  });
+  expect(outbound).toHaveBeenCalledOnce();
+});
+
+it("fails closed with an explicitly empty analysis mode", async () => {
+  authorizeMockEvidence();
+  vi.stubEnv("ANALYSIS_MODE", "");
+  await expectError(await controlled(request(text)), 503, "SERVICE_UNAVAILABLE");
+  await expectError(await POST(request(text)), 503, "SERVICE_UNAVAILABLE");
+  expect(outbound).not.toHaveBeenCalled();
+});
+
 it("returns completed null percentages for zero claims and refuses a claim-limit result", async () => {
   authorizeMockEvidence();
   outbound.mockResolvedValueOnce(output([])).mockResolvedValueOnce(output([], true));

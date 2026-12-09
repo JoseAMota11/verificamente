@@ -325,7 +325,7 @@ test.describe("verification flow", () => {
       if (!request.url().startsWith("http://127.0.0.1:3100")) external.push(request.url());
     });
     await page.goto("/verificar?estado=resultado");
-    await expect(page.getByText("Todavía no hay ejemplos revisados disponibles.")).toBeVisible();
+    await expect(page.getByText("Los escenarios académicos muestran resultados precalculados, sin análisis en vivo.")).toBeVisible();
     await expect(page.getByRole("button", { name: /Ejemplo de/ })).toHaveCount(0);
     await expect(page.locator("article.claim")).toHaveCount(0);
     await page.getByRole("radio", { name: "WhatsApp" }).check();
@@ -345,4 +345,65 @@ test.describe("verification flow", () => {
     expect(logged.join(" ")).not.toContain(token);
     expect(external).toEqual([]);
   });
+});
+
+test("academic scenario previews and real results are keyboard accessible", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const external: string[] = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).origin !== "http://127.0.0.1:3100") external.push(request.url());
+  });
+  const gate = Promise.withResolvers<void>();
+  await page.route(analyzeEndpoint, async (route) => {
+    const response = await route.fetch();
+    await gate.promise;
+    await route.fulfill({ response });
+  });
+  await page.goto("/verificar");
+  const selector = page.locator("summary").filter({ hasText: "Guion académico de TikTok" });
+  await selector.focus();
+  await expect(selector).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("Enter");
+  const academicInventory: typeof import("../../src/data/examples/academic.json") =
+    JSON.parse(await readFile("src/data/examples/academic.json", "utf8"));
+  for (const fixture of academicInventory.examples) {
+    const name = { tiktok: "TikTok", instagram: "Instagram", whatsapp: "WhatsApp" }[fixture.platform as "tiktok" | "instagram" | "whatsapp"];
+    const disclosure = page.locator("summary").filter({ hasText: `de ${name}` });
+    if (fixture.platform !== "tiktok") await disclosure.click();
+    const quote = disclosure.locator("..").locator("figure");
+    await expect(quote.locator("blockquote")).toHaveJSProperty("textContent", fixture.content);
+    await expect(quote.locator("[aria-hidden=true]")).toHaveText("“");
+    await expect(quote.locator("figcaption")).toContainText("para la demostración");
+    await expect(quote).toHaveCSS("border-inline-start-width", "3px");
+  }
+  await expectNoHorizontalOverflow(page);
+  await expectNoAxeViolations(page);
+  await selector.focus();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Ver resultado de TikTok" })).toBeFocused();
+  const submitted = page.waitForRequest(analyzeEndpoint);
+  await page.keyboard.press("Enter");
+  expect((await submitted).postDataJSON()).toEqual({ platform: "tiktok", inputType: "example", exampleId: "academic-tiktok" });
+  try {
+    await expect(page.getByRole("status")).toHaveText("Abriendo el ejemplo…");
+    await expect(page.locator(".lens-anim .frag").first()).toHaveCSS("animation-name", "none");
+  } finally {
+    gate.resolve();
+  }
+  await expect(page.getByText("Ejemplo académico precalculado · Sin revisión profesional")).toBeVisible();
+  await expect(page.locator("h1")).toBeFocused();
+  await expect(page.getByText("Síntomas y características").first()).toBeVisible();
+  await expect(page.getByText("Publicado 2026-09-15").first()).toBeVisible();
+  const claimLink = page.getByRole("link", { name: "Afirmación 1" }).first();
+  await claimLink.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#afirmacion-1$/);
+  await expect(page.locator("#afirmacion-1")).toBeInViewport();
+  const source = page.getByRole("link", { name: /Abrir fuente.*Trastornos de ansiedad/ }).first();
+  await expect(source).toHaveAttribute("href", /^https:\/\/www\.who\.int\//);
+  await expect(source).toHaveAttribute("rel", "noopener noreferrer");
+  expect(external).toEqual([]);
+  await expectNoHorizontalOverflow(page);
+  await expectNoAxeViolations(page);
 });

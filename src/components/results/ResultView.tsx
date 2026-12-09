@@ -12,7 +12,8 @@ export function ResultMetadata({ result, platform }: { result: AnalysisResult; p
   return (
     <div className="result-meta result-meta-row">
       <span className="tag-demo">
-        {result.mode === "demo" ? "Ejemplo preparado · demo"
+        {result.evidencePolicy === "academic-static-v1" ? "Ejemplo académico precalculado · Sin revisión profesional"
+          : result.mode === "demo" ? "Ejemplo preparado · demo"
           : result.evidencePolicy === "academic-demonstration-v1"
             ? "Demostración académica con IA · política sin requisito de revisión profesional"
             : "Análisis orientativo con IA"}
@@ -137,7 +138,7 @@ function Claims({ result }: { result: AnalysisResult }) {
                   <li className="ref none">
                     <Icon name="st-insufficient" className="icon icon-insufficient" />
                     <span className="m ref-none-text">
-                      Sin fuente: esta afirmación no se asoció a un criterio del catálogo.
+                      El resultado no cita fuentes del catálogo para esta afirmación.
                     </span>
                     <span />
                   </li>
@@ -264,7 +265,7 @@ export function ResultView({ result, platform, onReset, headingRef }: ResultView
                 El porcentaje se calcula solo sobre las afirmaciones evaluadas. Las parcialmente respaldadas cuentan como
                 evaluadas, no como sin respaldo.
               </p>
-              <p>«Evidencia insuficiente» no significa falso: los criterios actuales no permiten evaluarla.</p>
+              <p>«Evidencia insuficiente» indica que los criterios disponibles o el contexto no permiten evaluar la afirmación.</p>
               <p>Un 0 % no significa que todo el contenido sea cierto, ni un 100 % que cada palabra sea falsa.</p>
               <p>El resultado describe el contenido, no a ti ni a quien lo publicó.</p>
             </div>

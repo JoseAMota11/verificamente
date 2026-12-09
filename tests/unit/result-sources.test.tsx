@@ -27,7 +27,7 @@ describe("evidence transparency", () => {
     const markup = renderToStaticMarkup(<ResultView result={result} platform="whatsapp" onReset={() => {}} />);
     expect(markup).toContain("Fuentes utilizadas en este análisis");
     expect(markup).not.toContain("orphan");
-    expect(markup).toContain("Sin fuente: esta afirmación no se asoció a un criterio del catálogo.");
+    expect(markup).toContain("El resultado no cita fuentes del catálogo para esta afirmación.");
     expect(markup).toContain("Texto c1");
     expect(markup).toContain("Explicación c2");
     expect(markup.match(/href="https:\/\/example\.org\/a"/g)).toHaveLength(3); // two claims + consolidated list

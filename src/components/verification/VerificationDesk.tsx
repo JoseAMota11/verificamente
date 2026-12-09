@@ -13,16 +13,16 @@ import { checkInput } from "./validate";
 export type DeskState =
   | { kind: "idle" }
   | { kind: "invalid"; message: string }
-  | { kind: "processing" }
+  | { kind: "processing"; example?: boolean }
   | { kind: "unavailable" }
   | { kind: "error"; message: string }
   | { kind: "result"; result: AnalysisResult };
 
-type ReviewedExample = { id: string; platform: Platform };
+type DemoExample = { id: string; platform: Platform; academicText?: string };
 
 /* ---------- State panels ---------- */
 
-function ProcessingPanel({ onCancel }: { onCancel: () => void }) {
+function ProcessingPanel({ onCancel, title }: { onCancel: () => void; title: string }) {
   return (
     <div className="state-panel">
       <svg className="lens-anim" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
@@ -41,7 +41,7 @@ function ProcessingPanel({ onCancel }: { onCancel: () => void }) {
         <circle cx="100" cy="100" r="76" fill="none" stroke="#123B38" strokeWidth="4" />
       </svg>
       <div>
-        <h2>Analizando el contenido…</h2>
+        <h2>{title}</h2>
         <button className="btn secondary small" type="button" onClick={onCancel}>Cancelar análisis</button>
       </div>
     </div>
@@ -58,7 +58,7 @@ function UnavailablePanel({ panelRef, hasExamples }: PanelProps & { hasExamples:
         <h2 id="st-unavailable">No podemos analizar este contenido</h2>
         <p>
           {hasExamples
-            ? "En esta demostración solo analizamos ejemplos preparados. Puedes seleccionar uno en el formulario."
+            ? "Puedes abrir un ejemplo preparado en el formulario."
             : "La demostración requiere ejemplos revisados y todavía no hay ninguno disponible."}
         </p>
         <p className="small muted">Lo que compartiste sigue en el formulario.</p>
@@ -90,7 +90,7 @@ function NoClaimsPanel({ panelRef, onReset, result, platform }: PanelProps & {
           Esto no significa que el contenido sea confiable ni que sea falso. Solo indica que no contiene afirmaciones que
           podamos contrastar con nuestros criterios.
         </p>
-        <p className="small muted">Este resultado es orientativo y no es un diagnóstico.</p>
+        <p className="small muted">Para preguntas de salud personal, consulta la <a href="/orientacion">orientación profesional</a>.</p>
         <p className="small muted">
           Afirmaciones evaluadas: {result.summary.evaluatedClaims} · Porcentaje sin respaldo:{" "}
           {formatPercent(result.summary.unsupportedPercentage)} · Cobertura: {formatPercent(result.summary.coveragePercentage)}
@@ -137,8 +137,8 @@ export type VerificationViewProps = {
   onPlatformChange: (platform: Platform) => void;
   onValueChange: (value: string) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
-  examples: ReviewedExample[];
-  onExample: (example: ReviewedExample) => void;
+  examples: DemoExample[];
+  onExample: (example: DemoExample) => void;
   onCancel: () => void;
   onReset: () => void;
   onRetry: () => void;
@@ -164,6 +164,8 @@ export function VerificationView(props: VerificationViewProps) {
   }
 
   const busy = state.kind === "processing";
+  const openingExample = state.kind === "processing" && state.example;
+  const processingLabel = openingExample ? "Abriendo el ejemplo…" : "Analizando el contenido…";
   const invalid = state.kind === "invalid";
   const isText = platform === "whatsapp";
   return (
@@ -183,9 +185,10 @@ export function VerificationView(props: VerificationViewProps) {
               <Icon name="example" />
               <p className="mb-0">
                 <strong>Modo demostración.</strong>{" "}
-                {examples.length
-                  ? "Solo se analizan ejemplos revisados."
-                  : "Todavía no hay ejemplos revisados disponibles."}
+                {examples.some(({ academicText }) => academicText)
+                  ? "Los escenarios académicos muestran resultados precalculados, sin análisis en vivo."
+                  : examples.length ? "Puedes consultar resultados de ejemplos revisados."
+                    : "Todavía no hay ejemplos revisados disponibles."}
               </p>
             </div>
           </div>
@@ -298,6 +301,28 @@ export function VerificationView(props: VerificationViewProps) {
                   <div className="examples" role="group" aria-labelledby="ejemplos-titulo">
                     {examples.map((example) => {
                       const { icon, name } = platformMeta[example.platform];
+                      if (example.academicText) {
+                        const title = example.platform === "whatsapp" ? "Texto académico" : "Guion académico";
+                        return (
+                          <details key={example.id} className="academic-example">
+                            <summary>{title} de {name}</summary>
+                            <figure className="academic-quote">
+                              <p className="academic-quote-label">
+                                <span aria-hidden="true">“</span>
+                                {example.platform === "whatsapp" ? "Afirmaciones a verificar" : "Afirmación a verificar"}
+                              </p>
+                              <blockquote>{example.academicText}</blockquote>
+                              <figcaption>
+                                {example.platform === "whatsapp" ? "Texto ficticio" : "Guion ficticio"} para la demostración
+                              </figcaption>
+                            </figure>
+                            <button className="example" type="button" disabled={busy}
+                              onClick={() => props.onExample(example)}>
+                              Ver resultado de {name}
+                            </button>
+                          </details>
+                        );
+                      }
                       return (
                         <button className="example" type="button" key={example.id}
                           disabled={busy} onClick={() => props.onExample(example)}>
@@ -320,7 +345,7 @@ export function VerificationView(props: VerificationViewProps) {
               <button className="btn" type="submit" disabled={busy}>
                 {busy ? (
                   <>
-                    Analizando
+                    {openingExample ? "Abriendo ejemplo" : "Analizando"}
                     <span className="spinner-dots" aria-hidden="true">
                       <i />
                       <i />
@@ -349,7 +374,7 @@ export function VerificationView(props: VerificationViewProps) {
                 <Icon name="info" />
                 Qué no hacemos
               </h3>
-              <p>No evaluamos a quien publica ni a quien consulta, y no damos diagnósticos.</p>
+              <p>No evaluamos a quien publica ni a quien consulta, y no damos diagnósticos ni indicaciones de tratamiento. Consulta la <a href="/orientacion">orientación profesional</a> si buscas ayuda.</p>
             </div>
             <div className="note">
               <h3>
@@ -361,8 +386,8 @@ export function VerificationView(props: VerificationViewProps) {
           </aside>
 
           <div className="status-col">
-            <div className="sr-only" role="status">{busy ? "Analizando el contenido…" : ""}</div>
-            {state.kind === "processing" && <ProcessingPanel onCancel={props.onCancel} />}
+            <div className="sr-only" role="status">{busy ? processingLabel : ""}</div>
+            {state.kind === "processing" && <ProcessingPanel onCancel={props.onCancel} title={processingLabel} />}
             {state.kind === "unavailable" && <UnavailablePanel panelRef={panelRef} hasExamples={examples.length > 0} />}
             {state.kind === "error" && <ErrorPanel panelRef={panelRef} message={state.message} onRetry={props.onRetry} />}
             {state.kind === "result" && (
@@ -377,7 +402,7 @@ export function VerificationView(props: VerificationViewProps) {
 
 /* ---------- Controller ---------- */
 
-export function VerificationDesk({ examples }: { examples: ReviewedExample[] }) {
+export function VerificationDesk({ examples }: { examples: DemoExample[] }) {
   const [state, setState] = useState<DeskState>({ kind: "idle" });
   const [platform, setPlatform] = useState<Platform>("tiktok");
   const [value, setValue] = useState("");
@@ -423,7 +448,7 @@ export function VerificationDesk({ examples }: { examples: ReviewedExample[] }) 
     const controller = new AbortController();
     pending.current = controller;
     lastRequest.current = request;
-    go({ kind: "processing" });
+    go({ kind: "processing", example: request.inputType === "example" });
     try {
       const response = await fetch("/api/analyze", {
         method: "POST",
