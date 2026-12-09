@@ -1,4 +1,4 @@
-import { resolveClaimSpan } from "./claim-text";
+import { resolveClaimSpan } from "./claim-text.ts";
 
 const spanishSentences = new Intl.Segmenter("es", { granularity: "sentence" });
 const titleAtEnd = /(?:^|[^\p{L}])(?:Sr|Sra|Srta|Dr|Dra|Prof|Profa|Dña)\.[^\S\r\n\u0085\u2028\u2029]*$/iu;

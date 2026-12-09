@@ -6,7 +6,7 @@ export type StructuredAnalysisInput<Schema extends z.ZodObject> = {
   instructions: string;
   data: {
     sourceSegments: readonly { id: string; text: string }[];
-    approvedCriteria: readonly Pick<EvidenceCriterion, "id" | "topic" | "statement" | "explanation" | "limitations">[];
+    eligibleCriteria: readonly Pick<EvidenceCriterion, "id" | "topic" | "statement" | "explanation" | "limitations">[];
   };
   schema: Schema;
   signal?: AbortSignal;

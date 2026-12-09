@@ -12,7 +12,10 @@ export function ResultMetadata({ result, platform }: { result: AnalysisResult; p
   return (
     <div className="result-meta result-meta-row">
       <span className="tag-demo">
-        {result.mode === "demo" ? "Ejemplo preparado · demo" : "Análisis orientativo con IA"}
+        {result.mode === "demo" ? "Ejemplo preparado · demo"
+          : result.evidencePolicy === "academic-demonstration-v1"
+            ? "Demostración académica con IA · política sin requisito de revisión profesional"
+            : "Análisis orientativo con IA"}
       </span>
       <span className="chip-platform">
         <Icon name={platformInfo.icon} />
@@ -67,6 +70,16 @@ function Summary({ summary }: { summary: AnalysisResult["summary"] }) {
   );
 }
 
+function sourceDate(source: AnalysisResult["sources"][number]) {
+  return [source.publishedAt && `Publicado ${source.publishedAt}`, source.updatedAt && `Actualizado ${source.updatedAt}`]
+    .filter(Boolean).join(" · ");
+}
+
+function claimSections(claim: AnalysisResult["claims"][number], sourceId: string) {
+  return [...new Set(claim.citations?.flatMap((citation) =>
+    citation.sourceId === sourceId && citation.relevantSection ? [citation.relevantSection] : []) ?? [])];
+}
+
 function Claims({ result }: { result: AnalysisResult }) {
   const sources = new Map(result.sources.map((source) => [source.id, source]));
   return (
@@ -107,11 +120,12 @@ function Claims({ result }: { result: AnalysisResult }) {
                           <span className="t">{source.title}</span>
                           <br />
                           <span className="m">
-                            {source.organization} · <code>{source.id}</code>
+                            {[source.organization, sourceDate(source), ...claimSections(claim, source.id)]
+                              .filter(Boolean).join(" · ")}
                           </span>
                         </span>
                         <a className="small" href={source.url} target="_blank" rel="noopener noreferrer">
-                          Abrir fuente <span className="sr-only">(se abre en otra pestaña)</span>
+                          Abrir fuente <span className="sr-only">: {source.title} (se abre en otra pestaña)</span>
                           <Icon name="external" className="ext-icon" />
                         </a>
                       </li>
@@ -123,7 +137,7 @@ function Claims({ result }: { result: AnalysisResult }) {
                   <li className="ref none">
                     <Icon name="st-insufficient" className="icon icon-insufficient" />
                     <span className="m ref-none-text">
-                      Sin fuente: el catálogo actual no contiene criterios para evaluar esta afirmación.
+                      Sin fuente: esta afirmación no se asoció a un criterio del catálogo.
                     </span>
                     <span />
                   </li>
@@ -133,6 +147,67 @@ function Claims({ result }: { result: AnalysisResult }) {
           </article>
         );
       })}
+    </section>
+  );
+}
+
+/** Deduplicated sources actually cited by at least one claim, with the claims that cite each one. */
+export function consolidateSources(result: AnalysisResult) {
+  const byId = new Map(result.sources.map((source) => [source.id, source]));
+  const used = new Map<string, { source: AnalysisResult["sources"][number]; claims: number[]; sections: Set<string> }>();
+  result.claims.forEach((claim, index) => {
+    for (const id of claim.evidenceIds) {
+      const source = byId.get(id);
+      if (!source) continue;
+      const entry = used.get(id) ?? { source, claims: [], sections: new Set<string>() };
+      if (!entry.claims.includes(index)) entry.claims.push(index);
+      for (const section of claimSections(claim, id)) entry.sections.add(section);
+      used.set(id, entry);
+    }
+  });
+  return [...used.values()];
+}
+
+function ConsolidatedSources({ result }: { result: AnalysisResult }) {
+  const entries = consolidateSources(result);
+  return (
+    <section className="claims" aria-labelledby="sources-title">
+      <h2 id="sources-title">Fuentes utilizadas en este análisis</h2>
+      {entries.length === 0 ? (
+        <p className="muted">Ninguna afirmación se asoció a fuentes del catálogo, así que no hay fuentes que mostrar.</p>
+      ) : (
+        <>
+          <p className="muted">Solo se listan las fuentes del catálogo asociadas a alguna afirmación, sin repetirlas.</p>
+          <ul className="refs">
+            {entries.map(({ source, claims, sections }) => (
+              <li className="ref" key={source.id}>
+                <Icon name="source" />
+                <span>
+                  <span className="t">{source.title}</span>
+                  <br />
+                  <span className="m">
+                    {[source.organization, sourceDate(source), ...sections].filter(Boolean).join(" · ")}
+                    <br />
+                    {claims.length === 1 ? "Afirmación" : "Afirmaciones"}{" "}
+                    {claims.map((index, position) => (
+                      <span key={index}>
+                        {position > 0 && ", "}
+                        <a href={`#${claimAnchor(index)}`} aria-label={`Ir a la afirmación ${index + 1}`}>
+                          {index + 1}
+                        </a>
+                      </span>
+                    ))}
+                  </span>
+                </span>
+                <a className="small" href={source.url} target="_blank" rel="noopener noreferrer">
+                  Abrir fuente <span className="sr-only">: {source.title} (se abre en otra pestaña)</span>
+                  <Icon name="external" className="ext-icon" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   );
 }
@@ -198,6 +273,7 @@ export function ResultView({ result, platform, onReset, headingRef }: ResultView
 
         <ClaimMap result={result} />
         <Claims result={result} />
+        <ConsolidatedSources result={result} />
         <GuidanceStrip />
 
         <div className="reset-row">

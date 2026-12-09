@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { analysisResultSchema, MAX_CLAIMS, platformSchema } from "../../types/analysis";
+import { analysisResultSchema, claimAnalysisSchema, MAX_CLAIMS, platformSchema } from "../../types/analysis";
 import { analyzeRequestSchema, exampleIdSchema, MAX_TEXT_LENGTH } from "../validation/analyze-request";
 import { claimTextKey } from "./claim-text";
 
@@ -20,7 +20,8 @@ const fixtureSchema = z.strictObject({
     reviewedAt: z.iso.date(),
     reviewRef: text,
   }),
-  reviewedResult: analysisResultSchema.pick({ claims: true, evidenceVersion: true }),
+  reviewedResult: analysisResultSchema.pick({ claims: true, evidenceVersion: true })
+    .extend({ claims: z.array(claimAnalysisSchema) }),
 }).refine((fixture) => {
   if (fixture.platform === "whatsapp" && fixture.extraction !== "manual") return false;
   if (!analyzeRequestSchema.safeParse({

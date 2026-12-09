@@ -44,6 +44,29 @@ it("fails closed against the empty production projection before calling the prov
   expect(provider).not.toHaveBeenCalled();
 });
 
+it("resolves update dates and omits a criterion section when it cannot be attributed to a particular source", () => {
+  const criterion = projection.criteria.find(({ id }) => id === blue.id)!;
+  const secondary = { ...projection.sources[0], id: "secondary-reference", relevantSection: "Otra sección" };
+  const primary = { ...projection.sources[0], relevantSection: blue.relevantSection, updatedAt: "2025-12-31" };
+  const result = buildAnalysisResult({
+    mode: "demo", inputOrigin: "example", claims: [{
+      id: "test-claim", originalText: blue.statement, status: "SUPPORTED", topic: "anxiety",
+      unsupportedReason: null, explanation: blue.explanation, evidenceIds: [blue.id],
+    }],
+  }, {
+    ...projection, sources: [primary, secondary],
+    criteria: [{ ...criterion, sourceIds: [primary.id, secondary.id] }],
+  });
+  expect(result?.sources).toEqual([
+    { id: primary.id, title: primary.title, organization: primary.organization, url: primary.url, updatedAt: "2025-12-31" },
+    { id: secondary.id, title: secondary.title, organization: secondary.organization, url: secondary.url },
+  ]);
+  expect(result?.claims[0].citations).toEqual([
+    { sourceId: primary.id, criterionId: blue.id, relevantSection: blue.relevantSection },
+    { sourceId: secondary.id, criterionId: blue.id },
+  ]);
+});
+
 describe("verification with synthetic approved criteria", () => {
   beforeEach(() => vi.spyOn(catalog, "loadApprovedEvidence").mockReturnValue(projection));
 
@@ -301,7 +324,7 @@ describe("verification with synthetic approved criteria", () => {
     for (const segment of sourceSegments) expect(Object.keys(segment).sort()).toEqual(["id", "text"]);
     expect(request.data).toEqual({
       sourceSegments,
-      approvedCriteria: [blue, red].map(({ id, topic, statement, explanation, limitations }) => ({
+      eligibleCriteria: [blue, red].map(({ id, topic, statement, explanation, limitations }) => ({
         id, topic, statement, explanation, limitations,
       })),
     });

@@ -182,6 +182,12 @@ it("ignores URL and legacy environment switches and rejects client provider/mode
   )), 503, "SERVICE_UNAVAILABLE");
   await expectError(await POST(request({ ...text, provider: "gemini" })), 400, "INVALID_INPUT");
   await expectError(await POST(request({ ...text, model: "gemini-3.1-flash-lite" })), 400, "INVALID_INPUT");
+  await expectError(await POST(request({ ...text, evidencePolicy: "academic-demonstration-v1" })), 400, "INVALID_INPUT");
+  await expectError(await POST(new Request(`${endpoint}?evidencePolicy=academic-demonstration-v1`, {
+    method: "POST", body: JSON.stringify(text),
+    headers: { ...headers, "x-controlled-analysis-authorized": "true", "x-evidence-policy": "academic-demonstration-v1",
+      "x-goog-api-key": "synthetic-gemini-key" },
+  })), 503, "SERVICE_UNAVAILABLE");
   expect(outbound).not.toHaveBeenCalled();
 });
 
@@ -210,6 +216,7 @@ it("assembles the controlled result from exact spans and trusted evidence, compu
   expect(response.headers.get("set-cookie")).toBeNull();
   expect(await response.json()).toEqual({
     status: "completed", mode: "ai", inputOrigin: "transcript", evidenceVersion: projection.evidenceVersion,
+    evidencePolicy: "professionally-approved-v1",
     summary: {
       totalClaims: 2, evaluatedClaims: 1, supported: 1, partial: 0, unsupported: 0,
       insufficientEvidence: 1, unsupportedPercentage: 0, coveragePercentage: 50,
@@ -231,7 +238,7 @@ it("assembles the controlled result from exact spans and trusted evidence, compu
   expect(contents).toMatchObject([{ role: "user", parts: [{ text: expect.any(String) }] }]);
   expect(JSON.parse(contents[0].parts[0].text)).toMatchObject({
     sourceSegments: [{ id: "s1", text: `  ${blue.statement} ` }, { id: "s2", text: `${undecidable}  ` }],
-    approvedCriteria: expect.arrayContaining([expect.objectContaining({ id: blue.id, limitations: blue.limitations })]),
+    eligibleCriteria: expect.arrayContaining([expect.objectContaining({ id: blue.id, limitations: blue.limitations })]),
   });
 });
 

@@ -2,7 +2,7 @@
 
 ## Governance
 
-Use seven stages, one formal gate per stage. E01 has internal owner design checkpoints, not separate release gates. No automatic advancement. Before merge to main, an independent review under [AUDIT_STANDARD.md](AUDIT_STANDARD.md) must verify every mandatory criterion and issue PASS or PASS WITH OBSERVATIONS. Owner approval and qualified Psychology approval are separate. Branch names below are targets after Git baseline exists. Main remains stable. E01 and E02 may proceed in parallel only if explicitly authorized, with isolated branches and a shared contract. E03 depends on integrated E01/E02 work; E04 depends on the design system and reviewed content; E05 depends on all product work; E06 depends on G05 and release authorization. No fabricated dates or outcomes. Earlier planning suggested eight equivalent workdays as an indicative engineering effort, not a delivery promise; human approvals and availability are excluded.
+Use seven stages, one formal gate per stage. E01 has internal owner design checkpoints, not separate release gates. No automatic advancement. Before merge to main, an independent review under [AUDIT_STANDARD.md](AUDIT_STANDARD.md) must verify every mandatory criterion and issue PASS or PASS WITH OBSERVATIONS. Owner approval and qualified Psychology approval are separate. Branch names below are targets after Git baseline exists. Main remains stable. E01 and E02 may proceed in parallel only if explicitly authorized, with isolated branches and a shared contract. E03 depends on integrated E01/E02 work; E04 depends on the approved design system and traceable source material under D17; E05 depends on all product work; E06 depends on G05 and release authorization. No fabricated dates or outcomes. Earlier planning suggested eight equivalent workdays as an indicative engineering effort, not a delivery promise; human approvals and availability are excluded.
 
 ## E00 — Foundation and planning
 
@@ -69,11 +69,11 @@ Branch `feat/03-verification`; gate G03. Backend/AI + frontend integration.
 
 G03: all three reviewed demo examples work with correct score and matching input; unknown content not fabricated; errors handled; mocked AI adapter tests pass; controlled real provider test only with credentials/permission and record if not run. No unreviewed clinical content publicly represented as valid. Stop.
 
-The owner selected Gemini after the two bounded evaluations and approved offline fixture preparation for T024. The validator does not generate a transcript. The remaining local transcription and human review evidence blocks video fixture acceptance under B03 and full G03. Automated in-app transcription remains outside the approved prototype implementation and incomplete against the academic requirement. B05 still gates any live verification and activation. The historical G03 technical verdict applies to its audited revision. E04 remains pending. [Gemini authorization](TECHNICAL_SPEC.md#gemini-analysis-and-authorization) · [Consolidation checkpoint](PROJECT_STATUS.md#gemini-provider-consolidation-checkpoint--2026-12-08)
+The owner selected Gemini after the two bounded evaluations and approved offline fixture preparation for T024. The validator does not generate a transcript. The remaining local transcription and human review evidence blocks video fixture acceptance under B03 and full G03. Automated in-app transcription remains outside the approved prototype implementation and incomplete against the academic requirement. B05 still gates live runs and public activation. The historical G03 technical verdict applies to its audited revision. [Gemini authorization](TECHNICAL_SPEC.md#gemini-analysis-and-authorization) · [Consolidation checkpoint](PROJECT_STATUS.md#gemini-provider-consolidation-checkpoint--2026-12-08)
 
 ## E04 — Education and orientation
 
-Branch `feat/04-education`; gate G04. Content + frontend.
+Branch `feat/04-education-orientation`. Gate G04 covers content, frontend and the D17/D18 technical completion.
 
 | ID | Task |
 |---|---|
@@ -81,9 +81,11 @@ Branch `feat/04-education`; gate G04. Content + frontend.
 | T034 | One verification guide with practical steps |
 | T035 | Professional orientation page |
 | T036 | Review sources, ethical copy and educational materials |
-| T037 | Confirm current institutional channels; publish only authorized entries |
+| T037 | Verify official orientation references. Confirm current operations and contact details separately. |
+| D17 | Enable a local, explicitly authorized academic demonstration using eligible criteria and fixed non-personal text. Preserve strict approval and public route authorization. |
+| D18 | Resolve per-claim catalog citations and available date/section metadata. Consolidate sources without losing distinct sections. |
 
-G04: three pieces and guide accessible; professional review documented; orientation safe and no unconfirmed services. If review/contacts pending, mark blockers; no invented content. Stop.
+G04 requires three accessible pieces and one guide with traceable sources and a shared unreviewed label, official orientation references with transparent operational limitations, and verified D17/D18 technical behavior. Qualified Psychology review remains open for clinical validation and broader deployment. B05 authorization is required for a real provider run. Independent audit and owner acceptance are separate. Stop at the gate.
 
 ## E05 — QA and hardening
 

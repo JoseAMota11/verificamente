@@ -1,7 +1,7 @@
 import "server-only";
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
-import { ProviderError, type StructuredAnalysisInput } from "./analysis-provider";
+import { ProviderError, type StructuredAnalysisInput } from "./analysis-provider.ts";
 
 const model = "gemini-3.5-flash-lite";
 const origin = "https://generativelanguage.googleapis.com";
