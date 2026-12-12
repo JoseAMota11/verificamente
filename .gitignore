@@ -20,3 +20,13 @@ npm-debug.log*
 /.vercel/
 
 .DS_Store
+
+# Pinned third-party extractor asset and local live-media enrollment
+/tools/media-acquisition/yt-dlp
+/tools/media-acquisition/yt-dlp.download
+/local/
+__pycache__/
+
+# Local Faster-Whisper environment and cached weights (installed by the owner, never committed)
+/tools/transcription/venv
+/tools/transcription/models/

@@ -1,0 +1,6 @@
+{
+  "whisperMaxBytes": 20971520,
+  "geminiMaxBytes": 5242880,
+  "maxDurationSeconds": 180,
+  "maxTranscriptSegments": 2000
+}
