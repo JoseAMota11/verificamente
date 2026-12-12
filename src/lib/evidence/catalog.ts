@@ -116,20 +116,21 @@ export function loadEvidenceCatalog() {
   return validateEvidenceCatalog(catalogData);
 }
 
-export type EvidencePolicy = "professionally-approved-v1" | "academic-demonstration-v1";
+export type EvidencePolicy = "professionally-approved-v1" | "academic-demonstration-v1" | "academic-static-v1";
 
 /** Both policies use the same validated catalog, clinical topics and source constraints. */
 function selectEvidence(catalog: ReturnType<typeof validateEvidenceCatalog>, policy: EvidencePolicy) {
   const { evidenceVersion, criteria, sources } = catalog;
-  const approved = criteria.flatMap((criterion) => {
+  const allowDrafts = policy === "academic-demonstration-v1" || policy === "academic-static-v1";
+  const selected = criteria.flatMap((criterion) => {
     const topic = clinicalTopic.safeParse(criterion.topic);
     return topic.success && (criterion.reviewStatus === "approved"
-      || (policy === "academic-demonstration-v1" && criterion.reviewStatus === "draft"))
+      || (allowDrafts && criterion.reviewStatus === "draft"))
       ? [{ ...criterion, topic: topic.data }]
       : [];
   });
-  const sourceIds = new Set(approved.flatMap((criterion) => criterion.sourceIds));
-  return { evidenceVersion, criteria: approved, sources: sources.filter(({ id }) => sourceIds.has(id)) };
+  const sourceIds = new Set(selected.flatMap((criterion) => criterion.sourceIds));
+  return { evidenceVersion, criteria: selected, sources: sources.filter(({ id }) => sourceIds.has(id)) };
 }
 
 export function selectApprovedEvidence(catalog: ReturnType<typeof validateEvidenceCatalog>) {
@@ -141,6 +142,14 @@ export function loadApprovedEvidence() {
   return selectApprovedEvidence(loadEvidenceCatalog());
 }
 
+export function selectAcademicEvidence(catalog: ReturnType<typeof validateEvidenceCatalog>) {
+  return selectEvidence(catalog, "academic-demonstration-v1");
+}
+
 export function loadAcademicEvidence() {
-  return selectEvidence(loadEvidenceCatalog(), "academic-demonstration-v1");
+  return selectAcademicEvidence(loadEvidenceCatalog());
+}
+
+export function loadStaticAcademicEvidence() {
+  return selectEvidence(loadEvidenceCatalog(), "academic-static-v1");
 }

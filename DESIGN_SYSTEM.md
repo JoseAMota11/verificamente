@@ -60,6 +60,14 @@ Task-oriented, warm and calm. Intro illustration supports rather than obstructs 
 
 Guide the reading: summary → meaning/coverage → individual claims → cited evidence → professional guidance. Develop a custom responsive SVG/CSS visualization representing individual claims as marks or fragments organized by status; show counts and equivalent accessible text/table. No generic dashboard, gauge of personal health, or percentage alone. Ensure chart and labels derive from actual summary, including null and zero values. Distinct icon/label per status, accessible without color. Cite sources in well-designed reference blocks; make unknown/insufficient status explicit. Example mockups must be labeled illustrative, not validated.
 
+When the audiovisual result supplies a transcript, place the collapsed «Transcripción del contenido» disclosure before the claims or within the zero-claim panel. Show the automatic, unreviewed status and that it may contain errors. Do not name the transcription engine; the pre-submission privacy notice describes each external service by its role and links the applicable policy. Preserve line breaks in plain text that wraps with the layout. The copy button announces success or failure without moving focus.
+
+The transcript spans the full result width, never the column beside an illustration, keeps lines near 72 characters, and scrolls inside a focusable region when long. The copy control sits above the text.
+
+Result metadata uses a short badge and one readable sentence with the methodological disclosure. After the sources (or in the zero-claim panel), one quiet line names the catalog: «Catálogo científico · Versión académica N». No digest is shown. Nothing essential depends on hover.
+
+Every finished verification (result, zero claims, insufficient evidence, unavailable or failed) ends with the responsible-use section before the footer: warm ochre field, «Tu salud mental importa», «La tecnología orienta. Un profesional te acompaña.», the academic and non-clinical limits, and one link to `/orientacion`. It replaces the earlier guidance strip. It is not shown before an analysis, while processing or on a field error. It adds no contacts or services.
+
 ### Learning `/aprender`
 
 Small editorial digital magazine: exactly three pieces with original covers (anxiety, depression, limitations of self-diagnosis) and one concise verification guide. Topics are provisional until questionnaire results and human review. Each piece has a title, concise accessible explanation, clear takeaway, source references and review status. Use inline sections or anchors, no extra product routes. No blog, courses or quizzes.
@@ -93,6 +101,7 @@ G01: original recognizable mark; coherent illustrations/icons; all four layouts 
 | `design/e01/assets/illustrations/*` (7 illustrations) | Original vector work hand-authored as SVG source for this project; no generated raster, stock or traced material | Project-owned original work | SVG | Proposal, pending owner approval |
 | `design/e01/assets/icons.svg` (25 icons) | Original 24 px icon set hand-authored for this project | Project-owned original work. Lucide (ISC) is allowed only as a utility fallback. | SVG sprite | Proposal, pending owner approval |
 | Fraunces, Geist | Undercase Type; Vercel | SIL Open Font License 1.1. Upstream notices and license texts are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). | Web fonts. Google Fonts are used in the preview only; production self-hosts them through `next/font`. | Baseline typefaces |
+| `public/illustrations/responsible-use.svg` (phone fragments → lens → two people in conversation) | Original vector work hand-authored as SVG source for this project in E05-E8.2; no generated raster, stock or traced material | Project-owned original work | SVG, about 3 KB | Pending owner approval |
 | `public/brand/brandmark.svg`, `public/brand/brandmark-reversed.svg`, `src/app/icon.svg`, `public/icons.svg`, `public/illustrations/*` | Unmodified copies of the approved `design/e01/` assets above | Project-owned original work | SVG (60 KB in `public/`) | Owner-approved at `7561d3e`; shipped in E01-D |
 
 ## 9. E01 creative proposal — owner-approved

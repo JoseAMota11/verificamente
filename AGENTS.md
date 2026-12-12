@@ -24,9 +24,9 @@ The original PDF prevails for academic requirements; approved technical scope de
 
 - No added product features without explicit owner approval. No accounts, database, history, chatbot, clinical diagnosis, appointments, payments or additional social platforms.
 - Public demo first, no live processing of arbitrary user content by default. Clearly distinguish prepared examples from AI output. Never present an unrelated fixture as analysis of user input.
-- No unofficial scraping or arbitrary remote downloads. Unknown URLs are unavailable, not fabricated results.
+- D22 permits bounded evaluation of official APIs and unofficial open-source acquisition tools, including yt-dlp and gallery-dl. Use only selected demonstration URLs, authorized access methods and media with processing rights. Apply the platform terms separately from project authorization. Stop immediately on access denial, login requirements or access challenges. Never bypass platform safeguards. Unknown or unavailable links receive an unavailable result.
 - Never invent evidence, findings, institutional services, professional approval, test results or deployment status. Agents cannot self-approve clinical content.
-- No personal identifiers or clinical histories; no query/result persistence, content logs, analytics capturing input, or client secrets. Do not commit secrets or private academic attachments.
+- No personal identifiers or clinical histories, query/result persistence, content logs, analytics capturing input, or client secrets. Keep authorized audiovisual data transient and delete temporary media after processing or failure. Permanent media storage is excluded. Keep the USD 0 operating-cost objective. Do not commit secrets or private academic attachments.
 - Original visual system is mandatory. Do not ship a default shadcn/ui look. The owner must approve creative direction and page compositions before final UI implementation.
 - English for code, identifiers, commits and technical documentation; Spanish for visible product copy and the source-derived academic summary.
 - Use stable compatible dependencies, TypeScript strict, npm lockfile, narrow changes, deterministic tests and minimal infrastructure. Do not pin guessed latest versions in advance.

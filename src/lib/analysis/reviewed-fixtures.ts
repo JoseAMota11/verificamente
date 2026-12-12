@@ -1,11 +1,12 @@
 import { z } from "zod";
-import { analysisResultSchema, claimAnalysisSchema, MAX_CLAIMS, platformSchema } from "../../types/analysis";
+import { claimAnalysisSchema, MAX_CLAIMS, platformSchema } from "../../types/analysis";
+import { analysisResultSchema } from "../../types/analysis-internal";
 import { analyzeRequestSchema, exampleIdSchema, MAX_TEXT_LENGTH } from "../validation/analyze-request";
 import { claimTextKey } from "./claim-text";
 
 const text = z.string().trim().min(1);
 const fixtureSchema = z.strictObject({
-  id: exampleIdSchema,
+  id: exampleIdSchema.refine((id) => !id.startsWith("academic-")),
   platform: platformSchema,
   canonicalUrl: z.string().optional(),
   content: text.max(MAX_TEXT_LENGTH),

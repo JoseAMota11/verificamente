@@ -6,7 +6,7 @@ Academic prototype for critical verification of social media information on anxi
 
 ## Current state
 
-E03 implements the verification engine and credential-free public demo. The production example inventory is empty, so unmatched inputs return unavailable. Educational and orientation content is pending professional review. The owner selected Google Gemini with `gemini-3.5-flash-lite` as the sole intended text analysis model after a controlled synthetic evaluation. Public live analysis remains disabled and professional validation is pending. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for results and open gates.
+The credential-free public demo offers three prepared academic scenarios with precomputed results. The separate reviewed-example inventory is empty. Google Gemini remains the default local verifier. Explicitly selecting Groq for the controlled local demonstration uses the owner-selected S2 verification candidate and academic catalog revision 2. The public demo retains revision 1. Professional review and G05 remain open. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for results and open gates.
 
 ## Root documentation
 
@@ -38,13 +38,83 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. The app runs without environment setup or external API credentials. [.env.example](.env.example) lists `ANALYSIS_MODE=demo` (also the default when unset) and the optional server-only `GEMINI_API_KEY`. A key and `ANALYSIS_MODE=ai` cannot enable live processing through the published route. The model ID is fixed in server code.
+Open `http://localhost:3000`. The app runs without environment setup or external API credentials. [.env.example](.env.example) lists `ANALYSIS_MODE=demo` (also the default when unset) and the optional server-only provider keys. Keys and `ANALYSIS_MODE=ai` cannot authorize text or arbitrary link processing through the published route. The model ID is fixed in server code.
 
 For design review, the development server alone accepts `/verificar?estado=<state>` with `inicial`, `invalido`, `procesando`, `no-disponible`, `sin-afirmaciones`, `error`, `resultado` or `insuficiente`. Production builds compile this hook out.
+
+## Controlled local audiovisual demonstration
+
+The default and published mode uses prepared examples. On Linux/WSL the controlled path requires exact Instagram Reels enrolled by the owner in the git-ignored `local/live-media.json`, `ANALYSIS_MODE=ai`, and both selected providers configured. Vercel disables local enrollment. Stage the pinned acquisition asset with `tools/media-acquisition/fetch-ytdlp.sh` and install Faster-Whisper `small` (INT8, CPU) per `tools/transcription/requirements.txt` and `tools/transcription/fetch_model.py`. The [technical specification](TECHNICAL_SPEC.md#controlled-local-audiovisual-demonstration) defines permissions, the enrollment format and media limits. The Python offline suites are `npm run test:acquisition` and `npm run test:transcription`.
+
+`LIVE_TRANSCRIPTION_PROVIDER` defaults to `whisper` and accepts `gemini` for the alternative. `LIVE_VERIFICATION_PROVIDER` defaults to `gemini` when absent and accepts `groq`; an explicit empty or invalid verifier disables verification. Use the applicable server-only key for each provider. Gemini transcription requires `GEMINI_API_KEY` even with Groq verification. With Whisper, media remains local and the verifier receives normalized text and scientific criteria. With Gemini transcription, Google receives the video and the selected verifier receives the normalized text and criteria.
+
+For a separately authorized Whisper + Groq run, set these values in the git-ignored `.env.local` or equivalent process environment. Keep the key out of commands, logs and browser configuration.
+
+```dotenv
+ANALYSIS_MODE=ai
+LIVE_TRANSCRIPTION_PROVIDER=whisper
+LIVE_VERIFICATION_PROVIDER=groq
+GROQ_API_KEY=<server-side secret>
+```
+
+```bash
+npm run dev -- --hostname 127.0.0.1
+```
+
+Whisper + Groq requires no Gemini key. The authorized WhatsApp and Instagram paths use S2 and all 24 eligible draft criteria in one verification request. Admission counts the complete serialized request, 512 framing tokens and 3,072 completion tokens against an 8,000-token local budget. The form recommends brief WhatsApp excerpts and Reels with less speech. For an initial WhatsApp excerpt, start with about 900 characters as a conservative guideline. Admission is not guaranteed. Actual capacity varies with text complexity, the evidence criteria included and the total serialized request size. The separate 5,000-unit text and 8,000-unit transcript ceilings do not guarantee admission. A 413 calls for a briefer excerpt that preserves context or an enrolled Reel with less speech. A temporary capacity error permits a manual retry. Before Instagram acquisition, the server checks whether current quota can accommodate at least the fixed S2 reserves. The check holds no capacity. The server reserves the exact request after transcription and before dispatch. Local counters cover one process. Restarting it resets those counters only. The 30-second verification deadline, 130-second media deadline and single-attempt policy apply.
+
+The server admits one local media request and up to two local text requests concurrently, subject to shared provider capacity. A slot is reusable immediately after its request settles. The browser keeps one active request per form, with cancellation and stale-result protection. The server keeps no queue. Groq's rolling and daily reservations and upstream backoff still apply. An S2 request can consume nearly the full estimated 8,000-token minute budget, so successive requests in the same minute can still receive a temporary capacity error.
+
+S2 filters citations by fit to the supplied characterization. A supported, partial or unsupported claim without an applicable citation becomes an abstention. S2 can still miss claims or context, mischaracterize a statement or select a semantically weak criterion. Integrated live inference was outside this verification. See the [open gate record](PROJECT_STATUS.md#final-s2-product-integration--2026-12-12) for owner checks and release requirements.
+
+## Controlled local WhatsApp text
+
+After separate owner authorization, use `ANALYSIS_MODE=ai` and a configured server-side verifier. Set `LIVE_VERIFICATION_PROVIDER=groq` with `GROQ_API_KEY`, or use Gemini with `GEMINI_API_KEY`. Merge the opt-in into the private `local/live-media.json` on the local host. This example combines text with one enrolled Reel. Replace the placeholder with the exact authorized URL, or use `"enrolled": []` for text only.
+
+```json
+{
+  "version": 1,
+  "ownerAuthorizedLocalDemonstration": true,
+  "allowWhatsAppText": true,
+  "enrolled": [
+    {"platform": "instagram", "url": "https://www.instagram.com/reels/ExampleReelID"}
+  ]
+}
+```
+
+Keep the file private (`chmod 600 local/live-media.json`). Omit the flag or set it to `false` to disable live WhatsApp text. Text-only use requires no transcription tools. Start locally with `npm run dev -- --hostname 127.0.0.1` after approval. In the form, check the provider notice and the guidance to remove identifying and personal health details. An authorized text result has no transcript panel. Disabling the flag restores the demo behavior for new text. Reconfirm provider terms, quota, no paid billing and applicable retention settings before any authorized live use. See [technical safeguards](TECHNICAL_SPEC.md#controlled-academic-whatsapp-text).
 
 ## Preparing reviewed video examples
 
 Use owner-authorized local media and prepare a transcript manually or with externally installed offline transcription tools. The local validation command checks the media file before preparation. Follow the [offline preparation and review workflow](TECHNICAL_SPEC.md#offline-transcript-preparation).
+
+## Vercel Preview
+
+1. In the Git-connected Vercel project, keep `main` as the Production Branch and use `feat/05-quality-assurance` for Preview. Select the Next.js preset, repository root, and Node.js 24.x. Use `npm ci` for installation and `VERIFICAMENTE_DEMO_ONLY=1 npm run build` for the Preview build. [Git deployments](https://vercel.com/docs/git) · [Build settings](https://vercel.com/docs/builds/configure-a-build) · [Node.js versions](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions)
+2. Set `ANALYSIS_MODE=demo` for Preview. Check the Preview environment for inherited settings and keep it free of provider credentials and live configuration. [Preview environment variables](https://vercel.com/docs/environment-variables)
+3. On the commit-specific Preview URL, verify the four pages and all three prepared examples with catalog revision 1. Confirm that unknown canonical links and pasted text return unavailable and that API responses have `Cache-Control: no-store`. Record the URL and results for QA32. G05 remains blocked.
+
+## AWS Amplify Gen 3 deployment
+
+The hosted artifact runs the credential-free academic demo. It serves the four pages and the Node.js `POST /api/analyze` route for prepared scenarios. The build fixes demo mode independently of runtime settings. The hosted environment needs no provider credentials, local authorization file, media binaries, model weights, or backend resources. Use AWS Amplify Gen 3 in a supported SSR region. Its Next.js 16 and Node.js 24 support applies to this configuration. AWS documents different Next.js support for the original Amplify Hosting service. [Gen 3 framework support](https://docs.aws.amazon.com/amplify/latest/userguide/ssr-supported-features.html) · [Original Amplify Hosting](https://docs.aws.amazon.com/amplify/hosting/userguide/ssr-amplify-support.html)
+
+1. From a clean checkout with Node.js 24, run `npm ci` and `npm run build:amplify`. The lockfile pins the AWS adapter. The build runs the evidence preflight and writes `.amplify` with the SSR compute bundle and static files. The font build requires registry and Google Fonts connectivity.
+2. After the release gate and owner approval, connect the chosen revision in the Amplify Gen 3 console as a hosting-only app. Use the repository root and the checked-in `amplify.jsonc`. Set no provider keys or local live settings in preview or production. Check the account's region and Basic-plan allowances before creating a preview. [AWS build configuration](https://docs.aws.amazon.com/amplify/latest/userguide/build-settings.html) · [AWS pricing and spend limits](https://docs.aws.amazon.com/amplify/latest/userguide/pricing.html)
+3. On the preview URL, verify the four pages, static assets, all three prepared examples with catalog revision 1, and `Cache-Control: no-store` on API responses. Submit an unknown canonical social URL and an unknown WhatsApp text. Expect an explicit unavailable response and the prepared-example option. Inspect the artifact and deployment logs for accidental private material. Promote only after the project gate and owner approval.
+
+### Hosted live processing
+
+Hosted live text and media are pending. Text uses a Node-only path with a 30-second provider deadline and would need an approved access and data-processing boundary, runtime-only secrets, verified outbound provider connectivity, and effective quota enforcement across compute instances. Amplify Gen 3 exposes scoped environment variables and secrets server-side. A future live path must keep values out of build files, client variables, and logs. Current counters cover one process. [AWS runtime variables and secrets](https://docs.aws.amazon.com/amplify/latest/userguide/environment-variables.html)
+
+Media has a 130-second request budget. Amplify Gen 3 documents a 60-second invocation limit, 2,048 MB invocation memory, a 512 MB compute package limit, and a 6 MB SSR request limit. The app's request cap is 32 KiB and its responses are small JSON. AWS separately documents a 10 MB ISR cached-response limit. That limit applies to cached ISR responses. Confirm the uncached API response and its size in preview. The demo requires no scratch disk. Media needs private temporary storage, a pinned Python downloader, FFprobe, and for the default path a native Faster-Whisper environment and roughly 486 MB of model files. The demo artifact excludes that toolchain. Native runtime availability, writable capacity, cleanup on host termination, memory under overlap, and external provider reachability have not been qualified on Amplify. Switching local transcription to its existing remote alternative still leaves media acquisition, probe, rights and execution-budget constraints. [AWS Gen 3 quotas](https://docs.aws.amazon.com/amplify/latest/userguide/quotas-chapter.html) · [Local model measurements](PROJECT_STATUS.md#e05-e5-faster-whisper-feasibility-and-handoff--2026-12-09)
+
+| Source | V1 behavior and fallback |
+|---|---|
+| Instagram Reels | Exact owner-authorized Reels can use the controlled local path. Other Reels and direct posts, including `/p/` and `/tv/`, have the prepared Instagram scenario as fallback. Broader acquisition needs permitted automated access, media processing rights and verified egress containment for each redirect and media destination. [Instagram terms](https://help.instagram.com/581066165581870) |
+| TikTok | Canonical public video links pass input validation. The app offers the prepared TikTok scenario. The Display API documents creator-authorized metadata and embed fields. The local acquisition trial has no qualified web integration. [TikTok Display API](https://developers.tiktok.com/docs/en/display-api-overview) · [Video fields](https://developers.tiktok.com/docs/en/tiktok-api-v2-video-object) |
+| YouTube videos and Shorts, other platforms | Outside the current platform set. The prepared scenarios remain available for the academic workflow. YouTube's API policies require prior written approval to download or store audiovisual copies. [YouTube API policies](https://developers.google.com/youtube/terms/developer-policies/) |
+
+Public visibility alone supplies no processing authorization. The current controlled adapter refuses recognized login, access and challenge responses. Broadening its URL inputs remains blocked on destination allowlists, validation of resolved IPv4 and IPv6 addresses and actual connected peers, and enforcement across redirects, media fetches and subprocesses. These controls need independent offline probes before any wider authorized pilot.
 
 ## Verification
 

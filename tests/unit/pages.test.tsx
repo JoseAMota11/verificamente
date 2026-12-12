@@ -9,6 +9,11 @@ import GuidancePage from "../../src/app/orientacion/page";
 const count = (markup: string, pattern: RegExp) => markup.match(pattern)?.length ?? 0;
 
 describe("static pages", () => {
+  it.each([HomePage, LearnPage, GuidancePage])("keeps provider and tool names out of rendered page copy", (Page) => {
+    const visible = renderToStaticMarkup(<Page />).replace(/<[^>]+>/g, " ");
+    expect(visible).not.toMatch(/groq|gemini|whisper|gpt[- ]?oss|yt-dlp|gallery-dl|ffmpeg/i);
+  });
+
   it("renders the home page with one h1, the journey and links to every section", () => {
     const markup = renderToStaticMarkup(<HomePage />);
     expect(count(markup, /<h1\b/g)).toBe(1);
@@ -67,5 +72,6 @@ describe("static pages", () => {
     expect(markup).toContain("No confirmamos su disponibilidad");
     expect(markup).toContain("no ha sido confirmado de forma independiente");
     expect(markup).toContain("no es un");
+    expect(markup).toContain("contacta a los servicios de emergencia de tu localidad");
   });
 });

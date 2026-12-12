@@ -1,0 +1,381 @@
+{
+  "schemaVersion": 1,
+  "status": "draft-academic-metadata-not-professionally-reviewed",
+  "catalog": {
+    "file": "candidate/catalog.json in verificamente-scientific-correspondence",
+    "fileSha256": "b0f5b4ea2e22d7002d6ad61e3d60f12bc8601d784c1fdc33c13c9ac1b04d1063",
+    "evidenceVersion": "sha256-b1db8e226507637ff68208cf9ef85532e2e27e684c6e3954ea655b4507476c14"
+  },
+  "semantics": {
+    "conditions": "Claim conditions the criterion covers as written. anxiety > anxiety_disorders > gad is the only hierarchy.",
+    "links": "Relations the criterion licenses. No criterion licenses 'cause' or 'mechanism'.",
+    "certainty": "possible: hedged with 'can'. stated: asserted flatly.",
+    "interventions": "Interventions the criterion is about.",
+    "figure": "Whether the criterion text contains a figure that could support one.",
+    "review": "Open points for professional review. Anything not listed is not licensed."
+  },
+  "criteria": [
+    {
+      "id": "anxiety-occasional",
+      "conditions": [
+        "everyday",
+        "anxiety",
+        "anxiety_disorders"
+      ],
+      "links": [
+        "feature"
+      ],
+      "certainty": "stated",
+      "interventions": [],
+      "figure": false,
+      "review": [
+        "Whether everyday nervousness equals the occasional anxiety meant here."
+      ]
+    },
+    {
+      "id": "anxiety-functioning",
+      "conditions": [
+        "anxiety_disorders",
+        "gad"
+      ],
+      "links": [
+        "feature"
+      ],
+      "certainty": "possible",
+      "interventions": [],
+      "figure": false,
+      "review": [
+        "GAD listed as a subgroup of anxiety disorders for a 'can' statement."
+      ]
+    },
+    {
+      "id": "anxiety-physical",
+      "conditions": [
+        "anxiety_disorders",
+        "gad"
+      ],
+      "links": [
+        "feature"
+      ],
+      "certainty": "possible",
+      "interventions": [],
+      "figure": false,
+      "review": [
+        "GAD listed as a subgroup of anxiety disorders for a 'can' statement.",
+        "Whether physical signs other than palpitations are covered."
+      ]
+    },
+    {
+      "id": "anxiety-risk",
+      "conditions": [
+        "anxiety_disorders",
+        "gad"
+      ],
+      "links": [
+        "contributes"
+      ],
+      "certainty": "possible",
+      "interventions": [],
+      "figure": false,
+      "review": [
+        "GAD listed as a subgroup of anxiety disorders for a 'can' statement."
+      ]
+    },
+    {
+      "id": "anxiety-cbt",
+      "conditions": [
+        "anxiety_disorders"
+      ],
+      "links": [
+        "treatment",
+        "feature"
+      ],
+      "certainty": "stated",
+      "interventions": [
+        "cbt"
+      ],
+      "figure": false,
+      "review": [
+        "'Several disorders' does not name GAD, so GAD is not listed."
+      ]
+    },
+    {
+      "id": "anxiety-avoidance",
+      "conditions": [
+        "anxiety_disorders",
+        "gad"
+      ],
+      "links": [
+        "feature"
+      ],
+      "certainty": "possible",
+      "interventions": [],
+      "figure": false,
+      "review": [
+        "GAD listed as a subgroup of anxiety disorders for a 'can' statement."
+      ]
+    },
+    {
+      "id": "depression-persistence",
+      "conditions": [
+        "depression"
+      ],
+      "links": [
+        "feature"
+      ],
+      "certainty": "stated",
+      "interventions": [],
+      "figure": true,
+      "review": [
+        "The two-week figure is in explanation only. The flag cannot check that a claim states the same figure."
+      ]
+    },
+    {
+      "id": "depression-interest",
+      "conditions": [
+        "depression"
+      ],
+      "links": [
+        "feature"
+      ],
+      "certainty": "possible",
+      "interventions": [],
+      "figure": false,
+      "review": []
+    },
+    {
+      "id": "depression-functioning",
+      "conditions": [
+        "depression"
+      ],
+      "links": [
+        "feature"
+      ],
+      "certainty": "possible",
+      "interventions": [],
+      "figure": false,
+      "review": []
+    },
+    {
+      "id": "depression-risk",
+      "conditions": [
+        "depression"
+      ],
+      "links": [
+        "contributes"
+      ],
+      "certainty": "possible",
+      "interventions": [],
+      "figure": false,
+      "review": []
+    },
+    {
+      "id": "depression-psychological-treatment",
+      "conditions": [
+        "depression"
+      ],
+      "links": [
+        "treatment",
+        "feature"
+      ],
+      "certainty": "stated",
+      "interventions": [
+        "psychological_therapy"
+      ],
+      "figure": false,
+      "review": []
+    },
+    {
+      "id": "depression-severity",
+      "conditions": [
+        "depression"
+      ],
+      "links": [
+        "feature"
+      ],
+      "certainty": "stated",
+      "interventions": [],
+      "figure": false,
+      "review": []
+    },
+    {
+      "id": "anxiety-gad-worry",
+      "conditions": [
+        "gad"
+      ],
+      "links": [
+        "feature"
+      ],
+      "certainty": "possible",
+      "interventions": [],
+      "figure": false,
+      "review": []
+    },
+    {
+      "id": "anxiety-gad-control",
+      "conditions": [
+        "gad"
+      ],
+      "links": [
+        "feature"
+      ],
+      "certainty": "possible",
+      "interventions": [],
+      "figure": false,
+      "review": [
+        "explanation calls it characteristic; kept at the statement's 'can'."
+      ]
+    },
+    {
+      "id": "anxiety-gad-relaxation",
+      "conditions": [
+        "gad"
+      ],
+      "links": [
+        "feature"
+      ],
+      "certainty": "possible",
+      "interventions": [],
+      "figure": false,
+      "review": []
+    },
+    {
+      "id": "anxiety-gad-fatigue",
+      "conditions": [
+        "gad"
+      ],
+      "links": [
+        "feature"
+      ],
+      "certainty": "possible",
+      "interventions": [],
+      "figure": false,
+      "review": []
+    },
+    {
+      "id": "anxiety-gad-sleep",
+      "conditions": [
+        "gad"
+      ],
+      "links": [
+        "feature"
+      ],
+      "certainty": "possible",
+      "interventions": [],
+      "figure": false,
+      "review": []
+    },
+    {
+      "id": "anxiety-gad-concentration",
+      "conditions": [
+        "gad"
+      ],
+      "links": [
+        "feature"
+      ],
+      "certainty": "possible",
+      "interventions": [],
+      "figure": false,
+      "review": []
+    },
+    {
+      "id": "anxiety-mindfulness",
+      "conditions": [
+        "anxiety",
+        "anxiety_disorders"
+      ],
+      "links": [
+        "treatment",
+        "feature"
+      ],
+      "certainty": "possible",
+      "interventions": [
+        "mindfulness"
+      ],
+      "figure": false,
+      "review": [
+        "Which exercises count as a mindfulness programme."
+      ]
+    },
+    {
+      "id": "anxiety-depression-comorbidity",
+      "conditions": [
+        "gad",
+        "depression"
+      ],
+      "links": [
+        "feature"
+      ],
+      "certainty": "possible",
+      "interventions": [],
+      "figure": false,
+      "review": [
+        "The evidence is about co-occurrence in one person; a single condition field cannot hold both."
+      ]
+    },
+    {
+      "id": "anxiety-chamomile-evidence",
+      "conditions": [
+        "gad"
+      ],
+      "links": [
+        "feature"
+      ],
+      "certainty": "stated",
+      "interventions": [
+        "chamomile"
+      ],
+      "figure": true,
+      "review": [
+        "No efficacy link is licensed because the evidence is inconclusive."
+      ]
+    },
+    {
+      "id": "depression-multifactorial",
+      "conditions": [
+        "depression"
+      ],
+      "links": [
+        "contributes",
+        "feature"
+      ],
+      "certainty": "stated",
+      "interventions": [],
+      "figure": false,
+      "review": []
+    },
+    {
+      "id": "depression-suicidal-thoughts",
+      "conditions": [
+        "depression"
+      ],
+      "links": [
+        "feature"
+      ],
+      "certainty": "possible",
+      "interventions": [],
+      "figure": false,
+      "review": [
+        "Sensitive content: professional review before any public use."
+      ]
+    },
+    {
+      "id": "depression-treatment-selection",
+      "conditions": [
+        "depression"
+      ],
+      "links": [
+        "feature"
+      ],
+      "certainty": "stated",
+      "interventions": [
+        "psychological_therapy",
+        "medication"
+      ],
+      "figure": false,
+      "review": [
+        "Sensitive content. No treatment-efficacy link is licensed."
+      ]
+    }
+  ]
+}

@@ -149,9 +149,18 @@ it("rejects a continuation token without sending a second request", async () => 
   expect(outbound).toHaveBeenCalledTimes(1);
 });
 
-it.each([400, 403, 429, 500, 503])("sanitizes HTTP %i with no retry", async (status) => {
+it.each([400, 403, 500])("sanitizes HTTP %i with no retry", async (status) => {
   reply({ error: { code: status, message: "synthetic-private-upstream-detail" } }, status);
   await expect(requestGeminiAnalysis(input)).rejects.toEqual(new ProviderError("PROVIDER_ERROR", "failed"));
+  expect(outbound).toHaveBeenCalledTimes(1);
+});
+
+it.each([429, 503])("reports upstream HTTP %i as temporary unavailability with no retry", async (status) => {
+  reply({ error: { code: status, message: "synthetic-private-upstream-detail" } }, status);
+  const error = await requestGeminiAnalysis(input).catch((caught: unknown) => caught);
+  expect(error).toEqual(new ProviderError("SERVICE_UNAVAILABLE", "failed"));
+  expect(error).toMatchObject({ detail: { category: "upstream_http", httpStatus: status } });
+  expect(JSON.stringify(error)).not.toContain("synthetic-private");
   expect(outbound).toHaveBeenCalledTimes(1);
 });
 

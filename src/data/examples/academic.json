@@ -1,0 +1,58 @@
+{
+  "evidenceVersion": "sha256-10bd7c171a76cc86304599eed0a6ad711164fb6bddc5535131242cd9ddb0c300",
+  "examples": [
+    {
+      "id": "academic-tiktok",
+      "platform": "tiktok",
+      "content": "Los trastornos de ansiedad pueden incluir palpitaciones.",
+      "claims": [
+        {
+          "originalText": "Los trastornos de ansiedad pueden incluir palpitaciones.",
+          "segmentIds": ["s1"],
+          "topic": "anxiety",
+          "status": "SUPPORTED",
+          "explanation": "substantiated",
+          "criterionIds": ["anxiety-physical"]
+        }
+      ]
+    },
+    {
+      "id": "academic-instagram",
+      "platform": "instagram",
+      "content": "Sentir ansiedad ocasional basta para confirmar un trastorno de ansiedad.",
+      "claims": [
+        {
+          "originalText": "Sentir ansiedad ocasional basta para confirmar un trastorno de ansiedad.",
+          "segmentIds": ["s1"],
+          "topic": "anxiety",
+          "status": "UNSUPPORTED",
+          "explanation": "contradicted",
+          "criterionIds": ["anxiety-occasional"]
+        }
+      ]
+    },
+    {
+      "id": "academic-whatsapp",
+      "platform": "whatsapp",
+      "content": "La pérdida de interés puede ser una manifestación central de un episodio depresivo. Durante un episodio depresivo se recuerdan mejor las letras de canciones recién aprendidas.",
+      "claims": [
+        {
+          "originalText": "La pérdida de interés puede ser una manifestación central de un episodio depresivo.",
+          "segmentIds": ["s1"],
+          "topic": "depression",
+          "status": "SUPPORTED",
+          "explanation": "substantiated",
+          "criterionIds": ["depression-interest"]
+        },
+        {
+          "originalText": "Durante un episodio depresivo se recuerdan mejor las letras de canciones recién aprendidas.",
+          "segmentIds": ["s2"],
+          "topic": "depression",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "explanation": "no_applicable_evidence",
+          "criterionIds": []
+        }
+      ]
+    }
+  ]
+}

@@ -10,3 +10,9 @@ VerificaMente self-hosts two typefaces. At build time, `next/font/google` downlo
 The commit identifiers are the latest upstream commits that changed each file, retrieved on 2026-12-08.
 
 All other visual assets (logo, icons, illustrations) are original project work. Their provenance is recorded in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) §8.
+
+The controlled local audiovisual demonstration uses the upstream [yt-dlp](https://github.com/yt-dlp/yt-dlp) 2026.12.06 release asset (Unlicense). It is not committed or redistributed: `tools/media-acquisition/fetch-ytdlp.sh` downloads it from the upstream release and verifies its SHA-256 before use.
+
+Local transcription (D27) uses [faster-whisper](https://github.com/SYSTRAN/faster-whisper) 1.2.1 and CTranslate2 4.9.2 (MIT), PyAV 18.1.0 (BSD-3-Clause), ONNX Runtime 1.32.0 (MIT), tokenizers and huggingface-hub (Apache-2.0), and the multilingual Whisper `small` weights converted by Systran (`Systran/faster-whisper-small`, MIT per its model card). The owner installs them into the git-ignored `tools/transcription/venv` and `tools/transcription/models`; nothing is committed or redistributed. Licenses above are stated from upstream project metadata and should be re-verified before any redistribution.
+
+Groq token admission uses [js-tiktoken 1.0.21](https://www.npmjs.com/package/js-tiktoken/v/1.0.21), a pure JavaScript tokenizer. It and the pinned `base64-js` 1.5.1 dependency are MIT licensed. The build isolates the tokenizer and `o200k_base` ranks in server-only code. The lockfile records package integrity. The ordinary rank inventory matches the SHA-256 published by OpenAI for `o200k_base`. [Tokenizer MIT notice](https://github.com/dqbd/tiktoken/blob/main/LICENSE) · [base64-js MIT notice](https://github.com/beatgammit/base64-js/blob/v1.5.1/LICENSE) · [OpenAI rank source and checksum](https://github.com/openai/tiktoken/blob/main/tiktoken_ext/openai_public.py)

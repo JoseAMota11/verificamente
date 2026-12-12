@@ -12,7 +12,7 @@ const hosts = {
 };
 const paths = {
   tiktok: /^\/@[a-zA-Z0-9_.]+\/video\/[0-9]+\/?$/,
-  instagram: /^\/(?:reel|p|tv)\/[a-zA-Z0-9_-]+\/?$/,
+  instagram: /^\/(?:reels?|p|tv)\/[a-zA-Z0-9_-]+\/?$/,
 };
 const shortLinkHosts = new Set([
   "vm.tiktok.com", "vt.tiktok.com", "instagr.am", "bit.ly", "t.co", "tinyurl.com", "goo.gl",

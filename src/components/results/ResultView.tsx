@@ -1,32 +1,50 @@
-import Link from "next/link";
 import type { Ref } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { Illustration } from "@/components/ui/Illustration";
 import { platformMeta } from "@/components/verification/platforms";
-import type { AnalysisResult, Platform } from "@/types/analysis";
+import type { PublicAnalysisResult, Platform } from "@/types/analysis";
 import { ClaimMap } from "./ClaimMap";
+import { CatalogRevision } from "./CatalogRevision";
+import { TranscriptDisclosure } from "./TranscriptDisclosure";
 import { claimAnchor, formatPercent, formatPercentNumber, statusMeta, unsupportedReasonLabel } from "./status";
 
-export function ResultMetadata({ result, platform }: { result: AnalysisResult; platform: Platform }) {
+/** A short label for the badge, with the complete methodological statement as readable text below it. */
+function methodology(result: PublicAnalysisResult): { label: string; detail: string } {
+  if (result.evidencePolicy === "academic-static-v1") {
+    return {
+      label: "Ejemplo precalculado",
+      detail: "Ejemplo académico con un resultado preparado de antemano: no hubo análisis en vivo ni revisión profesional.",
+    };
+  }
+  if (result.mode === "demo") {
+    return { label: "Ejemplo preparado · demo", detail: "Resultado de un ejemplo preparado, sin análisis en vivo." };
+  }
+  if (result.evidencePolicy === "academic-demonstration-v1") {
+    return {
+      label: "Demostración académica con IA",
+      detail: "Resultado orientativo basado en criterios académicos pendientes de revisión profesional. El análisis puede pasar por alto afirmaciones o interpretarlas mal.",
+    };
+  }
+  return { label: "Análisis orientativo con IA", detail: "Resultado generado con IA a partir de criterios con revisión profesional." };
+}
+
+export function ResultMetadata({ result, platform }: { result: PublicAnalysisResult; platform: Platform }) {
   const platformInfo = platformMeta[platform];
+  const { label, detail } = methodology(result);
   return (
-    <div className="result-meta result-meta-row">
-      <span className="tag-demo">
-        {result.mode === "demo" ? "Ejemplo preparado · demo"
-          : result.evidencePolicy === "academic-demonstration-v1"
-            ? "Demostración académica con IA · política sin requisito de revisión profesional"
-            : "Análisis orientativo con IA"}
-      </span>
-      <span className="chip-platform">
-        <Icon name={platformInfo.icon} />
-        {platformInfo.name}
-      </span>
-      <span>Catálogo de criterios {result.evidenceVersion}</span>
+    <div className="result-meta-block">
+      <div className="result-meta result-meta-row">
+        <span className="tag-demo">{label}</span>
+        <span className="chip-platform">
+          <Icon name={platformInfo.icon} />
+          {platformInfo.name}
+        </span>
+      </div>
+      <p className="small muted result-method">{detail}</p>
     </div>
   );
 }
 
-function Summary({ summary }: { summary: AnalysisResult["summary"] }) {
+function Summary({ summary }: { summary: PublicAnalysisResult["summary"] }) {
   const { totalClaims, evaluatedClaims, insufficientEvidence, unsupportedPercentage, coveragePercentage } = summary;
   const segments = Array.from({ length: totalClaims }, (_, index) => index < evaluatedClaims);
   return (
@@ -36,7 +54,8 @@ function Summary({ summary }: { summary: AnalysisResult["summary"] }) {
         <>
           <p className="big-figure nd">N/D</p>
           <p className="summary-caption">
-            No hay afirmaciones evaluadas: ninguna pudo contrastarse con los criterios disponibles.
+            Afirmaciones evaluadas: 0. La evidencia disponible o el contexto no permitieron llegar a una conclusión
+            sobre las afirmaciones identificadas.
           </p>
         </>
       ) : (
@@ -70,17 +89,17 @@ function Summary({ summary }: { summary: AnalysisResult["summary"] }) {
   );
 }
 
-function sourceDate(source: AnalysisResult["sources"][number]) {
+function sourceDate(source: PublicAnalysisResult["sources"][number]) {
   return [source.publishedAt && `Publicado ${source.publishedAt}`, source.updatedAt && `Actualizado ${source.updatedAt}`]
     .filter(Boolean).join(" · ");
 }
 
-function claimSections(claim: AnalysisResult["claims"][number], sourceId: string) {
+function claimSections(claim: PublicAnalysisResult["claims"][number], sourceId: string) {
   return [...new Set(claim.citations?.flatMap((citation) =>
     citation.sourceId === sourceId && citation.relevantSection ? [citation.relevantSection] : []) ?? [])];
 }
 
-function Claims({ result }: { result: AnalysisResult }) {
+function Claims({ result }: { result: PublicAnalysisResult }) {
   const sources = new Map(result.sources.map((source) => [source.id, source]));
   return (
     <section className="claims" aria-labelledby="claims-title">
@@ -137,7 +156,7 @@ function Claims({ result }: { result: AnalysisResult }) {
                   <li className="ref none">
                     <Icon name="st-insufficient" className="icon icon-insufficient" />
                     <span className="m ref-none-text">
-                      Sin fuente: esta afirmación no se asoció a un criterio del catálogo.
+                      El resultado no cita fuentes del catálogo para esta afirmación.
                     </span>
                     <span />
                   </li>
@@ -152,9 +171,9 @@ function Claims({ result }: { result: AnalysisResult }) {
 }
 
 /** Deduplicated sources actually cited by at least one claim, with the claims that cite each one. */
-export function consolidateSources(result: AnalysisResult) {
+export function consolidateSources(result: PublicAnalysisResult) {
   const byId = new Map(result.sources.map((source) => [source.id, source]));
-  const used = new Map<string, { source: AnalysisResult["sources"][number]; claims: number[]; sections: Set<string> }>();
+  const used = new Map<string, { source: PublicAnalysisResult["sources"][number]; claims: number[]; sections: Set<string> }>();
   result.claims.forEach((claim, index) => {
     for (const id of claim.evidenceIds) {
       const source = byId.get(id);
@@ -168,7 +187,7 @@ export function consolidateSources(result: AnalysisResult) {
   return [...used.values()];
 }
 
-function ConsolidatedSources({ result }: { result: AnalysisResult }) {
+function ConsolidatedSources({ result }: { result: PublicAnalysisResult }) {
   const entries = consolidateSources(result);
   return (
     <section className="claims" aria-labelledby="sources-title">
@@ -212,26 +231,8 @@ function ConsolidatedSources({ result }: { result: AnalysisResult }) {
   );
 }
 
-export function GuidanceStrip() {
-  return (
-    <aside className="guidance-strip" aria-labelledby="g-title">
-      <Illustration name="guidance" />
-      <div>
-        <h2 id="g-title">Si este tema te está afectando, no tienes que resolverlo sin apoyo.</h2>
-        <p className="mb-0">
-          Hablar con un profesional de la salud mental puede ayudarte a entender lo que sientes. Este resultado no es un
-          diagnóstico.
-        </p>
-      </div>
-      <Link className="btn secondary" href="/orientacion">
-        Ver orientación <Icon name="arrow-right" className="icon icon-go" />
-      </Link>
-    </aside>
-  );
-}
-
 type ResultViewProps = {
-  result: AnalysisResult;
+  result: PublicAnalysisResult;
   platform: Platform;
   onReset: () => void;
   headingRef?: Ref<HTMLHeadingElement>;
@@ -264,21 +265,23 @@ export function ResultView({ result, platform, onReset, headingRef }: ResultView
                 El porcentaje se calcula solo sobre las afirmaciones evaluadas. Las parcialmente respaldadas cuentan como
                 evaluadas, no como sin respaldo.
               </p>
-              <p>«Evidencia insuficiente» no significa falso: los criterios actuales no permiten evaluarla.</p>
+              <p>«Evidencia insuficiente» indica que los criterios disponibles o el contexto no permiten evaluar la afirmación.</p>
               <p>Un 0 % no significa que todo el contenido sea cierto, ni un 100 % que cada palabra sea falsa.</p>
               <p>El resultado describe el contenido, no a ti ni a quien lo publicó.</p>
             </div>
           </div>
         </div>
 
+        {result.transcript && <TranscriptDisclosure transcript={result.transcript} />}
         <ClaimMap result={result} />
         <Claims result={result} />
         <ConsolidatedSources result={result} />
-        <GuidanceStrip />
+        <CatalogRevision revision={result.catalogRevision} />
 
         <div className="reset-row">
           <p className="small muted reset-note">
-            No se guardó ninguna información.
+            VerificaMente no guardó lo que compartiste.
+            {result.mode === "ai" && " El procesamiento externo se rige por las condiciones de cada servicio."}
           </p>
           <button className="btn" type="button" onClick={onReset}>
             <Icon name="reset" />

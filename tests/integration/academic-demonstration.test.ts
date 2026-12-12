@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { runAcademicDemonstration, type RequestAnalysis } from "@/lib/analysis/verify-content";
 import { loadAcademicEvidence, loadEvidenceCatalog } from "@/lib/evidence/catalog";
 import { requestGeminiAnalysis } from "@/lib/providers/gemini-analysis";
-import { analysisResultSchema } from "@/types/analysis";
+import { analysisResultSchema } from "@/types/analysis-internal";
 
 vi.mock("server-only", () => ({}));
 

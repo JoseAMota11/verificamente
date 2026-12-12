@@ -2,6 +2,7 @@ import "server-only";
 import reviewedExamples from "../../data/examples/reviewed.json";
 import { loadApprovedEvidence } from "../evidence/catalog";
 import type { AnalyzeRequest } from "../validation/analyze-request";
+import { loadAcademicFixtures } from "./academic-fixtures";
 import { buildAnalysisResult } from "./analysis-result";
 import { resolveReviewedContent } from "./resolve-content";
 import { validateReviewedFixtures } from "./reviewed-fixtures";
@@ -22,8 +23,22 @@ export function listReviewedExamples() {
     .map(({ id, platform }) => ({ id, platform }));
 }
 
-/** Accept only a validated request and the bundled, reviewed production inventory. */
+/** Share only selection metadata and the authored scenario text. */
+export function listDemoExamples() {
+  return [
+    ...listReviewedExamples(),
+    ...loadAcademicFixtures().map(({ id, platform, content }) => ({ id, platform, academicText: content })),
+  ];
+}
+
+/** Accept only a validated request and an exact match in a bundled inventory. */
 export function resolveDemoAnalysis(request: AnalyzeRequest) {
+  if (request.inputType === "example" && request.exampleId.startsWith("academic-")) {
+    const match = loadAcademicFixtures().find(({ id, platform }) =>
+      id === request.exampleId && platform === request.platform);
+    return match ? { ok: true, result: match.result } as const : unavailable;
+  }
+
   const evidence = loadApprovedEvidence();
   const fixtures = validateReviewedFixtures(reviewedExamples, evidence);
   const match = fixtures && resolveReviewedContent(request, fixtures);

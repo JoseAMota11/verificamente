@@ -1,11 +1,11 @@
 import { Icon } from "@/components/ui/Icon";
-import type { AnalysisResult, ClaimStatus } from "@/types/analysis";
+import type { PublicAnalysisResult, ClaimStatus } from "@/types/analysis";
 import { claimAnchor, formatPercent, statusMeta, statusOrder } from "./status";
 
 const TILTS = [-24, 18, -10, 30, -16, 22, -30, 12];
 const LANE_HEIGHT = 64;
 
-function countFor(summary: AnalysisResult["summary"], status: ClaimStatus): number {
+function countFor(summary: PublicAnalysisResult["summary"], status: ClaimStatus): number {
   switch (status) {
     case "SUPPORTED":
       return summary.supported;
@@ -19,7 +19,7 @@ function countFor(summary: AnalysisResult["summary"], status: ClaimStatus): numb
 }
 
 /** Source-order column: each claim is a tilted fragment linked by a curve to its status lane. Decorative; lanes and table carry the information. */
-function OrderColumn({ claims }: { claims: AnalysisResult["claims"] }) {
+function OrderColumn({ claims }: { claims: PublicAnalysisResult["claims"] }) {
   const rowHeight = claims.length <= 5 ? 50 : Math.max(28, 250 / claims.length);
   const height = Math.max(claims.length * rowHeight + 6, statusOrder.length * LANE_HEIGHT);
   return (
@@ -65,7 +65,7 @@ function OrderColumn({ claims }: { claims: AnalysisResult["claims"] }) {
   );
 }
 
-export function ClaimMap({ result }: { result: AnalysisResult }) {
+export function ClaimMap({ result }: { result: PublicAnalysisResult }) {
   const { summary, claims } = result;
   const withOrder = summary.evaluatedClaims > 0;
   const numbered = claims.map((claim, index) => ({ claim, index }));
