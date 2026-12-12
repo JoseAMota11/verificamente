@@ -35,3 +35,11 @@ it("preserves unpunctuated content and repeated sentences as separate localizati
     { id: "s2", start: 11, end: 21, text: "Caja azul." },
   ]);
 });
+
+it("does not split after abbreviations, and keeps real sentence boundaries", () => {
+  const texts = (value: string) => prepareSourceSegments(value).map(({ text }) => text);
+  expect(texts("Aprox. 3.5 millones de personas lo sufren.")).toEqual(["Aprox. 3.5 millones de personas lo sufren."]);
+  expect(texts("Ver pág. 12 y fig. 3 del texto. Luego sigue.")).toEqual(["Ver pág. 12 y fig. 3 del texto. ", "Luego sigue."]);
+  expect(texts("Habló la Lic. Ruiz. Después, el Ing. Soto.")).toEqual(["Habló la Lic. Ruiz. ", "Después, el Ing. Soto."]);
+  expect(texts("Hay ansiedad, estrés, etc. Luego sigue.")).toHaveLength(2);
+});

@@ -62,7 +62,7 @@ describe("VerificationView states", () => {
     const markup = render({ kind: "result", result });
     expect(markup).toContain("Ejemplo preparado · demo");
     expect(markup).toContain("de las afirmaciones evaluadas no tienen respaldo, según los criterios utilizados.");
-    expect(markup).toContain(result.evidenceVersion);
+    expect(markup).toContain("Catálogo científico · Versión académica 1");
     expect(markup.match(/<li class="lane"/g)).toHaveLength(4);
     expect(markup.match(/<article class="claim"/g)).toHaveLength(result.summary.totalClaims);
     expect(markup).toContain("<caption");
@@ -75,6 +75,7 @@ describe("VerificationView states", () => {
     expect(markup).toContain('<p class="big-figure nd">N/D</p>');
     expect(markup).toContain("Cobertura: 0 %");
     expect(markup).toContain("N/D no equivale a 0 %");
+    expect(markup).toContain("Afirmaciones evaluadas: 0");
     expect(markup).toContain("lanes-only");
   });
 
@@ -82,6 +83,7 @@ describe("VerificationView states", () => {
     const markup = render({ kind: "result", result: browserResult("no-evaluable-claims") }, "whatsapp");
     expect(markup).toContain("No encontramos afirmaciones verificables");
     expect(markup).toContain("Porcentaje sin respaldo: N/D · Cobertura: N/D");
+    expect(markup).toContain("El análisis puede pasar por alto afirmaciones o su contexto.");
     expect(markup).toContain("Ejemplo preparado · demo");
     expect(markup).toContain('<a href="/orientacion">orientación profesional</a>');
     expect(markup).not.toContain("Mapa de afirmaciones");

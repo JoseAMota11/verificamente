@@ -2,9 +2,12 @@ import { afterEach, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/analyze/route";
 import inventory from "@/data/examples/academic.json";
 import { validateAcademicFixtures } from "@/lib/analysis/academic-fixtures";
-import { analysisResultSchema } from "@/types/analysis";
+import { publicAnalysisResultSchema } from "@/types/analysis";
 
 vi.mock("server-only", () => ({}));
+// These suites exercise the published route without enrollment. The owner's local file must not decide the outcome;
+// enrollment itself is covered in local-authorization.test.ts and live-media.test.ts.
+vi.mock("@/lib/media/local-authorization", () => ({ loadLocalLiveMedia: () => undefined }));
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -29,15 +32,16 @@ it.each([
   const response = await submit({ platform, inputType: "example", exampleId: `academic-${platform}` });
   expect(response.status).toBe(200);
   expect(response.headers.get("cache-control")).toBe("no-store");
-  const result = analysisResultSchema.parse(await response.json());
+  const result = publicAnalysisResultSchema.parse(await response.json());
   expect(result).toMatchObject({
     mode: "demo", inputOrigin: "example", evidencePolicy: "academic-static-v1",
-    evidenceVersion: inventory.evidenceVersion, summary: { unsupportedPercentage, coveragePercentage },
+    catalogRevision: "academic-1", summary: { unsupportedPercentage, coveragePercentage },
   });
   expect(result.claims.map(({ status }) => status)).toEqual(statuses);
   const fixture = inventory.examples.find((fixture) => fixture.platform === platform)!;
   expect(result.claims.map(({ originalText }) => originalText)).toEqual(fixture.claims.map(({ originalText }) => originalText));
-  expect(result.claims[0].citations).toEqual([{ criterionId, sourceId, relevantSection }]);
+  expect(result.claims[0].citations).toEqual([{ sourceId, relevantSection }]);
+  expect(JSON.stringify(result)).not.toContain(criterionId);
   expect(result.sources).toMatchObject([{ id: sourceId, publishedAt, url: expect.stringMatching(/^https:\/\/www\.who\.int\//) }]);
   expect(outbound).not.toHaveBeenCalled();
 });

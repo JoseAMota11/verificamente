@@ -1,18 +1,18 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ResultView, consolidateSources } from "../../src/components/results/ResultView";
-import type { AnalysisResult } from "../../src/types/analysis";
+import type { PublicAnalysisResult } from "../../src/types/analysis";
 
 // Synthetic presentation data only; not an analysis of any content.
 const src = (id: string) => ({ id, title: `Fuente ${id}`, organization: "Org de prueba", url: `https://example.org/${id}` });
-const claim = (id: string, status: AnalysisResult["claims"][number]["status"], evidenceIds: string[]) => ({
+const claim = (id: string, status: PublicAnalysisResult["claims"][number]["status"], evidenceIds: string[]) => ({
   id, originalText: `Texto ${id}`, topic: "anxiety" as const, status,
   unsupportedReason: status === "UNSUPPORTED" ? ("contradicted" as const) : null,
   explanation: `Explicación ${id}`, evidenceIds,
 });
 const summary = { totalClaims: 3, evaluatedClaims: 2, supported: 1, partial: 0, unsupported: 1, insufficientEvidence: 1, unsupportedPercentage: 50, coveragePercentage: 66.7 };
-const result: AnalysisResult = {
-  status: "completed", mode: "demo", inputOrigin: "text", summary, evidenceVersion: "v-test",
+const result: PublicAnalysisResult = {
+  status: "completed", mode: "demo", inputOrigin: "text", summary, catalogRevision: "academic-1",
   sources: [src("a"), src("b"), src("orphan")],
   claims: [claim("c1", "SUPPORTED", ["a"]), claim("c2", "UNSUPPORTED", ["a", "b"]), claim("c3", "INSUFFICIENT_EVIDENCE", [])],
 };
@@ -35,16 +35,16 @@ describe("evidence transparency", () => {
   });
 
   it("keeps different sections on the originating claims and combines them under one consolidated source", () => {
-    const withSections: AnalysisResult = {
+    const withSections: PublicAnalysisResult = {
       ...result, mode: "ai", evidencePolicy: "academic-demonstration-v1",
       sources: [{ ...src("a"), publishedAt: "2025-01-01" }, { ...src("b"), updatedAt: "2025-02-01" }],
       claims: result.claims.map((item, index) => ({
         ...item,
         citations: index === 0 ? [
-          { sourceId: "a", criterionId: "test-one", relevantSection: "Panorama general" },
-          { sourceId: "a", criterionId: "test-two", relevantSection: "Panorama general" },
+          { sourceId: "a", relevantSection: "Panorama general" },
+          { sourceId: "a", relevantSection: "Panorama general" },
         ] : index === 1 ? [
-          { sourceId: "a", criterionId: "test-three", relevantSection: "Diagnóstico y tratamiento" },
+          { sourceId: "a", relevantSection: "Diagnóstico y tratamiento" },
           { sourceId: "b", criterionId: "test-four" },
         ] : [],
       })),
@@ -63,7 +63,7 @@ describe("evidence transparency", () => {
   });
 
   it("shows no sources when no claim is associated with evidence", () => {
-    const none: AnalysisResult = { ...result, sources: [], claims: [claim("c3", "INSUFFICIENT_EVIDENCE", [])] };
+    const none: PublicAnalysisResult = { ...result, sources: [], claims: [claim("c3", "INSUFFICIENT_EVIDENCE", [])] };
     const markup = renderToStaticMarkup(<ResultView result={none} platform="whatsapp" onReset={() => {}} />);
     expect(markup).toContain("no hay fuentes que mostrar");
   });

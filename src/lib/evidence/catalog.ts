@@ -142,8 +142,12 @@ export function loadApprovedEvidence() {
   return selectApprovedEvidence(loadEvidenceCatalog());
 }
 
+export function selectAcademicEvidence(catalog: ReturnType<typeof validateEvidenceCatalog>) {
+  return selectEvidence(catalog, "academic-demonstration-v1");
+}
+
 export function loadAcademicEvidence() {
-  return selectEvidence(loadEvidenceCatalog(), "academic-demonstration-v1");
+  return selectAcademicEvidence(loadEvidenceCatalog());
 }
 
 export function loadStaticAcademicEvidence() {

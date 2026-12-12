@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { analysisResultSchema, claimAnalysisSchema, MAX_CLAIMS, platformSchema } from "../../types/analysis";
+import { claimAnalysisSchema, MAX_CLAIMS, platformSchema } from "../../types/analysis";
+import { analysisResultSchema } from "../../types/analysis-internal";
 import { analyzeRequestSchema, exampleIdSchema, MAX_TEXT_LENGTH } from "../validation/analyze-request";
 import { claimTextKey } from "./claim-text";
 

@@ -8,11 +8,12 @@ const sizes = {
   "self-diagnosis": [480, 360],
   guidance: [480, 360],
   "empty-state": [480, 360],
+  "responsible-use": [480, 360],
 } as const;
 
 export type IllustrationName = keyof typeof sizes;
 
-/** Original E01 illustration. Decorative by default (alt=""); pass alt only when it adds information. */
+/** Original project illustration. Decorative by default (alt=""); pass alt only when it adds information. */
 export function Illustration({ name, className, alt = "" }: { name: IllustrationName; className?: string; alt?: string }) {
   const [width, height] = sizes[name];
   return <img className={className} src={`/illustrations/${name}.svg`} alt={alt} width={width} height={height} />;

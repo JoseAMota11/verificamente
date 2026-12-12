@@ -1,10 +1,15 @@
 import { createHash } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import s2Catalog from "@/data/evidence/academic-2/catalog.json";
 import catalogData from "@/data/evidence/catalog.json";
 import reviewedExamples from "@/data/examples/reviewed.json";
 import { loadAcademicEvidence, loadApprovedEvidence, loadEvidenceCatalog, selectApprovedEvidence, validateEvidenceCatalog } from "@/lib/evidence/catalog";
+import { loadS2Evidence } from "@/lib/evidence/capabilities";
+import { CATALOG_REVISIONS, catalogRevision } from "@/lib/evidence/revisions";
 import referenceData from "../fixtures/evidence/reference-cases.json";
 import { referenceSuite } from "../fixtures/evidence/reference-cases";
+
+vi.mock("server-only", () => ({}));
 
 describe("evidence catalog", () => {
   it("keeps the Gemini evaluation baseline in the draft-only production state", () => {
@@ -161,5 +166,34 @@ describe("synthetic E02 reference cases", () => {
     const missingReason = structuredClone(referenceData);
     missingReason.cases[1].claims[0].unsupportedReason = null;
     expect(referenceSuite.safeParse(missingReason).success).toBe(false);
+  });
+});
+
+describe("public catalog revisions", () => {
+  // Append a pair here when a revision is added. Never edit an existing one: it has been issued.
+  it("keeps every issued revision bound to its digest", () => {
+    expect(CATALOG_REVISIONS).toEqual({
+      "academic-1": "sha256-10bd7c171a76cc86304599eed0a6ad711164fb6bddc5535131242cd9ddb0c300",
+      "academic-2": "sha256-b1db8e226507637ff68208cf9ef85532e2e27e684c6e3954ea655b4507476c14",
+    });
+    const digests = Object.values(CATALOG_REVISIONS);
+    expect(new Set(digests).size).toBe(digests.length);
+    expect(Object.isFrozen(CATALOG_REVISIONS)).toBe(true);
+  });
+
+  it("registers the current catalog, so a material change cannot ship under an old name", () => {
+    const { evidenceVersion } = loadEvidenceCatalog();
+    expect(catalogRevision(evidenceVersion)).toBe("academic-1");
+    expect(catalogRevision(`${evidenceVersion.slice(0, -1)}f`)).toBeUndefined();
+  });
+
+  it("binds the corrected catalog and all 24 draft capabilities without changing approved eligibility", () => {
+    const { evidence, capabilities } = loadS2Evidence();
+    expect(catalogRevision(evidence.evidenceVersion)).toBe("academic-2");
+    expect(evidence.criteria).toHaveLength(24);
+    expect(evidence.criteria.every(({ reviewStatus }) => reviewStatus === "draft")).toBe(true);
+    expect(new Set(capabilities.keys())).toEqual(new Set(evidence.criteria.map(({ id }) => id)));
+    expect(selectApprovedEvidence(validateEvidenceCatalog(s2Catalog)).criteria).toEqual([]);
+    expect(catalogRevision(loadAcademicEvidence().evidenceVersion)).toBe("academic-1");
   });
 });

@@ -1,0 +1,40 @@
+import "server-only";
+import type { FailureReason } from "../../types/analysis";
+
+/** Sanitized acquisition outcomes. They never carry provider text, URLs or file paths. */
+export type MediaFailure =
+  "denied" | "unavailable" | "too_large" | "too_long" | "unsupported_format" | "missing_audio" | "invalid_media" | "timeout" | "failed";
+
+/** Closed-vocabulary diagnostics from the acquisition tool. Never contains URLs, paths or tool text. */
+export type MediaDetail = { status?: string; denialKind?: string; httpStatus?: number; exitCode?: number | null };
+
+export class MediaAcquisitionError extends Error {
+  readonly kind: MediaFailure;
+  readonly detail?: MediaDetail;
+
+  constructor(kind: MediaFailure, detail?: MediaDetail) {
+    super(kind);
+    this.kind = kind;
+    this.detail = detail;
+    this.name = "MediaAcquisitionError";
+  }
+}
+
+type LiveMediaCode =
+  "CONTENT_UNAVAILABLE" | "INPUT_TOO_LONG" | "RATE_LIMITED" | "PROVIDER_ERROR" | "SERVICE_UNAVAILABLE" | "ANALYSIS_TIMEOUT";
+
+/** Maps directly to an existing `AnalyzeError` code. */
+export class LiveMediaError extends Error {
+  readonly code: LiveMediaCode;
+  readonly category?: string;
+  /** Public cause, when it is confirmed. */
+  readonly reason?: FailureReason;
+
+  constructor(code: LiveMediaCode, category?: string, reason?: FailureReason) {
+    super(code);
+    this.code = code;
+    this.category = category;
+    this.reason = reason;
+    this.name = "LiveMediaError";
+  }
+}

@@ -1,4 +1,5 @@
-import { analysisResultSchema, type AnalysisResult, type SourceReference } from "../../types/analysis.ts";
+import { analysisResultSchema } from "../../types/analysis-internal.ts";
+import type { AnalysisResult, SourceReference } from "../../types/analysis.ts";
 import type { EvidencePolicy, loadApprovedEvidence } from "../evidence/catalog";
 import { scoreClaims } from "./scoring.ts";
 

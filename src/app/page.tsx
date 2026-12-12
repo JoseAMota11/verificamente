@@ -13,12 +13,12 @@ export default function HomePage() {
               Que lo veas en <span className="hero-underline">redes</span> no significa que sea <em>verdad</em>.
             </h1>
             <p className="lead">
-              VerificaMente identifica afirmaciones sobre ansiedad y depresión en videos y mensajes, y las contrasta con
-              criterios basados en fuentes científicas.
+              Explora cómo contrastar afirmaciones sobre ansiedad y depresión con fuentes científicas. La demostración
+              pública ofrece ejemplos preparados con resultados que puedes consultar.
             </p>
             <div className="cta-row">
               <Link className="btn" href="/verificar">
-                Verificar un contenido <Icon name="arrow-right" className="icon icon-go" />
+                Ver ejemplos de verificación <Icon name="arrow-right" className="icon icon-go" />
               </Link>
               <Link href="/aprender">Primero, aprender lo básico</Link>
             </div>
@@ -74,8 +74,8 @@ export default function HomePage() {
                   Introduce
                 </h3>
                 <p>
-                  Pega el enlace de un video de TikTok o Instagram, o el texto de un mensaje de WhatsApp. También puedes
-                  elegir un ejemplo preparado.
+                  Elige un guion académico de TikTok o Instagram, o un texto ficticio de WhatsApp. Lee el ejemplo
+                  antes de abrir su resultado preparado.
                 </p>
               </li>
               <li className="step">
@@ -85,8 +85,7 @@ export default function HomePage() {
                   Contrasta
                 </h3>
                 <p>
-                  Separamos las afirmaciones verificables y las comparamos con un catálogo de criterios basados en
-                  fuentes científicas.
+                  Revisa las afirmaciones del ejemplo y los criterios científicos que se usaron para evaluarlas.
                 </p>
               </li>
               <li className="step">

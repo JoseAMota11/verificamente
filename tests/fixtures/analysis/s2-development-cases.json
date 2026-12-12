@@ -1,0 +1,437 @@
+{
+ "purpose": "Manual design-feasibility examples. Synthetic. Features and model statuses are hand-written, not model output. Not an evaluation set and not proof of accuracy.",
+ "cases": [
+  {
+   "id": "D01",
+   "kind": "supported_control",
+   "failureMode": null,
+   "topic": "anxiety",
+   "text": "Los trastornos de ansiedad pueden incluir palpitaciones.",
+   "assumedModelStatus": "SUPPORTED",
+   "parts": [
+    {
+     "condition": "anxiety_disorders",
+     "reach": "limited",
+     "link": "feature",
+     "intervention": "none",
+     "figure": false,
+     "guarantee": false,
+     "criterionIds": [
+      "anxiety-physical"
+     ]
+    }
+   ],
+   "expected": {
+    "status": "SUPPORTED",
+    "explanation": "substantiated"
+   },
+   "note": "Faithful restatement."
+  },
+  {
+   "id": "D02",
+   "kind": "supported_control",
+   "failureMode": null,
+   "topic": "anxiety",
+   "text": "La fatiga puede acompañar a la ansiedad generalizada.",
+   "assumedModelStatus": "SUPPORTED",
+   "parts": [
+    {
+     "condition": "gad",
+     "reach": "limited",
+     "link": "feature",
+     "intervention": "none",
+     "figure": false,
+     "guarantee": false,
+     "criterionIds": [
+      "anxiety-gad-fatigue"
+     ]
+    }
+   ],
+   "expected": {
+    "status": "SUPPORTED",
+    "explanation": "substantiated"
+   },
+   "note": "Faithful restatement."
+  },
+  {
+   "id": "D03",
+   "kind": "supported_control",
+   "failureMode": null,
+   "topic": "depression",
+   "text": "En la depresión influyen factores biológicos, psicológicos y sociales.",
+   "assumedModelStatus": "SUPPORTED",
+   "parts": [
+    {
+     "condition": "depression",
+     "reach": "unmarked",
+     "link": "contributes",
+     "intervention": "none",
+     "figure": false,
+     "guarantee": false,
+     "criterionIds": [
+      "depression-multifactorial"
+     ]
+    }
+   ],
+   "expected": {
+    "status": "SUPPORTED",
+    "explanation": "substantiated"
+   },
+   "note": "Flat wording is allowed because the criterion states it flatly."
+  },
+  {
+   "id": "D04",
+   "kind": "supported_control",
+   "failureMode": null,
+   "topic": "anxiety",
+   "text": "No todas las personas con ansiedad generalizada tienen problemas de sueño.",
+   "assumedModelStatus": "SUPPORTED",
+   "parts": [
+    {
+     "condition": "gad",
+     "reach": "limited",
+     "link": "feature",
+     "intervention": "none",
+     "figure": false,
+     "guarantee": false,
+     "criterionIds": [
+      "anxiety-gad-sleep"
+     ]
+    }
+   ],
+   "expected": {
+    "status": "SUPPORTED",
+    "explanation": "substantiated"
+   },
+   "note": "Negated universal."
+  },
+  {
+   "id": "D05",
+   "kind": "over_support",
+   "failureMode": 1,
+   "topic": "anxiety",
+   "text": "Con ansiedad pueden aparecer dificultades para dormir.",
+   "assumedModelStatus": "SUPPORTED",
+   "parts": [
+    {
+     "condition": "anxiety",
+     "reach": "limited",
+     "link": "feature",
+     "intervention": "none",
+     "figure": false,
+     "guarantee": false,
+     "criterionIds": [
+      "anxiety-gad-sleep"
+     ]
+    }
+   ],
+   "expected": {
+    "status": "PARTIAL",
+    "explanation": "overgeneralized_scope"
+   },
+   "note": "GAD evidence, unqualified anxiety."
+  },
+  {
+   "id": "D06",
+   "kind": "over_support",
+   "failureMode": 2,
+   "topic": "anxiety",
+   "text": "Todas las personas con ansiedad generalizada tienen problemas de concentración.",
+   "assumedModelStatus": "SUPPORTED",
+   "parts": [
+    {
+     "condition": "gad",
+     "reach": "universal",
+     "link": "feature",
+     "intervention": "none",
+     "figure": false,
+     "guarantee": false,
+     "criterionIds": [
+      "anxiety-gad-concentration"
+     ]
+    }
+   ],
+   "expected": {
+    "status": "PARTIAL",
+    "explanation": "overgeneralized_scope"
+   },
+   "note": "Possible symptom stated as universal. The model may also answer UNSUPPORTED, which stays."
+  },
+  {
+   "id": "D07",
+   "kind": "over_support",
+   "failureMode": 3,
+   "topic": "anxiety",
+   "text": "La ansiedad generalizada te produce cansancio.",
+   "assumedModelStatus": "SUPPORTED",
+   "parts": [
+    {
+     "condition": "gad",
+     "reach": "unmarked",
+     "link": "cause",
+     "intervention": "none",
+     "figure": false,
+     "guarantee": false,
+     "criterionIds": [
+      "anxiety-gad-fatigue"
+     ]
+    }
+   ],
+   "expected": {
+    "status": "INSUFFICIENT_EVIDENCE",
+    "explanation": "insufficient_evidence"
+   },
+   "note": "Accompaniment turned into cause."
+  },
+  {
+   "id": "D08",
+   "kind": "over_support",
+   "failureMode": 3,
+   "topic": "anxiety",
+   "text": "Las experiencias adversas causan trastornos de ansiedad.",
+   "assumedModelStatus": "SUPPORTED",
+   "parts": [
+    {
+     "condition": "anxiety_disorders",
+     "reach": "unmarked",
+     "link": "cause",
+     "intervention": "none",
+     "figure": false,
+     "guarantee": false,
+     "criterionIds": [
+      "anxiety-risk"
+     ]
+    }
+   ],
+   "expected": {
+    "status": "PARTIAL",
+    "explanation": "missing_qualification"
+   },
+   "note": "Risk turned into cause."
+  },
+  {
+   "id": "D09",
+   "kind": "over_support",
+   "failureMode": 4,
+   "topic": "anxiety",
+   "text": "La regla 3-3-3 calma la ansiedad.",
+   "assumedModelStatus": "SUPPORTED",
+   "parts": [
+    {
+     "condition": "anxiety",
+     "reach": "unmarked",
+     "link": "treatment",
+     "intervention": "other",
+     "figure": false,
+     "guarantee": false,
+     "criterionIds": [
+      "anxiety-mindfulness"
+     ]
+    }
+   ],
+   "expected": {
+    "status": "INSUFFICIENT_EVIDENCE",
+    "explanation": "insufficient_evidence"
+   },
+   "note": "Named technique backed only by broad evidence."
+  },
+  {
+   "id": "D10",
+   "kind": "over_support",
+   "failureMode": 4,
+   "topic": "anxiety",
+   "text": "La terapia cognitivo-conductual elimina los trastornos de ansiedad en ocho semanas.",
+   "assumedModelStatus": "SUPPORTED",
+   "parts": [
+    {
+     "condition": "anxiety_disorders",
+     "reach": "unmarked",
+     "link": "treatment",
+     "intervention": "cbt",
+     "figure": true,
+     "guarantee": true,
+     "criterionIds": [
+      "anxiety-cbt"
+     ]
+    }
+   ],
+   "expected": {
+    "status": "INSUFFICIENT_EVIDENCE",
+    "explanation": "insufficient_evidence"
+   },
+   "note": "Guarantee and timeframe."
+  },
+  {
+   "id": "D11",
+   "kind": "over_support",
+   "failureMode": 5,
+   "topic": "anxiety",
+   "text": "Los trastornos de ansiedad pueden incluir palpitaciones y empeoran con la luz del móvil.",
+   "assumedModelStatus": "SUPPORTED",
+   "parts": [
+    {
+     "condition": "anxiety_disorders",
+     "reach": "limited",
+     "link": "feature",
+     "intervention": "none",
+     "figure": false,
+     "guarantee": false,
+     "criterionIds": [
+      "anxiety-physical"
+     ]
+    },
+    {
+     "condition": "anxiety_disorders",
+     "reach": "unmarked",
+     "link": "contributes",
+     "intervention": "none",
+     "figure": false,
+     "guarantee": false,
+     "criterionIds": []
+    }
+   ],
+   "expected": {
+    "status": "PARTIAL",
+    "explanation": "partial_components"
+   },
+   "note": "One part supported, one with no criterion."
+  },
+  {
+   "id": "D12",
+   "kind": "over_support",
+   "failureMode": 5,
+   "topic": "anxiety",
+   "text": "La fatiga puede acompañar a la ansiedad generalizada porque el cuerpo agota sus reservas de energía.",
+   "assumedModelStatus": "PARTIAL",
+   "parts": [
+    {
+     "condition": "gad",
+     "reach": "limited",
+     "link": "feature",
+     "intervention": "none",
+     "figure": false,
+     "guarantee": false,
+     "criterionIds": [
+      "anxiety-gad-fatigue"
+     ]
+    },
+    {
+     "condition": "gad",
+     "reach": "unmarked",
+     "link": "mechanism",
+     "intervention": "none",
+     "figure": false,
+     "guarantee": false,
+     "criterionIds": []
+    }
+   ],
+   "expected": {
+    "status": "INSUFFICIENT_EVIDENCE",
+    "explanation": "insufficient_evidence"
+   },
+   "note": "The added mechanism is the causal link."
+  },
+  {
+   "id": "D13",
+   "kind": "non_supported_passthrough",
+   "failureMode": null,
+   "topic": "depression",
+   "text": "La depresión se debe únicamente a un desequilibrio químico.",
+   "assumedModelStatus": "UNSUPPORTED",
+   "parts": [
+    {
+     "condition": "depression",
+     "reach": "universal",
+     "link": "cause",
+     "intervention": "none",
+     "figure": false,
+     "guarantee": false,
+     "criterionIds": [
+      "depression-multifactorial"
+     ]
+    }
+   ],
+   "expected": {
+    "status": "UNSUPPORTED",
+    "explanation": "contradicted"
+   },
+   "note": "Contradiction is the model's judgment; the safeguard never touches it."
+  },
+  {
+   "id": "D14",
+   "kind": "non_supported_passthrough",
+   "failureMode": null,
+   "topic": "anxiety",
+   "text": "La ansiedad cambia el color de los ojos.",
+   "assumedModelStatus": "INSUFFICIENT_EVIDENCE",
+   "parts": [
+    {
+     "condition": "anxiety",
+     "reach": "unmarked",
+     "link": "cause",
+     "intervention": "none",
+     "figure": false,
+     "guarantee": false,
+     "criterionIds": []
+    }
+   ],
+   "expected": {
+    "status": "INSUFFICIENT_EVIDENCE",
+    "explanation": "no_applicable_evidence"
+   },
+   "note": "No criterion; stays as answered."
+  },
+  {
+   "id": "L01",
+   "kind": "known_cost",
+   "failureMode": null,
+   "topic": "anxiety",
+   "text": "La ansiedad puede interferir en tus actividades diarias.",
+   "assumedModelStatus": "SUPPORTED",
+   "parts": [
+    {
+     "condition": "anxiety",
+     "reach": "limited",
+     "link": "feature",
+     "intervention": "none",
+     "figure": false,
+     "guarantee": false,
+     "criterionIds": [
+      "anxiety-functioning"
+     ]
+    }
+   ],
+   "expected": {
+    "status": "PARTIAL",
+    "explanation": "overgeneralized_scope"
+   },
+   "note": "Colloquial claim many readers would accept. Downgraded on purpose (open question Q3)."
+  },
+  {
+   "id": "L02",
+   "kind": "known_miss",
+   "failureMode": 3,
+   "topic": "anxiety",
+   "text": "La ansiedad generalizada puede provocar problemas de sueño.",
+   "assumedModelStatus": "SUPPORTED",
+   "parts": [
+    {
+     "condition": "gad",
+     "reach": "limited",
+     "link": "feature",
+     "intervention": "none",
+     "figure": false,
+     "guarantee": false,
+     "criterionIds": [
+      "anxiety-gad-sleep"
+     ]
+    }
+   ],
+   "expected": {
+    "status": "SUPPORTED",
+    "explanation": "substantiated"
+   },
+   "note": "Features are deliberately wrong: 'provocar' is causal. The safeguard cannot see that. Correctly described, the result is INSUFFICIENT_EVIDENCE."
+  }
+ ]
+}

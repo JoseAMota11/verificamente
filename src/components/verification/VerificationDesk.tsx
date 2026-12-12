@@ -1,22 +1,30 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type Ref } from "react";
+import { CatalogRevision } from "@/components/results/CatalogRevision";
 import { ResultMetadata, ResultView } from "@/components/results/ResultView";
+import { TranscriptDisclosure } from "@/components/results/TranscriptDisclosure";
 import { formatPercent } from "@/components/results/status";
 import { Icon } from "@/components/ui/Icon";
 import { Illustration } from "@/components/ui/Illustration";
+import { MAX_MEDIA_DURATION_SECONDS } from "@/lib/media/public-limits";
 import type { AnalyzeRequest } from "@/lib/validation/analyze-request";
-import { analyzeResponseSchema, type AnalysisResult, type Platform } from "@/types/analysis";
+import { analyzeResponseSchema, type AnalyzeError, type LiveAnalysis, type Platform, type PublicAnalysisResult } from "@/types/analysis";
 import { platformMeta, platforms } from "./platforms";
+import { PrivacyNotice } from "./PrivacyNotice";
+import { ResponsibleUse } from "./ResponsibleUse";
 import { checkInput } from "./validate";
 
 export type DeskState =
   | { kind: "idle" }
   | { kind: "invalid"; message: string }
   | { kind: "processing"; example?: boolean }
-  | { kind: "unavailable" }
-  | { kind: "error"; message: string }
-  | { kind: "result"; result: AnalysisResult };
+  | ({ kind: "unavailable" } & Partial<PublicFailure>)
+  | ({ kind: "error"; message: string } & Omit<Partial<PublicFailure>, "message">)
+  | { kind: "result"; result: PublicAnalysisResult };
+
+/** What the server says about a failure. */
+type PublicFailure = Pick<AnalyzeError, "message" | "category" | "next">;
 
 type DemoExample = { id: string; platform: Platform; academicText?: string };
 
@@ -50,28 +58,8 @@ function ProcessingPanel({ onCancel, title }: { onCancel: () => void; title: str
 
 type PanelProps = { panelRef?: Ref<HTMLDivElement> };
 
-function UnavailablePanel({ panelRef, hasExamples }: PanelProps & { hasExamples: boolean }) {
-  return (
-    <div className="state-panel quiet" tabIndex={-1} ref={panelRef} aria-labelledby="st-unavailable">
-      <Illustration name="empty-state" />
-      <div>
-        <h2 id="st-unavailable">No podemos analizar este contenido</h2>
-        <p>
-          {hasExamples
-            ? "Puedes abrir un ejemplo preparado en el formulario."
-            : "La demostración requiere ejemplos revisados y todavía no hay ninguno disponible."}
-        </p>
-        <p className="small muted">Lo que compartiste sigue en el formulario.</p>
-        <div className="actions">
-          <a href="#entrada">Revisar lo que compartiste</a>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function NoClaimsPanel({ panelRef, onReset, result, platform }: PanelProps & {
-  onReset: () => void; result: AnalysisResult; platform: Platform;
+  onReset: () => void; result: PublicAnalysisResult; platform: Platform;
 }) {
   return (
     <div className="state-panel quiet" tabIndex={-1} ref={panelRef} aria-labelledby="st-no-claims">
@@ -87,14 +75,17 @@ function NoClaimsPanel({ panelRef, onReset, result, platform }: PanelProps & {
         </h2>
         <ResultMetadata result={result} platform={platform} />
         <p>
-          Esto no significa que el contenido sea confiable ni que sea falso. Solo indica que no contiene afirmaciones que
-          podamos contrastar con nuestros criterios.
+          El análisis puede pasar por alto afirmaciones o su contexto. Este resultado no permite determinar si el
+          contenido es confiable.
         </p>
-        <p className="small muted">Para preguntas de salud personal, consulta la <a href="/orientacion">orientación profesional</a>.</p>
         <p className="small muted">
           Afirmaciones evaluadas: {result.summary.evaluatedClaims} · Porcentaje sin respaldo:{" "}
           {formatPercent(result.summary.unsupportedPercentage)} · Cobertura: {formatPercent(result.summary.coveragePercentage)}
         </p>
+      </div>
+      <div className="state-full">
+        {result.transcript && <TranscriptDisclosure transcript={result.transcript} />}
+        <CatalogRevision revision={result.catalogRevision} />
         <div className="actions">
           <button className="btn secondary" type="button" onClick={onReset}>
             <Icon name="reset" />
@@ -106,26 +97,125 @@ function NoClaimsPanel({ panelRef, onReset, result, platform }: PanelProps & {
   );
 }
 
-function ErrorPanel({ panelRef, message, onRetry }: PanelProps & { message: string; onRetry: () => void }) {
+type FailurePanelProps = PanelProps & {
+  state: Extract<DeskState, { kind: "unavailable" | "error" }>;
+  hasExamples: boolean;
+  onRetry: () => void;
+};
+
+/** One panel for every failure. A categorized one is explained; otherwise the copy says the cause is unknown. */
+function FailurePanel({ panelRef, state, hasExamples, onRetry }: FailurePanelProps) {
+  const unavailable = state.kind === "unavailable";
+  const { category } = state;
+  const recovery = category
+    ? (category === "temporarily_unavailable" ? "retry" : "edit")
+    : unavailable ? "edit" : "retry";
+  const message = unavailable && !category
+    ? "Este contenido no está disponible para verificar y no tenemos más detalles sobre la causa."
+    : state.message;
+  const next = state.next ?? (!unavailable
+    ? "Puedes intentarlo de nuevo."
+    : hasExamples
+      ? "Revisa el enlace o abre un ejemplo preparado en el formulario."
+      : "La demostración requiere ejemplos revisados y todavía no hay ninguno disponible.");
+  const id = unavailable ? "st-unavailable" : "st-error";
+
   return (
-    <div className="state-panel error" tabIndex={-1} ref={panelRef} aria-labelledby="st-error">
-      <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false" className="state-art">
-        <circle cx="100" cy="100" r="76" fill="#F5F4EC" stroke="#123B38" strokeWidth="4" strokeDasharray="300 18" />
-        <rect x="50" y="94" width="44" height="12" rx="6" fill="#A63D2E" />
-        <rect x="104" y="80" width="44" height="12" rx="6" fill="#A63D2E" transform="rotate(-24 126 86)" />
-      </svg>
+    <div
+      className={`state-panel ${unavailable ? "quiet" : "error"}`}
+      role="group"
+      tabIndex={-1}
+      ref={panelRef}
+      aria-labelledby={id}
+      aria-describedby={`${id}-detail`}
+    >
+      {unavailable ? <Illustration name="empty-state" /> : (
+        <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false" className="state-art">
+          <circle cx="100" cy="100" r="76" fill="#F5F4EC" stroke="#123B38" strokeWidth="4" strokeDasharray="300 18" />
+          <rect x="50" y="94" width="44" height="12" rx="6" fill="#A63D2E" />
+          <rect x="104" y="80" width="44" height="12" rx="6" fill="#A63D2E" transform="rotate(-24 126 86)" />
+        </svg>
+      )}
       <div>
-        <h2 id="st-error">No pudimos completar el análisis</h2>
-        <p>{message} Tu contenido sigue en el formulario.</p>
+        <h2 id={id}>{unavailable ? "No podemos analizar este contenido" : "No pudimos completar el análisis"}</h2>
+        <div id={`${id}-detail`}>
+          <p className="failure-message">{message}</p>
+          <p>{next}</p>
+        </div>
+        <p className="small muted">Lo que compartiste sigue en el formulario.</p>
         <div className="actions">
-          <button className="btn" type="button" onClick={onRetry}>
-            <Icon name="reset" />
-            Intentar de nuevo
-          </button>
+          {recovery === "retry" ? (
+            <>
+              <button className="btn" type="button" onClick={onRetry}>
+                <Icon name="reset" />
+                Intentar de nuevo
+              </button>
+              <a href="#entrada">Revisar lo que compartiste</a>
+            </>
+          ) : (
+            <a className="btn secondary" href="#entrada">Revisar lo que compartiste</a>
+          )}
+          {category === "analysis_unavailable" && hasExamples && <a href="#ejemplos-titulo">Ver ejemplos preparados</a>}
         </div>
       </div>
     </div>
   );
+}
+
+/* ---------- Mode and data-handling copy ---------- */
+
+function ModeNotice({ liveAnalysis, platform, examples }: { liveAnalysis: LiveAnalysis; platform: Platform; examples: DemoExample[] }) {
+  const media = platform === "instagram" ? liveAnalysis?.media : undefined;
+  const text = platform === "whatsapp" && liveAnalysis?.allowWhatsAppText;
+  const precomputed = examples.some(({ academicText }) => academicText);
+  return (
+    <div className="notice demo notice-wide">
+      <Icon name="example" />
+      {text ? (
+        <p className="mb-0"><strong>Demostración local con verificación de texto.</strong>{" "}
+          Verificación con la política académica de evidencia.
+          {precomputed && " Los ejemplos académicos muestran resultados precalculados."}
+        </p>
+      ) : media ? (
+        <div>
+          <p><strong>Demostración local con análisis en vivo.</strong></p>
+          <ul className="mode-list">
+            <li><b>Reels habilitados:</b> se analizan en vivo.</li>
+            <li><b>Transcripción:</b> automática y sin revisión profesional.</li>
+            <li><b>Verificación:</b> con criterios académicos pendientes de revisión profesional.</li>
+            {precomputed && <li><b>Ejemplos académicos:</b> resultados precalculados.</li>}
+          </ul>
+        </div>
+      ) : (
+        <p className="mb-0">
+          <strong>Modo demostración.</strong>{" "}
+          {precomputed
+            ? "Los escenarios académicos muestran resultados precalculados, sin análisis en vivo."
+            : examples.length ? "Puedes consultar resultados de ejemplos revisados."
+              : "Todavía no hay ejemplos revisados disponibles."}{" "}
+          No se analizan enlaces ni textos nuevos.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function inputHint(platform: Platform, liveAnalysis: LiveAnalysis) {
+  if (platform === "whatsapp") {
+    if (!liveAnalysis?.allowWhatsAppText) return "Pega un fragmento educativo sin nombres ni datos personales.";
+    const privacy = "Pega un fragmento educativo. Quita nombres, números de teléfono, encabezados del chat, fechas y horas que identifiquen a alguien y datos personales de salud.";
+    return liveAnalysis.shortInputGuidance
+      ? `${privacy} Usa un fragmento breve que conserve la afirmación y su contexto. Para empezar, prueba con unos 900 caracteres. Esta orientación no garantiza que el fragmento pueda analizarse. La capacidad depende de la complejidad del texto, los criterios de evidencia y el tamaño total de la solicitud.`
+      : privacy;
+  }
+  const address = `Usa la dirección completa (https://www.${platform}.com/…). No seguimos enlaces acortados.`;
+  if (platform === "instagram" && liveAnalysis?.media) {
+    const limits = `${address} Solo se descargan los Reels que habilitó el equipo, con un máximo de ${liveAnalysis.media.sizeLimit} y ${MAX_MEDIA_DURATION_SECONDS} segundos.`;
+    return liveAnalysis.shortInputGuidance
+      ? `${limits} Elige un Reel con poco contenido hablado. Aun dentro de esos límites, la transcripción puede ser demasiado extensa para analizarla completa.`
+      : limits;
+  }
+  return `${address} No descargamos videos de estos enlaces.`;
 }
 
 /* ---------- Presentational view (no hooks; unit-testable per state) ---------- */
@@ -138,6 +228,8 @@ export type VerificationViewProps = {
   onValueChange: (value: string) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   examples: DemoExample[];
+  /** Server-reported behavior for new links. Omitted or null means prepared examples only. */
+  liveAnalysis?: LiveAnalysis;
   onExample: (example: DemoExample) => void;
   onCancel: () => void;
   onReset: () => void;
@@ -150,16 +242,19 @@ export type VerificationViewProps = {
 };
 
 export function VerificationView(props: VerificationViewProps) {
-  const { state, platform, value, examples, introRef, inputRef, errorSummaryRef, panelRef, resultRef } = props;
+  const { state, platform, value, examples, liveAnalysis = null, introRef, inputRef, errorSummaryRef, panelRef, resultRef } = props;
 
   if (state.kind === "result" && state.result.summary.totalClaims > 0) {
     return (
-      <ResultView
-        result={state.result}
-        platform={platform}
-        onReset={props.onReset}
-        headingRef={resultRef}
-      />
+      <>
+        <ResultView
+          result={state.result}
+          platform={platform}
+          onReset={props.onReset}
+          headingRef={resultRef}
+        />
+        <ResponsibleUse />
+      </>
     );
   }
 
@@ -168,6 +263,11 @@ export function VerificationView(props: VerificationViewProps) {
   const processingLabel = openingExample ? "Abriendo el ejemplo…" : "Analizando el contenido…";
   const invalid = state.kind === "invalid";
   const isText = platform === "whatsapp";
+  const liveText = isText && liveAnalysis?.allowWhatsAppText === true;
+  const media = platform === "instagram" ? liveAnalysis?.media : undefined;
+  const hasReviewedExample = examples.some((example) => example.platform === platform && !example.academicText);
+  const canAnalyze = liveText || Boolean(media);
+  const finished = state.kind === "result" || state.kind === "unavailable" || state.kind === "error";
   return (
     <>
       <section className="page-intro">
@@ -178,19 +278,15 @@ export function VerificationView(props: VerificationViewProps) {
               Revisa lo que viste <em>antes de creerlo</em>.
             </h1>
             <p className="lead lead-46">
-              Selecciona la plataforma y comparte un enlace directo o un fragmento de texto para buscar una coincidencia
-              con un ejemplo revisado.
+              {liveText
+                ? "Pega un fragmento educativo sin datos personales para verificarlo en esta demostración local."
+                : media
+                ? "Comparte el enlace directo de un Reel habilitado por el equipo del proyecto o abre un ejemplo preparado."
+                : hasReviewedExample
+                  ? "Abre un ejemplo preparado. También puedes consultar el resultado de un contenido revisado si tienes su enlace o texto exacto."
+                  : "Abre un ejemplo académico para leer su contenido y ver su resultado preparado. Los enlaces y textos nuevos no se analizan en este modo."}
             </p>
-            <div className="notice demo notice-wide">
-              <Icon name="example" />
-              <p className="mb-0">
-                <strong>Modo demostración.</strong>{" "}
-                {examples.some(({ academicText }) => academicText)
-                  ? "Los escenarios académicos muestran resultados precalculados, sin análisis en vivo."
-                  : examples.length ? "Puedes consultar resultados de ejemplos revisados."
-                    : "Todavía no hay ejemplos revisados disponibles."}
-              </p>
-            </div>
+            <ModeNotice liveAnalysis={liveAnalysis} platform={platform} examples={examples} />
           </div>
           <div className="art">
             <Illustration name="verification" />
@@ -255,9 +351,7 @@ export function VerificationView(props: VerificationViewProps) {
                 </label>
               </div>
               <p className="hint" id="entrada-ayuda">
-                {isText
-                  ? "Pega un fragmento educativo sin nombres ni datos personales."
-                  : `Usa la dirección completa (https://www.${platform}.com/…). No descargamos videos ni seguimos enlaces acortados.`}
+                {inputHint(platform, liveAnalysis)}
               </p>
               {isText ? (
                 <textarea
@@ -297,7 +391,7 @@ export function VerificationView(props: VerificationViewProps) {
 
               {examples.length > 0 && (
                 <>
-                  <div className="or" id="ejemplos-titulo">o usa un ejemplo preparado</div>
+                  <div className="or" id="ejemplos-titulo">Ejemplos preparados</div>
                   <div className="examples" role="group" aria-labelledby="ejemplos-titulo">
                     {examples.map((example) => {
                       const { icon, name } = platformMeta[example.platform];
@@ -338,10 +432,7 @@ export function VerificationView(props: VerificationViewProps) {
             </div>
 
             <div className="submit-row">
-              <p className="privacy">
-                <Icon name="privacy" />
-                <span>No guardamos lo que compartes. En modo demostración, el contenido no se envía a servicios externos.</span>
-              </p>
+              <PrivacyNotice platform={platform} liveAnalysis={liveAnalysis} />
               <button className="btn" type="submit" disabled={busy}>
                 {busy ? (
                   <>
@@ -354,7 +445,7 @@ export function VerificationView(props: VerificationViewProps) {
                   </>
                 ) : (
                   <>
-                    Analizar contenido <Icon name="arrow-right" className="icon icon-go" />
+                    {canAnalyze ? "Analizar contenido" : "Consultar disponibilidad"} <Icon name="arrow-right" className="icon icon-go" />
                   </>
                 )}
               </button>
@@ -385,24 +476,26 @@ export function VerificationView(props: VerificationViewProps) {
             </div>
           </aside>
 
-          <div className="status-col">
+          <div className={state.kind === "result" ? "status-col wide" : "status-col"}>
             <div className="sr-only" role="status">{busy ? processingLabel : ""}</div>
             {state.kind === "processing" && <ProcessingPanel onCancel={props.onCancel} title={processingLabel} />}
-            {state.kind === "unavailable" && <UnavailablePanel panelRef={panelRef} hasExamples={examples.length > 0} />}
-            {state.kind === "error" && <ErrorPanel panelRef={panelRef} message={state.message} onRetry={props.onRetry} />}
+            {(state.kind === "unavailable" || state.kind === "error") && (
+              <FailurePanel panelRef={panelRef} state={state} hasExamples={examples.length > 0} onRetry={props.onRetry} />
+            )}
             {state.kind === "result" && (
               <NoClaimsPanel panelRef={panelRef} onReset={props.onReset} result={state.result} platform={platform} />
             )}
           </div>
         </div>
       </section>
+      {finished && <ResponsibleUse />}
     </>
   );
 }
 
 /* ---------- Controller ---------- */
 
-export function VerificationDesk({ examples }: { examples: DemoExample[] }) {
+export function VerificationDesk({ examples, liveAnalysis }: { examples: DemoExample[]; liveAnalysis?: LiveAnalysis }) {
   const [state, setState] = useState<DeskState>({ kind: "idle" });
   const [platform, setPlatform] = useState<Platform>("tiktok");
   const [value, setValue] = useState("");
@@ -469,11 +562,12 @@ export function VerificationDesk({ examples }: { examples: DemoExample[] }) {
         if (request.inputType === "example") setValue("");
         go({ kind: "result", result: data }, data.summary.totalClaims > 0 ? "result" : "panel");
       } else if (data.code === "CONTENT_UNAVAILABLE") {
-        go({ kind: "unavailable" }, "panel");
-      } else if (data.code === "INVALID_INPUT" || data.code === "INPUT_TOO_LONG") {
+        go({ kind: "unavailable", category: data.category, message: data.message, next: data.next }, "panel");
+      } else if (data.category === "invalid_input") {
+        // Only problems with what was typed belong to the field. A long transcript is not one of them.
         go({ kind: "invalid", message: data.message }, "error");
       } else {
-        go({ kind: "error", message: data.message }, "panel");
+        go({ kind: "error", message: data.message, category: data.category, next: data.next }, "panel");
       }
     } catch {
       if (pending.current === controller) {
@@ -490,6 +584,7 @@ export function VerificationDesk({ examples }: { examples: DemoExample[] }) {
       platform={platform}
       value={value}
       examples={examples}
+      liveAnalysis={liveAnalysis}
       onPlatformChange={(next) => {
         clearAnalysis();
         setPlatform(next);

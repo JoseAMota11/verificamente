@@ -1,31 +1,16 @@
 import "server-only";
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
-import { ProviderError, type StructuredAnalysisInput } from "./analysis-provider.ts";
+import { ProviderError, providerFailure, type StructuredAnalysisInput } from "./analysis-provider.ts";
+import { parseStructuredCandidate } from "./gemini-response.ts";
 
 const model = "gemini-3.5-flash-lite";
 const origin = "https://generativelanguage.googleapis.com";
-const unspecifiedBlockReasons = new Set(["BLOCK_REASON_UNSPECIFIED", "BLOCKED_REASON_UNSPECIFIED"]);
-const refusedFinishReasons = new Set([
-  "SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "ESCALATION", "PUP_LIMITED_DISABLED",
-]);
-const envelopeSchema = z.object({
-  promptFeedback: z.object({ blockReason: z.string().min(1).optional() }).optional(),
-  candidates: z.array(z.unknown()).optional(),
-});
-const candidateSchema = z.object({
-  finishReason: z.string(),
-  content: z.unknown().optional(),
-  safetyRatings: z.array(z.object({ blocked: z.boolean().optional() })).optional(),
-});
-const contentSchema = z.object({
-  role: z.literal("model"),
-  parts: z.array(z.strictObject({
-    text: z.string(),
-    thought: z.boolean().optional(),
-    thoughtSignature: z.string().optional(),
-  })).min(1),
-});
+/** True when the server holds a usable key and live mode. Never reads or returns the key itself. */
+export function geminiConfigured(env: Record<string, string | undefined> = process.env): boolean {
+  const apiKey = env.GEMINI_API_KEY?.trim();
+  return env.ANALYSIS_MODE === "ai" && !!apiKey && /^[\x21-\x7e]+$/.test(apiKey);
+}
 
 /** Server-only transport. The caller must independently authorize controlled analysis. */
 export async function requestGeminiAnalysis<Schema extends z.ZodObject>(
@@ -39,7 +24,6 @@ export async function requestGeminiAnalysis<Schema extends z.ZodObject>(
 
   const deadline = AbortSignal.timeout(30_000);
   const signal = input.signal ? AbortSignal.any([input.signal, deadline]) : deadline;
-  const invalidOutput = new ProviderError("PROVIDER_ERROR", "invalid_output");
   let response: unknown;
   try {
     signal.throwIfAborted();
@@ -73,37 +57,14 @@ export async function requestGeminiAnalysis<Schema extends z.ZodObject>(
       },
     });
     signal.throwIfAborted();
-  } catch {
+  } catch (error) {
     if (input.signal?.aborted) throw new ProviderError("ANALYSIS_CANCELLED");
     if (deadline.aborted) throw new ProviderError("ANALYSIS_TIMEOUT");
-    throw new ProviderError("PROVIDER_ERROR", "failed");
+    throw providerFailure(error);
   }
 
-  const envelope = envelopeSchema.safeParse(response);
-  if (!envelope.success) throw invalidOutput;
-  const { promptFeedback, candidates } = envelope.data;
-  if (promptFeedback?.blockReason && !unspecifiedBlockReasons.has(promptFeedback.blockReason)) {
-    throw new ProviderError("PROVIDER_ERROR", "refused");
-  }
-  if (candidates?.length !== 1) throw invalidOutput;
-
-  const candidate = candidateSchema.safeParse(candidates[0]);
-  if (!candidate.success) throw invalidOutput;
-  if (refusedFinishReasons.has(candidate.data.finishReason) || candidate.data.safetyRatings?.some(({ blocked }) => blocked)) {
-    throw new ProviderError("PROVIDER_ERROR", "refused");
-  }
-  if (candidate.data.finishReason !== "STOP") throw invalidOutput;
-
-  const content = contentSchema.safeParse(candidate.data.content);
-  if (!content.success) throw invalidOutput;
-  const text = content.data.parts.filter((part) => !part.thought).map((part) => part.text).join("");
-  let data: unknown;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    throw invalidOutput;
-  }
+  const data = parseStructuredCandidate(response);
   const parsed = input.schema.safeParse(data);
-  if (!parsed.success) throw invalidOutput;
+  if (!parsed.success) throw new ProviderError("PROVIDER_ERROR", "invalid_output", { category: "analysis_schema" });
   return { untrustedOutput: parsed.data };
 }
