@@ -2,6 +2,7 @@
 from contextlib import redirect_stdout
 from io import StringIO
 import json
+import os
 import shutil
 from pathlib import Path
 import sys
@@ -41,8 +42,10 @@ def run(segments=(), *, model=None, factory=None, media_path=media, duration="10
     return code, json.loads(out.getvalue()), model
 
 
+os.environ.pop("ORT_DISABLE_TELEMETRY", None)
 code, out, model = run([(0.0, 1.5, " No es así. "), (1.5, 99.0, "Segunda  frase."), (99.0, 99.5, "  ")])
 assert code == 0 and model.calls == 1, "exactly one pass"
+assert os.environ["ORT_DISABLE_TELEMETRY"] == "1"
 assert out == {"status": "transcribed", "segments": [
     {"start": 0.0, "end": 1.5, "text": "No es así."}, {"start": 1.5, "end": 10.25, "text": "Segunda frase."}]}, out
 
@@ -88,13 +91,44 @@ except ImportError:
         code = runner.main(["--media", str(media), "--duration", "10", "--model-dir", str(model_dir)])
     assert code == 1 and json.loads(out.getvalue()) == {"status": "error", "reason": "missing_dependency"}
 
-# Network use is refused once the runner has armed its audit hook.
-import socket
+# The restrictions are already installed when the model library is imported, even by the library's import itself.
+package = root / "fake-package"
+package.mkdir()
+(package / "faster_whisper.py").write_text("""
+import socket, subprocess, sys
+def refused(action):
+    try:
+        action()
+    except RuntimeError:
+        return True
+    return False
+udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+sys.fake_import = [refused(action) for action in (
+    lambda: udp.connect(("127.0.0.1", 9)), lambda: udp.sendto(b"x", ("127.0.0.1", 9)),
+    lambda: udp.sendmsg([b"x"], [], 0, ("127.0.0.1", 9)), lambda: udp.bind(("127.0.0.1", 0)),
+    lambda: socket.getaddrinfo("example.invalid", 80), lambda: socket.gethostbyname("example.invalid"),
+    lambda: socket.gethostbyaddr("127.0.0.1"), lambda: socket.getnameinfo(("127.0.0.1", 9), 0),
+    lambda: subprocess.run(["/usr/bin/true"]),
+)]
+udp.close()
+class WhisperModel:
+    def __init__(self, *args, **kwargs):
+        raise ValueError("synthetic")
+""")
+real_library = sys.modules.pop("faster_whisper", None)
+real_decode, runner.decode_audio = runner.decode_audio, lambda path: str(path)
+sys.path.insert(0, str(package))
 try:
-    socket.getaddrinfo("example.invalid", 80)
-except RuntimeError as error:
-    assert str(error) == "network_blocked"
-else:
-    raise AssertionError("network was not blocked")
+    out = StringIO()
+    with redirect_stdout(out):
+        code = runner.main(["--media", str(media), "--duration", "10", "--model-dir", str(model_dir)])
+    assert code == 1 and json.loads(out.getvalue())["reason"] == "model_load_failed", out.getvalue()
+    assert sys.fake_import == [True] * 9, sys.fake_import
+finally:
+    sys.path.remove(str(package))
+    sys.modules.pop("faster_whisper", None)
+    runner.decode_audio = real_decode
+    if real_library:
+        sys.modules["faster_whisper"] = real_library
 shutil.rmtree(root, ignore_errors=True)
 print("whisper_transcribe: all checks passed")

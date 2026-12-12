@@ -59,12 +59,27 @@ def fail(reason):
     return emit({"status": "error", "reason": reason}, 1)
 
 
+# Every audited way to reach the network or to start a program that could. Creating a socket is not one:
+# libraries probe for IPv6 support at import time and tolerate the refused bind.
+BLOCKED_EVENTS = frozenset({
+    "socket.connect", "socket.sendto", "socket.sendmsg", "socket.bind",
+    "socket.getaddrinfo", "socket.gethostbyname", "socket.gethostbyaddr", "socket.getnameinfo",
+    "subprocess.Popen", "os.system", "os.exec", "os.posix_spawn", "os.spawn", "os.fork", "os.forkpty", "pty.spawn",
+})
+_network_blocked = False
+
+
+def _refuse_network(event, _args):
+    if event in BLOCKED_EVENTS:
+        raise RuntimeError("network_blocked")
+
+
 def block_network():
-    """Defense in depth next to HF_HUB_OFFLINE and local_files_only: any socket use aborts."""
-    def audit(event, _args):
-        if event in {"socket.connect", "socket.getaddrinfo", "socket.gethostbyname"}:
-            raise RuntimeError("network_blocked")
-    sys.addaudithook(audit)
+    """Defense in depth next to HF_HUB_OFFLINE and local_files_only. Installed before the model libraries load."""
+    global _network_blocked
+    if not _network_blocked:
+        sys.addaudithook(_refuse_network)
+        _network_blocked = True
 
 
 def to_contract(raw_segments, duration):
@@ -91,6 +106,8 @@ def main(argv=None, *, model_factory=None):
     parser.add_argument("--model-dir", type=Path, required=True)
     args = parser.parse_args(argv)
     os.environ["HF_HUB_OFFLINE"] = "1"
+    # Read by the native library when it starts, which the Python network hook below cannot reach.
+    os.environ["ORT_DISABLE_TELEMETRY"] = "1"
     if not (args.duration > 0 and args.duration < float("inf")):
         return fail("invalid_media")
     if args.duration > LIMITS["maxDurationSeconds"]:
@@ -108,6 +125,7 @@ def main(argv=None, *, model_factory=None):
         return fail("invalid_media")
     if not all((args.model_dir / name).is_file() for name in MODEL_FILES):
         return fail("missing_model")
+    block_network()
     real_model = model_factory is None
     try:
         if model_factory is None:
@@ -115,7 +133,8 @@ def main(argv=None, *, model_factory=None):
             model_factory = lambda path: WhisperModel(str(path), device="cpu", compute_type="int8", num_workers=1, local_files_only=True)
     except ImportError:
         return fail("missing_dependency")
-    block_network()
+    except Exception:
+        return fail("model_load_failed")
     try:
         audio = decode_audio(args.media) if real_model else str(args.media)
     except AudioTooLong:

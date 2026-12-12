@@ -18,6 +18,7 @@ if __version__ != "2026.12.06":
     raise RuntimeError("The fail-closed adapter requires yt-dlp 2026.12.06")
 
 DENIAL_STATUS = {401, 403, 429}
+MAX_REDIRECTS = 5
 GATE_PATH = re.compile(r"^/(?:accounts/login|login|challenge|checkpoint|captcha)(?:/|$)", re.I)
 GATE_TITLE = re.compile(
     r"<title\b[^>]*>\s*(?:access denied|forbidden|too many requests|"
@@ -63,6 +64,9 @@ class TrialUrllibRH(UrllibRH):
             return forward(req, fp, code, msg, headers, newurl)
 
         redirect.redirect_request = checked_redirect
+        # The standard library allows ten hops per request. The publication and its media need very few.
+        redirect.max_redirections = MAX_REDIRECTS
+        redirect.max_repeats = 2
         return opener
 
 
