@@ -220,3 +220,22 @@ The independent reviewer reran 168/168 tests across four files and separately ra
 ## Vercel Preview pre-deployment review — 2026-12-12
 
 The owner reported AGY's independent verdict of **APPROVED WITH CONDITIONS** for a credential-free Vercel Preview. The [Preview instructions](README.md#vercel-preview) describe demo-only setup and the hosted smoke checks. The preparation uses the existing E05 QA evidence above. The Vercel deployment URL and hosted QA32 results are pending verification. G05 remains **BLOCKED**.
+
+## Vercel Services targeted remediation re-review — 2026-12-12
+
+The owner reported AGY's final targeted remediation verdict of **PASS WITH CONDITIONS**: the offline implementation defects F-01 to F-06 are resolved. The verdict is recorded as reported. G05 remains **BLOCKED** pending actual hosted validation.
+
+Approved offline evidence, run by the implementer on the working tree based on `51aa19e` and reused without repetition for this commit:
+
+| Check | Result |
+|---|---|
+| `TEST_REDIS_PORT=<local> npx vitest run` | 783/783, including the Lua scripts on a disposable local Redis |
+| `npm test` without Redis | 772 passed, 11 Redis tests skipped |
+| `npm run test:e2e` | 31/31 |
+| `npm run lint`, `npm run typecheck`, `npm run build`, `VERCEL=1 npm run build` | Passed |
+| `npm run test:acquisition`, `npm run test:transcription` | Passed |
+| Rebuilt container, offline | Egress, acquisition and service suites passed; refusal without a secret or as a non-root server; SIGTERM stopped an active job in under 1 s; transcription runner completed on a synthetic tone with its network block |
+
+Not run: Vercel build or deployment, Upstash, Vercel Firewall, platform acquisition, provider inference, and the owner's manual checks of the privacy notice.
+
+Hosted conditions still to verify: the container starts as root; both services receive the service secret and the binding forwards its header; the Lua scripts behave the same on Upstash; a client disconnect cancels the function; transcription fits the time limit on Hobby CPU; platform access from Vercel and a real download pass the egress guard.
