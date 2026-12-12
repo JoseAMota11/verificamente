@@ -1,0 +1,7 @@
+# Local environment, weights and staged binaries. The image builds its own.
+**/__pycache__
+**/.env*
+transcription/venv
+transcription/models
+media-acquisition/yt-dlp
+media-acquisition/yt-dlp.download

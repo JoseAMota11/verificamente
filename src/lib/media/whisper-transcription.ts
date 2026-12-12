@@ -4,7 +4,7 @@ import { dirname, join, resolve } from "node:path";
 import { z } from "zod";
 import { ProviderError } from "../providers/analysis-provider";
 import { validateTranscript, type MediaTranscript, type RequestTranscription } from "./transcript-contract";
-import { runChild, type AcquisitionCommand } from "./acquire";
+import { runChild, type AcquisitionCommand, type Outcome } from "./acquire";
 import { MediaAcquisitionError } from "./errors";
 import { MAX_MEDIA_BYTES, MAX_TRANSCRIPT_SEGMENTS } from "./limits";
 import { openMediaFile, validateMediaDuration } from "./media-file";
@@ -42,7 +42,11 @@ export const whisperCommand: WhisperCommandFactory = (mediaPath, durationSeconds
   return {
     executable: python,
     args: ["-IB", script, "--media", mediaPath, "--duration", String(durationSeconds), "--model-dir", model],
-    env: { PATH: "/usr/bin:/bin", HOME: scratch, LC_ALL: "C", HF_HUB_OFFLINE: "1", TRANSFORMERS_OFFLINE: "1" },
+    env: {
+      PATH: "/usr/bin:/bin", HOME: scratch, LC_ALL: "C", HF_HUB_OFFLINE: "1", TRANSFORMERS_OFFLINE: "1",
+      // ONNX Runtime (used by the speech filter) sends telemetry to Microsoft unless it is told not to.
+      ORT_DISABLE_TELEMETRY: "1",
+    },
   };
 };
 
@@ -71,6 +75,21 @@ function interpret(output: z.infer<typeof outputSchema>, duration: number): Medi
   return validateTranscript(output, duration);
 }
 
+/** The only reading of a transcription outcome, whether the tool ran here or in the hosted service. */
+export function interpretTranscription(outcome: Outcome, durationSeconds: number): MediaTranscript {
+  if (outcome.aborted) throw new ProviderError("ANALYSIS_CANCELLED");
+  if (outcome.expired) throw new ProviderError("ANALYSIS_TIMEOUT");
+  if (outcome.overflow) throw invalid("whisper_output_overflow");
+  let parsed: z.infer<typeof outputSchema>;
+  try {
+    parsed = outputSchema.parse(JSON.parse(outcome.stdout.toString("utf8")));
+  } catch {
+    throw new ProviderError("PROVIDER_ERROR", "failed", { category: outcome.code === null ? "whisper_process_error" : "whisper_unparsable_output" });
+  }
+  if (outcome.code !== 0 && parsed.status !== "error") throw invalid("whisper_nonzero_exit");
+  return interpret(parsed, durationSeconds);
+}
+
 /**
  * Local Faster-Whisper transcription behind the shared RequestTranscription contract. One subprocess, one
  * pass, no network and no Gemini credentials. The live pipeline owns the media file.
@@ -84,17 +103,7 @@ export function createWhisperTranscriber(command: WhisperCommandFactory = whispe
     const scratch = dirname(path);
     const outcome = await runChild(command(path, durationSeconds, scratch), scratch, signal ?? new AbortController().signal,
       deadlineMs, MAX_OUTPUT_BYTES);
-    if (outcome.aborted) throw new ProviderError("ANALYSIS_CANCELLED");
-    if (outcome.expired) throw new ProviderError("ANALYSIS_TIMEOUT");
-    if (outcome.overflow) throw invalid("whisper_output_overflow");
-    let parsed: z.infer<typeof outputSchema>;
-    try {
-      parsed = outputSchema.parse(JSON.parse(outcome.stdout.toString("utf8")));
-    } catch {
-      throw new ProviderError("PROVIDER_ERROR", "failed", { category: outcome.code === null ? "whisper_process_error" : "whisper_unparsable_output" });
-    }
-    if (outcome.code !== 0 && parsed.status !== "error") throw invalid("whisper_nonzero_exit");
-    return interpret(parsed, durationSeconds);
+    return interpretTranscription(outcome, durationSeconds);
   };
 }
 

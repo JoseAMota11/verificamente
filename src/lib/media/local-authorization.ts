@@ -5,22 +5,20 @@ import { z } from "zod";
 import type { LiveMediaConfig } from "../analysis/live-media";
 import { canonicalInstagramReel } from "./instagram-url";
 
-const MAX_FILE_BYTES = 4096;
-/** Bound on raw entries in the file. The authorization limit is on unique publications after canonicalization. */
-const MAX_RAW_ENTRIES = 10;
-export const MAX_ENROLLED_PUBLICATIONS = 3;
+/** A resource bound on the file, not a publication limit: every publication still has to be listed. */
+const MAX_FILE_BYTES = 64 * 1024;
 
 /** Closed vocabulary of reasons an existing enrollment file is refused. Never contains paths, URLs or file content. */
 export type EnrollmentRejection =
   | "unreadable" | "not_regular_file" | "too_large" | "unsafe_permissions" | "invalid_json"
-  | "invalid_schema" | "invalid_url" | "too_many_publications";
+  | "invalid_schema" | "invalid_url";
 
 const enrollmentSchema = z.strictObject({
   version: z.literal(1),
   /** The owner's separate acknowledgement of platform access, media rights, provider terms and B05. */
   ownerAuthorizedLocalDemonstration: z.literal(true),
   allowWhatsAppText: z.boolean().optional(),
-  enrolled: z.array(z.strictObject({ platform: z.literal("instagram"), url: z.string() })).max(MAX_RAW_ENTRIES),
+  enrolled: z.array(z.strictObject({ platform: z.literal("instagram"), url: z.string() })),
 }).refine(({ enrolled, allowWhatsAppText }) => enrolled.length > 0 || allowWhatsAppText === true);
 
 /**
@@ -57,7 +55,5 @@ export function loadLocalLiveMedia(file = resolve(process.cwd(), "local/live-med
   if (!enrolled.every((url) => url !== null)) return reject("invalid_url");
   // /reel/ and /reels/ forms of one publication count once.
   const unique = [...new Set(enrolled)];
-  return unique.length > MAX_ENROLLED_PUBLICATIONS ? reject("too_many_publications") : {
-    enrolled: unique, ...(parsed.data.allowWhatsAppText ? { allowWhatsAppText: true } : {}),
-  };
+  return { enrolled: unique, ...(parsed.data.allowWhatsAppText ? { allowWhatsAppText: true } : {}) };
 }

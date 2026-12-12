@@ -37,7 +37,7 @@ export const pythonCommand: CommandFactory = (canonicalUrl, scratch, provider) =
 const failures = {
   access_denied: "denied", too_large: "too_large", too_long: "too_long", no_combined_mp4: "unsupported_format",
   no_media: "unavailable", invalid_mp4: "invalid_media", invalid_media: "invalid_media",
-  timeout: "timeout", acquisition_failed: "failed",
+  timeout: "timeout", acquisition_failed: "failed", egress_blocked: "failed",
 } as const;
 
 export type Outcome = { code: number | null; stdout: Buffer; overflow: boolean; aborted: boolean; expired: boolean };
@@ -88,6 +88,42 @@ export function runChild(
   });
 }
 
+/** The only reading of an acquisition outcome, whether the tool ran here or in the hosted service. */
+export function interpretAcquisition(outcome: Outcome): Omit<AcquiredMedia, "path"> {
+  const exitCode = outcome.code;
+  if (outcome.aborted) throw new MediaAcquisitionError("timeout", { status: "cancelled", exitCode });
+  if (outcome.expired) throw new MediaAcquisitionError("timeout", { status: "deadline", exitCode });
+  if (outcome.overflow) throw new MediaAcquisitionError("failed", { status: "report_overflow", exitCode });
+
+  let report: z.infer<typeof reportSchema>;
+  try {
+    report = reportSchema.parse(JSON.parse(outcome.stdout.toString("utf8")));
+  } catch {
+    throw new MediaAcquisitionError("failed", { status: exitCode === null ? "process_error" : "unparsable_report", exitCode });
+  }
+  const knownFailure = Object.hasOwn(failures, report.status);
+  const toolStatus = knownFailure || report.status === "downloaded" ? report.status : "other";
+  const base = { status: toolStatus, denialKind: report.denial_kind, httpStatus: report.http_status, exitCode };
+  const duration = report.verified_duration_seconds;
+  const reportedTracks = report.verified_tracks ?? [];
+  const tracks = reportedTracks.flatMap(({ type, codec }) => type && codec ? [{ type, codec }] : []);
+  // Only a probe that listed tracks, none of them audio, confirms that the audio is missing.
+  const silent = reportedTracks.length > 0 && !reportedTracks.some(({ type }) => type === "audio");
+  if (report.status !== "downloaded") {
+    const kind = report.status === "invalid_media" && silent
+      ? "missing_audio" : knownFailure ? failures[report.status as keyof typeof failures] : "failed";
+    throw new MediaAcquisitionError(kind, base);
+  }
+  if (outcome.code !== 0) throw new MediaAcquisitionError("invalid_media", { ...base, status: "nonzero_exit" });
+  if (!duration) throw new MediaAcquisitionError("invalid_media", { ...base, status: "no_duration" });
+  validateMediaDuration(duration);
+  if (!tracks.some(({ type }) => type === "video") || !tracks.some(({ type }) => type === "audio")) {
+    throw new MediaAcquisitionError(silent ? "missing_audio" : "invalid_media", { ...base, status: "missing_tracks" });
+  }
+
+  return { durationSeconds: duration, tracks };
+}
+
 /**
  * Acquire one canonical Instagram Reel into private scratch owned by the live pipeline, which
  * removes it when acquisition or transcription settles.
@@ -97,40 +133,11 @@ export function createMediaAcquirer(
 ): MediaAcquirer {
   return async (canonicalUrl, signal, scratch, provider) => {
     const outcome = await runChild(command(canonicalUrl, scratch, provider), scratch, signal, deadlineMs);
-    const exitCode = outcome.code;
-    if (outcome.aborted) throw new MediaAcquisitionError("timeout", { status: "cancelled", exitCode });
-    if (outcome.expired) throw new MediaAcquisitionError("timeout", { status: "deadline", exitCode });
-    if (outcome.overflow) throw new MediaAcquisitionError("failed", { status: "report_overflow", exitCode });
-
-    let report: z.infer<typeof reportSchema>;
-    try {
-      report = reportSchema.parse(JSON.parse(outcome.stdout.toString("utf8")));
-    } catch {
-      throw new MediaAcquisitionError("failed", { status: exitCode === null ? "process_error" : "unparsable_report", exitCode });
-    }
-    const knownFailure = Object.hasOwn(failures, report.status);
-    const toolStatus = knownFailure || report.status === "downloaded" ? report.status : "other";
-    const base = { status: toolStatus, denialKind: report.denial_kind, httpStatus: report.http_status, exitCode };
-    const duration = report.verified_duration_seconds;
-    const reportedTracks = report.verified_tracks ?? [];
-    const tracks = reportedTracks.flatMap(({ type, codec }) => type && codec ? [{ type, codec }] : []);
-    // Only a probe that listed tracks, none of them audio, confirms that the audio is missing.
-    const silent = reportedTracks.length > 0 && !reportedTracks.some(({ type }) => type === "audio");
-    if (report.status !== "downloaded") {
-      const kind = report.status === "invalid_media" && silent
-        ? "missing_audio" : knownFailure ? failures[report.status as keyof typeof failures] : "failed";
-      throw new MediaAcquisitionError(kind, base);
-    }
-    if (outcome.code !== 0) throw new MediaAcquisitionError("invalid_media", { ...base, status: "nonzero_exit" });
-    if (!duration) throw new MediaAcquisitionError("invalid_media", { ...base, status: "no_duration" });
-    validateMediaDuration(duration);
-    if (!tracks.some(({ type }) => type === "video") || !tracks.some(({ type }) => type === "audio")) {
-      throw new MediaAcquisitionError(silent ? "missing_audio" : "invalid_media", { ...base, status: "missing_tracks" });
-    }
+    const { durationSeconds, tracks } = interpretAcquisition(outcome);
 
     const path = join(scratch, "clip.mp4");
     const file = await openMediaFile(path, provider === "gemini" ? GEMINI_MAX_MEDIA_BYTES : MAX_MEDIA_BYTES);
     await file.close();
-    return { path, durationSeconds: duration, tracks };
+    return { path, durationSeconds, tracks };
   };
 }

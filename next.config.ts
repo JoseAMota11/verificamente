@@ -11,7 +11,8 @@ const nextConfig: NextConfig = {
   env: {
     VERIFICAMENTE_DEMO_ONLY: demoOnly ? "1" : "",
   },
-  ...(demoOnly ? {
+  // On Vercel the native tools run in the transcription service, never inside the application's functions.
+  ...(demoOnly || process.env.VERCEL ? {
     outputFileTracingExcludes: {
       "/*": ["./local/**/*", "./tools/media-acquisition/**/*", "./tools/transcription/**/*"],
     },

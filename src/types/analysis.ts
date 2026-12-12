@@ -85,9 +85,9 @@ export const publicErrorCategorySchema = z.enum([
 export type PublicErrorCategory = z.infer<typeof publicErrorCategorySchema>;
 
 /** An external service that receives submitted content, as the privacy notice presents it. */
-export type ExternalService = { conditions: string; termsUrl: string };
+export type ExternalService = { conditions: string; termsUrl: string; privacyUrl: string };
 
-/** Available local live modes, as the page needs them. Null means prepared examples only. */
+/** Available live modes, as the page needs them. Null means prepared examples only. */
 export type LiveAnalysis = {
   /** Receives the text to verify it. */
   verification: ExternalService;
@@ -100,6 +100,8 @@ export type LiveAnalysis = {
   allowWhatsAppText?: true;
   /** Adds the practical length guidance for the bounded local verifier. */
   shortInputGuidance?: true;
+  /** The application runs on a hosting provider, not on the operator's machine. */
+  hosted?: true;
 } | null;
 
 export const analyzeErrorSchema = z.strictObject({

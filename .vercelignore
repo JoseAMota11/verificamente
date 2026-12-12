@@ -1,0 +1,11 @@
+# Keep local secrets, enrollment and large local artifacts out of CLI deployments.
+.env*
+!.env.example
+/local
+tools/transcription/venv
+tools/transcription/models
+tools/media-acquisition/yt-dlp
+tools/media-acquisition/yt-dlp.download
+**/__pycache__
+test-results
+playwright-report

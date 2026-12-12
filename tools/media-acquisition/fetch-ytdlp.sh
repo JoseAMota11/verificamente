@@ -10,4 +10,4 @@ curl --fail --silent --show-error --location --max-time 60 \
 printf '%s  yt-dlp.download\n' "$SHA256" | sha256sum -c -
 chmod 700 ./yt-dlp.download
 mv ./yt-dlp.download ./yt-dlp
-/usr/bin/python3 -I ./yt-dlp --ignore-config --version
+"${PYTHON:-/usr/bin/python3}" -I ./yt-dlp --ignore-config --version

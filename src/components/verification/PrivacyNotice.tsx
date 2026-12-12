@@ -5,6 +5,16 @@ type Recipient = ExternalService & { role: string };
 const verificationRole = "Servicio de verificación";
 const transcriptionRole = "Servicio de transcripción";
 const combinedRole = "Servicio de transcripción y verificación";
+const INSTAGRAM_PRIVACY_URL = "https://privacycenter.instagram.com/policy";
+const HOSTING_PRIVACY_URL = "https://vercel.com/legal/privacy-notice";
+
+function PolicyLink({ href, children }: { href: string; children: string }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {children} <span className="sr-only">(en inglés, se abre en otra pestaña)</span>
+    </a>
+  );
+}
 
 /** Who receives what, step by step, for the content this platform would submit. Empty means nothing is sent. */
 function transfers(platform: Platform, liveAnalysis: LiveAnalysis): { steps: string[]; services: Recipient[] } {
@@ -40,7 +50,15 @@ function transfers(platform: Platform, liveAnalysis: LiveAnalysis): { steps: str
 
 /** Shown beside the submit button, before anything is sent. */
 export function PrivacyNotice({ platform, liveAnalysis }: { platform: Platform; liveAnalysis: LiveAnalysis }) {
-  const { steps, services } = transfers(platform, liveAnalysis);
+  const { steps: transferSteps, services } = transfers(platform, liveAnalysis);
+  const hosted = !!liveAnalysis?.hosted && transferSteps.length > 0;
+  const downloads = transferSteps.length > 0 && !!liveAnalysis?.media && platform === "instagram";
+  const steps = hosted
+    ? [downloads
+      ? "La aplicación funciona en un servicio de alojamiento externo, que recibe tu solicitud y procesa temporalmente el video."
+      : "La aplicación funciona en un servicio de alojamiento externo, que recibe tu solicitud y el texto que envías.",
+    ...transferSteps]
+    : transferSteps;
   return (
     <div className={steps.length ? "privacy privacy-detail" : "privacy"} style={{ textAlign: "left" }}>
       <Icon name="privacy" />
@@ -53,14 +71,15 @@ export function PrivacyNotice({ platform, liveAnalysis }: { platform: Platform; 
             {steps.map((step) => <li key={step}>{step}</li>)}
           </ul>
           <p>Los servicios externos pueden conservar información según sus políticas. VerificaMente no puede garantizar que la eliminen ni que apliquen retención cero.</p>
-          {services.map(({ role, conditions, termsUrl }) => (
+          {services.map(({ role, conditions, termsUrl, privacyUrl }) => (
             <p key={role}>
               <b>{role}.</b> {conditions}{" "}
-              <a href={termsUrl} target="_blank" rel="noopener noreferrer">
-                Política del {role.toLowerCase()} <span className="sr-only">(en inglés, se abre en otra pestaña)</span>
-              </a>
+              <PolicyLink href={termsUrl}>{`Uso de datos del ${role.toLowerCase()}`}</PolicyLink>{" · "}
+              <PolicyLink href={privacyUrl}>{`Política de privacidad del ${role.toLowerCase()}`}</PolicyLink>
             </p>
           ))}
+          {downloads && <p><PolicyLink href={INSTAGRAM_PRIVACY_URL}>Política de privacidad de Instagram</PolicyLink></p>}
+          {hosted && <p><PolicyLink href={HOSTING_PRIVACY_URL}>Política de privacidad del servicio de alojamiento</PolicyLink></p>}
         </div>
       )}
     </div>
