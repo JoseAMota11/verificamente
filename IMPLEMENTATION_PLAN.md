@@ -69,7 +69,7 @@ Branch `feat/03-verification`; gate G03. Backend/AI + frontend integration.
 
 G03: all three reviewed demo examples work with correct score and matching input; unknown content not fabricated; errors handled; mocked AI adapter tests pass; controlled real provider test only with credentials/permission and record if not run. No unreviewed clinical content publicly represented as valid. Stop.
 
-The owner selected Gemini after the two bounded evaluations and approved offline fixture preparation for T024. The validator does not generate a transcript. The remaining local transcription and human review evidence blocks video fixture acceptance under B03 and full G03. Automated in-app transcription remains outside the approved prototype implementation and incomplete against the academic requirement. B05 still gates live runs and public activation. The historical G03 technical verdict applies to its audited revision. [Gemini authorization](TECHNICAL_SPEC.md#gemini-analysis-and-authorization) · [Consolidation checkpoint](PROJECT_STATUS.md#gemini-provider-consolidation-checkpoint--2026-12-08)
+The owner selected Gemini after the two bounded evaluations and approved offline fixture preparation for T024. The validator does not generate a transcript. The remaining local transcription and human review evidence blocks video fixture acceptance under B03 and full G03. The historical G03 technical verdict applies to its audited revision. D20 confirms the separate academic requirement for in-app automatic URL transcription. B05 still gates live runs and public activation. [Gemini authorization](TECHNICAL_SPEC.md#gemini-analysis-and-authorization) · [Consolidation checkpoint](PROJECT_STATUS.md#gemini-provider-consolidation-checkpoint--2026-12-08)
 
 ## E04 — Education and orientation
 
@@ -104,13 +104,19 @@ Branch `feat/05-qa`; gate G05. Independent reviewer tests integrated product; im
 
 G05: all mandatory checks pass, no blocking/high defects; explicit documentation of remaining limitations and human dependencies. Do not certify clinical accuracy from automation alone. Stop.
 
+E05-E1 records the owner-required real-link capability under D20 and assesses a controlled path within E05. Canonical G05 remains blocked on that capability, B03/QA01–QA03 and outstanding manual evidence. The audited E05 checkpoint and the feasibility report do not authorize implementation or a live experiment. [Feasibility report](E05_E1_FEASIBILITY_REPORT.md)
+
+Under D22, use bounded, permitted experiments to qualify selected original TikTok and Reels URLs. Before host selection, demonstrate automatic acquisition, transcription and scientific verification in the local web application on both platforms. Retain explicit fixture and manual QA requirements. Candidate tooling and fail-closed evidence alone do not close G05. E05-E4 (D23–D26) implements the Instagram path locally behind server-owned enrollment. TikTok, live execution of the integrated flow, B03, QA01–QA03 and the owner manual checks remain required.
+
+D30 completes the S2 product integration assignment within E05. The public demo retains its historical scenarios, and the authorized local Groq path uses the corrected draft inventory. The owner closed research and excluded new TikTok acquisition work from this assignment. Existing G05 requirements remain open until resolved or explicitly dispositioned. Review the implemented delta and pending owner evidence before E06.
+
 ## E06 — Deployment and delivery
 
 Branch `feat/06-delivery`; gate G06. Lead + owner.
 
 | ID | Task |
 |---|---|
-| T046 | Connect GitHub repository and Vercel (owner authorization) |
+| T046 | After local end-to-end validation, connect GitHub and the selected free host with owner authorization. Prefer Vercel Hobby. |
 | T047 | Configure environments, demo default and no exposed secrets |
 | T048 | Validate preview deployment |
 | T049 | Smoke tests against preview and approved production URL |

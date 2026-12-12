@@ -6,7 +6,7 @@ Academic prototype for critical verification of social media information on anxi
 
 ## Current state
 
-E03 implements the verification engine and credential-free public demo. The production example inventory is empty, so unmatched inputs return unavailable. Educational and orientation content is pending professional review. The owner selected Google Gemini with `gemini-3.5-flash-lite` as the sole intended text analysis model after a controlled synthetic evaluation. Public live analysis remains disabled and professional validation is pending. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for results and open gates.
+The credential-free public demo offers three prepared academic scenarios with precomputed results. The separate reviewed-example inventory is empty. Google Gemini remains the default local verifier. Explicitly selecting Groq for the controlled local demonstration uses the owner-selected S2 verification candidate and academic catalog revision 2. The public demo retains revision 1. Professional review and G05 remain open. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for results and open gates.
 
 ## Root documentation
 
@@ -38,9 +38,49 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. The app runs without environment setup or external API credentials. [.env.example](.env.example) lists `ANALYSIS_MODE=demo` (also the default when unset) and the optional server-only `GEMINI_API_KEY`. A key and `ANALYSIS_MODE=ai` cannot enable live processing through the published route. The model ID is fixed in server code.
+Open `http://localhost:3000`. The app runs without environment setup or external API credentials. [.env.example](.env.example) lists `ANALYSIS_MODE=demo` (also the default when unset) and the optional server-only provider keys. Keys and `ANALYSIS_MODE=ai` cannot authorize text or arbitrary link processing through the published route. The model ID is fixed in server code.
 
 For design review, the development server alone accepts `/verificar?estado=<state>` with `inicial`, `invalido`, `procesando`, `no-disponible`, `sin-afirmaciones`, `error`, `resultado` or `insuficiente`. Production builds compile this hook out.
+
+## Controlled local audiovisual demonstration
+
+The default and published mode uses prepared examples. On Linux/WSL the controlled path requires exact Instagram Reels enrolled by the owner in the git-ignored `local/live-media.json`, `ANALYSIS_MODE=ai`, and both selected providers configured. Vercel disables local enrollment. Stage the pinned acquisition asset with `tools/media-acquisition/fetch-ytdlp.sh` and install Faster-Whisper `small` (INT8, CPU) per `tools/transcription/requirements.txt` and `tools/transcription/fetch_model.py`. The [technical specification](TECHNICAL_SPEC.md#controlled-local-audiovisual-demonstration) defines permissions, the enrollment format and media limits. The Python offline suites are `npm run test:acquisition` and `npm run test:transcription`.
+
+`LIVE_TRANSCRIPTION_PROVIDER` defaults to `whisper` and accepts `gemini` for the alternative. `LIVE_VERIFICATION_PROVIDER` defaults to `gemini` when absent and accepts `groq`; an explicit empty or invalid verifier disables verification. Use the applicable server-only key for each provider. Gemini transcription requires `GEMINI_API_KEY` even with Groq verification. With Whisper, media remains local and the verifier receives normalized text and scientific criteria. With Gemini transcription, Google receives the video and the selected verifier receives the normalized text and criteria.
+
+For a separately authorized Whisper + Groq run, set these values in the git-ignored `.env.local` or equivalent process environment. Keep the key out of commands, logs and browser configuration.
+
+```dotenv
+ANALYSIS_MODE=ai
+LIVE_TRANSCRIPTION_PROVIDER=whisper
+LIVE_VERIFICATION_PROVIDER=groq
+GROQ_API_KEY=<server-side secret>
+```
+
+```bash
+npm run dev -- --hostname 127.0.0.1
+```
+
+Whisper + Groq requires no Gemini key. The authorized WhatsApp and Instagram paths use S2 and all 24 eligible draft criteria in one verification request. Admission counts the complete serialized request, 512 framing tokens and 3,072 completion tokens against an 8,000-token local budget. The form recommends brief WhatsApp excerpts and Reels with less speech. For an initial WhatsApp excerpt, start with about 900 characters as a conservative guideline. Admission is not guaranteed. Actual capacity varies with text complexity, the evidence criteria included and the total serialized request size. The separate 5,000-unit text and 8,000-unit transcript ceilings do not guarantee admission. A 413 calls for a briefer excerpt that preserves context or an enrolled Reel with less speech. A temporary capacity error permits a manual retry. Before Instagram acquisition, the server checks whether current quota can accommodate at least the fixed S2 reserves. The check holds no capacity. The server reserves the exact request after transcription and before dispatch. Local counters cover one process. Restarting it resets those counters only. The 30-second verification deadline, 130-second media deadline and single-attempt policy apply.
+
+S2 filters citations by fit to the supplied characterization. A supported, partial or unsupported claim without an applicable citation becomes an abstention. S2 can still miss claims or context, mischaracterize a statement or select a semantically weak criterion. Research is closed, and integrated live inference was not rerun. TikTok is available as a prepared academic scenario; automatic TikTok link processing is unavailable. See the [open gate record](PROJECT_STATUS.md#final-s2-product-integration--2026-12-12) for remaining owner checks and release requirements.
+
+## Controlled local WhatsApp text
+
+After separate owner authorization, use `ANALYSIS_MODE=ai` and a configured server-side verifier. Set `LIVE_VERIFICATION_PROVIDER=groq` with `GROQ_API_KEY`, or use Gemini with `GEMINI_API_KEY`. Merge the opt-in into the private `local/live-media.json` on the local host. This example combines text with one enrolled Reel. Replace the placeholder with the exact authorized URL, or use `"enrolled": []` for text only.
+
+```json
+{
+  "version": 1,
+  "ownerAuthorizedLocalDemonstration": true,
+  "allowWhatsAppText": true,
+  "enrolled": [
+    {"platform": "instagram", "url": "https://www.instagram.com/reels/ExampleReelID"}
+  ]
+}
+```
+
+Keep the file private (`chmod 600 local/live-media.json`). Omit the flag or set it to `false` to disable live WhatsApp text. Text-only use requires no transcription tools. Start locally with `npm run dev -- --hostname 127.0.0.1` after approval. In the form, check the provider notice and the guidance to remove identifying and personal health details. An authorized text result has no transcript panel. Disabling the flag restores the demo behavior for new text. Reconfirm provider terms, quota, no paid billing and applicable retention settings before any authorized live use. See [technical safeguards](TECHNICAL_SPEC.md#controlled-academic-whatsapp-text).
 
 ## Preparing reviewed video examples
 

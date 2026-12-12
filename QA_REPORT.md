@@ -1,8 +1,8 @@
 # VerificaMente E05 quality assurance
 
-Date 2026-12-09. Implementer verification of the uncommitted candidate on `feat/05-quality-assurance`, based on `d8ca9026e91f29a572590e642819180a089d601c`. Node 26.14.0, TypeScript 6.0.3, Next.js 16.5.1 and Playwright 1.65.2 (Chromium). The method combines consolidated regression, inspection of authorization and data flow, adversarial input and mocked provider cases, a static scenario review against the catalog and reuse of applicable E02–E04 audit evidence. Build and browser verification used a temporary project copy without credential files, with `ANALYSIS_MODE=demo`, an empty Gemini key and telemetry disabled.
+Historical E05-C checkpoint, 2026-12-09. Implementer verification of the uncommitted candidate on `feat/05-quality-assurance`, based on `d8ca9026e91f29a572590e642819180a089d601c`. Node 26.14.0, TypeScript 6.0.3, Next.js 16.5.1 and Playwright 1.65.2 (Chromium). The method combines consolidated regression, inspection of authorization and data flow, adversarial input and mocked provider cases, a static scenario review against the catalog and reuse of applicable E02–E04 audit evidence. Build and browser verification used a temporary project copy without credential files, with `ANALYSIS_MODE=demo`, an empty Gemini key and telemetry disabled.
 
-**Independent scoped technical verdict PASS WITH OBSERVATIONS. Canonical G05 BLOCKED.** The owner accepted the E05-B functional checks. Remaining manual and gate decisions are pending. Missing canonical reviewed-fixture and manual evidence would block a full G05 pass. D17 makes professional approval non-blocking for the academic demonstration, with separate evidence needed for clinical validation or broader deployment.
+**Independent scoped technical verdict PASS WITH OBSERVATIONS. Differential review PASS. Canonical G05 BLOCKED.** The owner accepted the E05-B functional checks. Real audiovisual link processing under D20, reviewed-fixture evidence and manual checks remain pending. D17 makes professional approval non-blocking for the academic demonstration, with separate evidence needed for clinical validation or broader deployment.
 
 ## Build discrepancy
 
@@ -38,10 +38,12 @@ Consolidated tests ran against installed locked dependencies. No fresh installat
 | T041 Responsiveness and accessibility | Automated PASS. Owner Firefox, Edge, zoom, visual and assistive-technology checks remain NOT RUN. |
 | T042 Security, privacy and dependency review | PASS for this technical scope, including separate registry audits and authorization, network, persistence and asset checks. |
 | T043 Scientific traceability and reviewed examples | Authored traceability PASS. Reviewed examples and original audiovisual evidence BLOCKED. |
-| T044 Defect correction and regression | PASS for the corrections below and the consolidated suite. Differential review remains pending. |
+| T044 Defect correction and regression | PASS for the corrections below and the consolidated suite. The owner-supplied differential verdict is PASS. |
 | T045 Root QA report | Complete. Independent verdict recorded below. |
 
 ## QA01–QA32 matrix
+
+This matrix records the historical E05-C checkpoint. The focused stabilization re-review did not rerun this matrix.
 
 PASS applies to the verified requirement and scope stated here. Partial coverage remains explicit where human or external evidence is missing.
 
@@ -112,7 +114,7 @@ The public route keeps `controlledAnalysisAuthorized: false`. Request fields, cr
 2. With a screen reader, repeat the academic flow. Confirm the script name/platform and expanded state, a loading announcement if processing lasts long enough, and focus on the result heading. Follow a claim map link, open the map's table alternative and read the percentage, denominator and coverage aloud. On WhatsApp, expect one assessed claim, 50% coverage and an abstention without a catalog source. For source links, expect a descriptive title and a new-tab indication.
 3. Compare the three result states, the unavailable/error recovery and the mobile layout with the approved compositions. Verify in both browsers that reset returns to the verification heading and that arbitrary text and unknown URLs remain unavailable. On `/orientacion`, confirm the published fallback and the general emergency guidance are easy to locate.
 
-B01 questionnaire findings, B02 professional validation, B03 authorized media and reviewed transcript/example evidence, B04 operational institutional confirmation and B05 broader provider approvals remain open. In-app automatic URL transcription remains unimplemented. E06 owns B07 Vercel setup and deployment smoke, delivery and release. Request AGY's independent G05 audit through the owner against [AUDIT_STANDARD.md](AUDIT_STANDARD.md), [QA_PLAN.md](QA_PLAN.md) and [T038–T045](IMPLEMENTATION_PLAN.md#e05--qa-and-hardening), using this candidate and the evidence ledger. Leave G05 open until its mandatory evidence and owner decision are recorded.
+B01 questionnaire findings, B02 professional validation, B03 authorized media and reviewed transcript/example evidence, B04 operational institutional confirmation and B05 broader provider approvals remain open. At this checkpoint, in-app automatic URL transcription was unavailable. The later local Instagram implementation and pending TikTok coverage are recorded below. E06 owns B07 Vercel setup and deployment smoke, delivery and release. AGY was unavailable for the stabilization follow-up. Claude Code performed a focused technical re-review of the stabilization findings. G05 remains open pending its outstanding requirements.
 
 
 ## Independent audit and owner functional acceptance
@@ -134,3 +136,48 @@ AUD-E05-01 is addressed by this record. AUD-E05-02 is addressed by synchronizing
 ### Differential verification of quotation previews
 
 `npm run lint`, `npm run typecheck` and `git diff --check` passed. `npm run test -- tests/unit/verification-view.test.tsx tests/integration/academic-web.test.ts` passed 18/18. The credential-free default `npm run build` passed with 37/37 evidence prebuild tests. `env -u NO_COLOR CI=1 npm run test:e2e -- --grep 'academic scenario'` passed 1/1 in Chromium after replacing a JSON module import that prevented test discovery with a file read. The test checks all three exact quote strings, attribution, the hidden decoration, the border and 320 px reflow, plus axe, keyboard operation, and the unchanged platform and example ID sent to the real endpoint. Manifest comparison confirmed five changed files only and no fixture changes.
+
+### Audited checkpoint and E05-E1 disposition
+
+The owner supplied the independent differential **PASS** and closure of AUD-E05-01 and AUD-E05-02. Local commit `31eb55946db51f75e955ff0b1704a0b807c2b2e7` preserves the verified 153-file candidate and 23-file delta. D20 confirms that D19 is supplementary and B03/QA01–QA03 remain mandatory. See [E05-E1 findings and proposed experiment](E05_E1_FEASIBILITY_REPORT.md) for the outstanding real-link requirement. Owner manual acceptance and canonical G05 remain open.
+
+### D22 acceptance clarification
+
+The owner now accepts reliable local end-to-end verification for selected authorized original TikTok and Instagram Reels videos. The tooling policy permits bounded evaluation of official APIs and unofficial acquisition tools under applicable access and content permissions. This clarification changes the eligible methods and coverage, while historical verdicts and recorded test outcomes retain their original scope. Live acquisition remains unverified and B03/QA01–QA03 remain outstanding.
+
+### Consolidated owner acceptance checkpoint — 2026-12-11
+
+The owner reported integrated acceptance on the unchanged candidate `31eb559` plus the uncommitted working tree. Results are owner-reported and were not re-executed here. WhatsApp text through Groq: W1 PASS (2 claims, 0% unsupported, 100% coverage), W2 PASS (2 claims, 100% unsupported, 100% coverage), W3 PASS WITH OBSERVATIONS (2 claims, N/A, 0% coverage; the second claim showed the no-applicable-evidence explanation instead of the expected `insufficient_context`). Instagram: R1 (3 claims), R2 (0 claims) and R3 (5 claims) reached the result interface. Eight claims were extracted and none received an assessed classification, which is a limitation of this sample and not an accuracy estimate. An oversized Reel was rejected with edit recovery and a temporary quota rejection returned 503 `provider_rate_limited`. The privacy-notice inconsistency is recorded as an unresolved observation. Details, observations OBS-E05-01 to OBS-E05-03, remaining blockers and unauthorized proposed work are in [PROJECT_STATUS.md](PROJECT_STATUS.md#e05-consolidated-owner-acceptance-checkpoint--2026-12-11). No clinical validation is claimed. B02, B03, QA01–QA03, TikTok and canonical G05 remain open.
+
+### Final S2 product integration — 2026-12-12
+
+E05 implementer verification on `feat/05-quality-assurance` at `31eb55946db51f75e955ff0b1704a0b807c2b2e7`, approved main `d8ca9026e91f29a572590e642819180a089d601c`, with the integrated working tree uncommitted. Node 26.13.0 and npm 11.20.0. The selected S2 candidate was tested through mocked WhatsApp and Instagram routes. Owner-reported historical outcomes retain their original scope. No integrated live provider or platform request, media acquisition, dependency installation or deployment occurred.
+
+| Check | Command and actual result |
+|---|---|
+| Lint | `npm run lint` passed, exit 0. |
+| Typecheck | `npm run typecheck` passed, exit 0. |
+| Targeted tests | `env -u GROQ_API_KEY -u GEMINI_API_KEY -u LIVE_VERIFICATION_PROVIDER unshare -Urn npm test -- tests/integration/live-media.test.ts tests/unit/academic-safeguards.test.ts tests/unit/evidence.test.ts tests/unit/verification-view.test.tsx tests/unit/ux-refinement.test.tsx --reporter=dot` passed, exit 0, 205/205 across five files. One first-pass test expected older disclosure wording. Its assertion was updated to the current professional-review disclosure. |
+| Full offline suite | `env -u GROQ_API_KEY -u GEMINI_API_KEY -u LIVE_VERIFICATION_PROVIDER unshare -Urn npm test -- --reporter=dot` passed with subprocess permission, exit 0, 704/704 across 33 files. The initial restricted attempt had 32 failures in two pre-existing synthetic acquisition and transcription subprocess suites, with empty reports, timeouts and an FFmpeg permission error. |
+| Default production build | `npm run build` with demo mode, disabled telemetry and cached-font mock resources failed, exit 1, due to Turbopack worker socket binding. The isolated retry with loopback reproduced the binding restriction. |
+| Production build and Chromium | `unshare -Urn bash -c 'ip link set lo up && export ANALYSIS_MODE=demo GROQ_API_KEY= GEMINI_API_KEY= NEXT_TELEMETRY_DISABLED=1 NEXT_FONT_GOOGLE_MOCKED_RESPONSES=/tmp/verificamente-final-s2-fonts/responses.cjs && npm run build -- --webpack && env -u NO_COLOR CI=1 npm run test:e2e -- --workers=2'` passed, exit 0. Evidence prebuild passed 40/40 and Chromium passed 31/31. The temporary font responses reused the previously downloaded Fraunces and Geist assets. No checked-in build settings changed. |
+| Integrity and privacy | `git diff --check`, `git diff --cached --quiet` and byte comparisons of the S2 catalog and capability JSON against the handoff passed, exit 0. Historical catalog and fixtures match HEAD. The production route trace includes both S2 artifacts. Chromium scanned delivered assets and rendered demo markup for private provider, catalog, prompt and capability markers. |
+
+Targeted evidence covers the selected wire prompt and schema, 24 draft criteria, tamper refusal before verification dispatch, UTF-16 quotation validation, repeat rejection, final safeguards and scoring, and the exact 7,999, 8,000 and 8,001 serialized request budget boundary. The existing provider privacy copy, transcript disclosure and single-attempt protections remain in effect. Browser coverage includes demo isolation, result and error states, mobile reflow and automated accessibility probes.
+
+**Canonical G05 remains BLOCKED.** Focused independent review is requested through the owner under the Audit Standard. No new independent verdict is recorded. Pending owner evidence includes Firefox and Edge, 200% zoom, keyboard, screen reader and visual comparison for the changed states. B03/QA01–QA03 reviewed fixtures, D20/D22 TikTok original-link capability and missing integrated S2 live evidence require resolution or explicit disposition. B02 remains pending for clinical validation or broader deployment under D17. No experimental comparisons were reopened.
+
+### E05 final stabilization — 2026-12-12
+
+Implementer verification of H-01 and M-01–M-03 on `feat/05-quality-assurance` at `31eb55946db51f75e955ff0b1704a0b807c2b2e7`, approved main `d8ca9026e91f29a572590e642819180a089d601c`. Initial and final Git status: 44 modified tracked files, 69 untracked files, no staged changes. No live verification, acquisition, deployment or new research occurred.
+
+| Check | Actual result |
+|---|---|
+| Lint and strict typecheck | `npm run lint && npm run typecheck` passed, exit 0. The initial typecheck and build found a widened string literal in a new test. Its type was corrected before the passing reruns. |
+| Targeted offline unit and integration | `env -u GROQ_API_KEY -u GEMINI_API_KEY -u LIVE_VERIFICATION_PROVIDER unshare -Urn npm test -- tests/unit/academic-safeguards.test.ts tests/unit/groq-quota.test.ts tests/unit/groq-analysis.test.ts tests/unit/gemini-analysis.test.ts tests/unit/ux-refinement.test.tsx tests/integration/live-media.test.ts tests/unit/privacy-notice.test.tsx tests/unit/public-result.test.ts tests/integration/academic-web.test.ts tests/integration/analyze-api.test.ts --reporter=dot` passed, exit 0, 308/308 across ten files. |
+| Offline production build and focused Chromium | `unshare -Urn bash -c 'ip link set lo up && export ANALYSIS_MODE=demo GROQ_API_KEY= GEMINI_API_KEY= NEXT_TELEMETRY_DISABLED=1 NEXT_FONT_GOOGLE_MOCKED_RESPONSES=/tmp/verificamente-final-s2-fonts/responses.cjs && npm run build -- --webpack && env -u NO_COLOR CI=1 npm run test:e2e -- --workers=2 --grep "production verification assets\|explains typed failures\|academic scenario previews"'` passed, exit 0. Evidence prebuild passed 40/40, and the asset isolation, error recovery and academic demo tests passed 3/3. The established cached-font Webpack procedure was used due to the previously reproduced Turbopack socket restriction. |
+| Integrity | `git diff --check` and `git diff --cached --quiet` passed, exit 0. Historical catalog and fixtures verified against HEAD. The S2 catalog and capabilities verified byte-for-byte against the selected handoff, and the existing exact wire prompt and schema hash checks passed. |
+
+H-01 coverage includes local-mode hints, provider-neutral recovery and the exact 7,999/8,000/8,001 boundary. M-01 cases verify filtering for unchanged statuses, abstention after the last applicable citation is removed, and the effect on public explanations, sources and scoring. M-02 cases include a prior text reservation, an upstream 429 hold, window recovery, and a preliminary pass followed by exact refusal after scratch cleanup. Mocked Gemini, opt-in text, enrolled Reels and hosted demo isolation remain covered. M-03 was checked against the implemented runtime and tests.
+
+The full unrelated regression suite and owner manual checks were not rerun in this stabilization pass. Claude Code completed the focused technical re-review, and the owner accepted the stabilization findings with the final copy and documentation corrections. G05 remains BLOCKED pending affected browser and assistive-technology checks and owner disposition of reviewed fixtures, TikTok original-link coverage and integrated live evidence. B02 professional review and the existing B05 constraints retain their recorded scope.
