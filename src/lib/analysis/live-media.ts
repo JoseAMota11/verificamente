@@ -99,22 +99,24 @@ function hasEvidencedCodecs(tracks: AcquiredMedia["tracks"]) {
   });
 }
 
-let running = false;
+// Keep native media work bounded without making text wait for a download or transcription.
+const liveLimits = { media: 1, text: 2 };
+const active = { media: 0, text: 0 };
 
-async function withLiveAnalysis<T>(run: () => Promise<T>): Promise<T> {
-  if (running) throw new LiveMediaError("RATE_LIMITED", undefined, "analysis_in_progress");
-  running = true;
+async function withLiveSlot<T>(kind: keyof typeof liveLimits, run: () => Promise<T>): Promise<T> {
+  if (active[kind] >= liveLimits[kind]) throw new LiveMediaError("RATE_LIMITED", undefined, "analysis_in_progress");
+  active[kind]++;
   try {
     return await run();
   } finally {
-    running = false;
+    active[kind]--;
   }
 }
 
 export function runLiveWhatsAppAnalysis(
   content: string, verify: VerifyAcademicContent, signal: AbortSignal,
 ): Promise<AnalysisResult> {
-  return withLiveAnalysis(() => stage("verification", async () => {
+  return withLiveSlot("text", () => stage("verification", async () => {
     signal.throwIfAborted();
     const result = await verify({ content, inputOrigin: "text", signal });
     signal.throwIfAborted();
@@ -161,7 +163,7 @@ export async function runLiveMediaAnalysis(
   canonicalUrl: string, config: LiveMediaConfig, verifier: LiveAcademicVerifier | undefined, signal: AbortSignal,
   verificationReady: () => boolean = () => true,
 ): Promise<AnalysisResult> {
-  return withLiveAnalysis(async () => {
+  return withLiveSlot("media", async () => {
     // Both providers are validated before any platform request: a missing credential must not cost an acquisition.
     const { provider, request: transcribe, verifyContent } = await stage("provider_selection", async () => {
       signal.throwIfAborted();

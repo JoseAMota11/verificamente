@@ -57,8 +57,8 @@ export const failureGuidance: Record<FailureReason, FailureGuidance> = {
   },
   analysis_in_progress: {
     category: "temporarily_unavailable",
-    message: "Ya hay un análisis en curso y solo se procesa uno a la vez.",
-    next: "Espera a que termine y vuelve a intentarlo.",
+    message: "La capacidad para este tipo de análisis está ocupada.",
+    next: "Vuelve a intentarlo cuando termine un análisis en curso.",
   },
   access_denied: {
     category: "analysis_unavailable",

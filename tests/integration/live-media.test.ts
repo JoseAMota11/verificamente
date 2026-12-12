@@ -267,7 +267,7 @@ it("does not use the strict production policy and rejects a non-catalog criterio
   await expectError(await post(url()), 502, "ANALYSIS_FAILED", "verification_failed");
 });
 
-it("serves one live analysis at a time", async () => {
+it("bounds concurrent media work and accepts the next Reel as soon as the active request settles", async () => {
   let release: (value: typeof media) => void = () => {};
   acquire.mockImplementationOnce(() => new Promise((resolve) => { release = resolve; }));
   const first = post(url());
@@ -715,6 +715,25 @@ it("checks shared quota before Reel acquisition and can reserve the complete req
   expect(existsSync(acquire.mock.calls[0][2])).toBe(false);
 });
 
+it("applies the shared quota when a concurrent text request could otherwise use a free slot", async () => {
+  useGroq();
+  const real = createAnalyzeHandler({ resolveLiveMedia: () => ({ ...config, allowWhatsAppText: true }) });
+  const release = Promise.withResolvers<Response>();
+  outbound.mockImplementationOnce(() => release.promise).mockResolvedValueOnce(groqResult());
+  const first = post(whatsApp, real);
+  try {
+    await vi.waitFor(() => expect(outbound).toHaveBeenCalledOnce());
+    await expectError(await post(whatsApp, real), 503, "SERVICE_UNAVAILABLE", "provider_rate_limited");
+    expect(outbound).toHaveBeenCalledOnce();
+  } finally {
+    release.resolve(groqResult());
+    expect((await first).status).toBe(200);
+  }
+  groqTestTime += 60_000;
+  expect((await post(whatsApp, real)).status).toBe(200);
+  expect(outbound).toHaveBeenCalledTimes(2);
+});
+
 it("checks exact quota again after transcription when the preliminary minimum fits", async () => {
   useGroq();
   const real = createAnalyzeHandler({ resolveLiveMedia: () => ({ ...config, allowWhatsAppText: true }) });
@@ -885,7 +904,7 @@ it.each([[1499, 7999], [1506, 8000], [1507, 8001]])("applies the exact S2 reques
   }
 });
 
-it.each(["text", "media"])("shares single flight with %s first", async (first) => {
+it.each(["text", "media"])("admits the other analysis type while %s is still running", async (first) => {
   const handler = localText();
   const started = Promise.withResolvers<void>();
   const release = Promise.withResolvers<void>();
@@ -897,7 +916,7 @@ it.each(["text", "media"])("shares single flight with %s first", async (first) =
   const request = post(first === "text" ? whatsApp : url(), handler);
   await started.promise;
   try {
-    await expectError(await post(first === "text" ? url() : whatsApp, handler), 429, "RATE_LIMITED", "analysis_in_progress");
+    expect((await post(first === "text" ? url() : whatsApp, handler)).status).toBe(200);
   } finally {
     release.resolve();
     expect((await request).status).toBe(200);
@@ -905,27 +924,64 @@ it.each(["text", "media"])("shares single flight with %s first", async (first) =
   expect((await post(whatsApp, handler)).status).toBe(200);
 });
 
+it("bounds active text verification and reuses freed slots with no cooldown", async () => {
+  const handler = localText();
+  const release = Promise.withResolvers<void>();
+  const secondRelease = Promise.withResolvers<void>();
+  analysis.mockImplementationOnce(async () => {
+    await release.promise;
+    return { untrustedOutput: { limitExceeded: false, claims: [] } };
+  }).mockImplementationOnce(async () => {
+    await secondRelease.promise;
+    return { untrustedOutput: { limitExceeded: false, claims: [] } };
+  });
+  const first = post(whatsApp, handler);
+  const second = post(whatsApp, handler);
+  try {
+    await vi.waitFor(() => expect(analysis).toHaveBeenCalledTimes(2));
+    await expectError(await post(whatsApp, handler), 429, "RATE_LIMITED", "analysis_in_progress");
+    expect(analysis).toHaveBeenCalledTimes(2);
+    release.resolve();
+    expect((await first).status).toBe(200);
+    expect((await post(whatsApp, handler)).status).toBe(200);
+    expect(analysis).toHaveBeenCalledTimes(3);
+  } finally {
+    release.resolve();
+    secondRelease.resolve();
+    await Promise.all([first, second]);
+  }
+});
+
 it.each([
   ["ANALYSIS_TIMEOUT", "ANALYSIS_TIMEOUT", 504, "verification_timeout"],
   ["PROVIDER_ERROR", "ANALYSIS_FAILED", 502, "verification_failed"],
-] as const)("releases text single flight after %s and returns a sanitized category", async (code, publicCode, http, reason) => {
+] as const)("returns a sanitized category after %s and admits the next text request", async (code, publicCode, http, reason) => {
   const handler = localText();
   analysis.mockRejectedValueOnce(new ProviderError(code));
   await expectError(await post(whatsApp, handler), http, publicCode, reason);
-  expect((await post(url(), handler)).status).toBe(200);
+  expect((await post(whatsApp, handler)).status).toBe(200);
 });
 
-it("releases text single flight when the caller aborts provider work", async () => {
+it("releases text capacity when a caller aborts provider work", async () => {
   const handler = localText();
   const stop = new AbortController();
-  const started = Promise.withResolvers<void>();
+  const release = Promise.withResolvers<void>();
   analysis.mockImplementationOnce(({ signal }) => new Promise((_resolve, reject) => {
     signal?.addEventListener("abort", () => reject(new ProviderError("ANALYSIS_CANCELLED")), { once: true });
-    started.resolve();
-  }));
+  })).mockImplementationOnce(async () => {
+    await release.promise;
+    return { untrustedOutput: { limitExceeded: false, claims: [] } };
+  });
   const running = post(whatsApp, handler, { signal: stop.signal });
-  await started.promise;
-  stop.abort();
-  await expectError(await running, 504, "ANALYSIS_TIMEOUT");
-  expect((await post(url(), handler)).status).toBe(200);
+  const other = post(whatsApp, handler);
+  try {
+    await vi.waitFor(() => expect(analysis).toHaveBeenCalledTimes(2));
+    stop.abort();
+    await expectError(await running, 504, "ANALYSIS_TIMEOUT");
+    expect((await post(whatsApp, handler)).status).toBe(200);
+  } finally {
+    stop.abort();
+    release.resolve();
+    await Promise.all([running, other]);
+  }
 });
