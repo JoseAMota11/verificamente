@@ -5,9 +5,9 @@ Planning baseline: 2026-12-08.
 ## Current state
 
 - Product planning direction: owner agreed to the technical proposal and emphasized original art direction.
-- Workspace: local WSL checkout with uncommitted E05 product integration.
+- Workspace: local Linux checkout on `feat/05-quality-assurance` with E05 V1 readiness changes based on `e9dcfd8`.
 - Repository: public `JoseAMota11/verificamente`, verified against GitHub's repository API. The local fetch and push remote is `https://github.com/JoseAMota11/verificamente.git`.
-- Current work: **E05 final stabilization of the integrated S2 product** on `feat/05-quality-assurance` from approved main `d8ca902`. The audited E05 checkpoint remains at `31eb559`. The working tree routes authorized local Groq text and Instagram transcript verification through S2. It includes input guidance, consistent citation filtering and a preliminary quota check for Reels. Public scenarios retain revision 1. Research is closed and canonical G05 remains open.
+- Current work: **E05 Vercel Preview preparation**. The preview is credential-free. Amplify Gen 3 remains a deployment alternative with a locally verified Node 24 artifact. Local text and Reel analysis use separate capacity limits and share provider quotas. S2, both catalog bindings and public scenarios retain their existing contracts. Broader URL processing and canonical G05 are blocked.
 - E00 merged to `main` through pull request #1 as merge commit `304b57d344634ec5436c74034fe85013aa695bd5`. The tip of the merged branch was `9364e0d`.
 - E01 baseline: `main` and `origin/main` at `304b57d`, verified with a clean working tree before branching.
 - E03-A baseline: clean `main`, `HEAD`, local `origin/main` and GitHub `refs/heads/main` at `f5b17e3c1d4e3e5c568cfb672d7a2a6580c06aa9` before branching to `feat/03-verification`.
@@ -1732,3 +1732,15 @@ The owner authorized four local commits on `feat/05-quality-assurance` above the
 - The absolute links in this handoff were reviewed. All 24 historical local links resolve on the owner machine and remain references to preserved workspaces. The evidence they point to stays in those workspaces.
 
 G05 remains BLOCKED on the recorded acceptance criteria. Request independent review of the recovered sequence under AUDIT_STANDARD.md. This recovery involved no external provider call, media acquisition from a platform, push, merge or deployment.
+
+### V1 scheduling and Amplify demo readiness — 2026-12-12
+
+The owner authorized this E05 work on `feat/05-quality-assurance` at `e9dcfd891e10f8daba2d2a1e91d890f70835e256` and confirmed the existing untracked capability audit must stay in place. The global live lock was replaced by independent process-local admission for one media request and two text requests. Slots reopen on settlement. The baseline production application had no fixed pacing delay. The existing per-request limits, provider capacity controls and S2 contracts still apply.
+
+The AWS Amplify Gen 3 artifact builds and runs locally on Node 24 in credential-free demo mode, including under conflicting runtime settings. The [deployment instructions](README.md#aws-amplify-gen-3-deployment) distinguish the demo, local live capabilities, and hosting limits. Hosting preparation occurred within E05. AWS preview, release and E06 remain pending.
+
+General public URL processing is blocked under D22/D24 and the security requirements for widened acquisition. Keep the selected local Reel boundary until a permitted access method, processing rights and downstream egress enforcement are established and independently tested. The current media request budget also exceeds the Amplify invocation limit. The owner must disposition broader URL scope and the required original TikTok flow or authorize a separately scoped acquisition qualification. G05 remains BLOCKED on the existing release evidence. The independent reviewer issued PASS WITH OBSERVATIONS for the scheduling, artifact and scientific preservation subset. Tests, build results and remaining manual work are recorded in the [QA report](QA_REPORT.md#e05-v1-scheduling-and-amplify-readiness--2026-12-12).
+
+### Vercel Preview preparation — 2026-12-12
+
+The owner reported AGY's independent verdict of **APPROVED WITH CONDITIONS** for a credential-free Vercel Preview and authorized the E05 feature-branch commits and push. Preview uses prepared examples and demo-only configuration. Amplify remains a deployment alternative. G05 is **BLOCKED**. Hosted QA32 and the preview URL remain pending verification. See the [review record](QA_REPORT.md#vercel-preview-pre-deployment-review--2026-12-12) and [Preview instructions](README.md#vercel-preview).

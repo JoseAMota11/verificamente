@@ -181,3 +181,42 @@ Implementer verification of H-01 and M-01–M-03 on `feat/05-quality-assurance` 
 H-01 coverage includes local-mode hints, provider-neutral recovery and the exact 7,999/8,000/8,001 boundary. M-01 cases verify filtering for unchanged statuses, abstention after the last applicable citation is removed, and the effect on public explanations, sources and scoring. M-02 cases include a prior text reservation, an upstream 429 hold, window recovery, and a preliminary pass followed by exact refusal after scratch cleanup. Mocked Gemini, opt-in text, enrolled Reels and hosted demo isolation remain covered. M-03 was checked against the implemented runtime and tests.
 
 The full unrelated regression suite and owner manual checks were not rerun in this stabilization pass. Claude Code completed the focused technical re-review, and the owner accepted the stabilization findings with the final copy and documentation corrections. G05 remains BLOCKED pending affected browser and assistive-technology checks and owner disposition of reviewed fixtures, TikTok original-link coverage and integrated live evidence. B02 professional review and the existing B05 constraints retain their recorded scope.
+
+## E05 V1 scheduling and Amplify readiness — 2026-12-12
+
+Branch `feat/05-quality-assurance`, tested working-tree changes above baseline `e9dcfd891e10f8daba2d2a1e91d890f70835e256`. The expected untracked capability audit was preserved. Local development checks used Node 26.14.0 and Amplify packaging and artifact execution used Node 24.24.0, both with npm 11.21.3 on Linux.
+
+| Criterion | Result | Evidence |
+|---|---|---|
+| Consecutive and overlapping requests | PASS | Mocked HTTP tests exercise immediate reuse, separate media and text capacity, contention, cancellation, shared quota and recovery on a simulated clock. |
+| Canonical inputs and controlled denial | PASS for existing scope | Route tests validate canonical input syntax independently of acquisition, reject unsafe inputs and keep prepared scenarios isolated. The existing Python suite replays redirects, access denial and media boundaries offline. |
+| General acquisition without per-video enrollment | BLOCKED | A permitted access method, authorized asset scope and enforced redirect, DNS and connected-peer validation across the extractor are required. TikTok original-link integration and YouTube coverage remain unavailable. |
+| S2 and public result contracts | PASS offline | Runtime prompt/schema fingerprint, catalog revision bindings, exact content, citation filtering, class and score regressions, and allowlist checks passed. Protected source and data match HEAD. |
+| Amplify Gen 3 demo | PASS for local artifact | Packaged Next.js SSR/API and 59,702,907 compute bytes. A local Node 24 launch served four pages, packaged CSS and three catalog revision 1 scenarios. Scenario JSON sizes were 1,223, 1,140 and 1,509 bytes. An enrolled synthetic link and unknown text returned unavailable despite conflicting runtime configuration. All tested API responses contained `Cache-Control: no-store`. |
+| Hosted QA32 and live processing | NOT RUN for AWS preview; BLOCKED for live operation | The 130-second media budget exceeds the documented 60-second invocation cap. Native toolchain, egress containment, platform rights, live provider reachability and cross-instance quota enforcement are unqualified. |
+| G05 | BLOCKED | Independent review passed the implemented subset with observations. QA01–QA03, integrated authorized live S2 and owner manual evidence remain open. |
+
+All final commands below exited 0. The first isolated standard build exited 1 because the temporary workspace linked `node_modules` outside Turbopack's workspace root. Copying the installed dependencies into that workspace resolved the fixture setup problem. The final standard build used the default Turbopack configuration.
+
+```bash
+fnm exec --using 26.14.0 npm run lint
+fnm exec --using 26.14.0 npm run typecheck
+fnm exec --using 26.14.0 npm test -- tests/integration/live-media.test.ts tests/integration/academic-web.test.ts tests/integration/analyze-api.test.ts tests/unit/groq-quota.test.ts tests/unit/groq-analysis.test.ts tests/unit/evidence.test.ts tests/unit/academic-safeguards.test.ts tests/unit/public-result.test.ts tests/unit/validate.test.ts tests/unit/instagram-url.test.ts tests/unit/local-authorization.test.ts tests/unit/privacy-notice.test.tsx tests/unit/ux-refinement.test.tsx
+fnm exec --using 26.14.0 npm run test:acquisition
+fnm exec --using 26.14.0 npm audit --json
+fnm exec --using 26.14.0 npm run build
+fnm exec --using 26.14.0 npm run test:e2e -- --workers=2 -g 'production verification assets|valid but unknown link|production demo sends content|academic scenario previews|cancels one active request|recoverable server failure'
+fnm exec --using 24.24.0 npm ci --no-audit --no-fund
+fnm exec --using 24.24.0 npm run build:amplify
+fnm exec --using 24.24.0 node preview-smoke.mjs
+git diff --check
+git diff --cached --exit-code
+```
+
+Focused Vitest passed 392/392 in 13 files. The Python acquisition command passed both offline suites. The registry audit reported zero advisories. Each production build passed 40/40 prebuild evidence tests. The targeted Chromium run passed 6/6 against the standard production build. The adapter validated its manifest and bundle. A temporary local harness launched the packaged server on loopback with conflicting synthetic live settings and blocked outbound fetches. The artifact's static files contained no configured provider endpoints or key markers. No live provider requests or real platform acquisition were made.
+
+The independent reviewer reran 168/168 tests across four files and separately ran the packaged server with conflicting runtime settings. Six overlapping historical responses matched independent score and coverage calculations. The reviewer reported a test-strength observation about proving cancelled-slot reclamation with another slot occupied. The final focused run covers that regression and adds quota contention when a second text slot is available. Firefox, Edge, 200% zoom, manual visual comparison, keyboard and assistive-technology acceptance, AWS preview and real-link acceptance await the owner or the applicable gate.
+
+## Vercel Preview pre-deployment review — 2026-12-12
+
+The owner reported AGY's independent verdict of **APPROVED WITH CONDITIONS** for a credential-free Vercel Preview. The [Preview instructions](README.md#vercel-preview) describe demo-only setup and the hosted smoke checks. The preparation uses the existing E05 QA evidence above. The Vercel deployment URL and hosted QA32 results are pending verification. G05 remains **BLOCKED**.
