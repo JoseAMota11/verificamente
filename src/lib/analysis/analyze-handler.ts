@@ -138,12 +138,13 @@ export function createAnalyzeHandler({
       if (demo.ok) return succeed(demo.result);
       if (demo.error.code !== "CONTENT_UNAVAILABLE") return fail(demo.error.code);
 
-      const mode = process.env.ANALYSIS_MODE ?? "demo";
+      const demoOnly = process.env.VERIFICAMENTE_DEMO_ONLY === "1";
+      const mode = demoOnly ? "demo" : process.env.ANALYSIS_MODE ?? "demo";
       const live = input.request.inputType === "url" && input.request.platform === "instagram"
         ? canonicalInstagramReel(input.request.content) : null;
       const academicText = input.request.inputType === "text" && input.request.platform === "whatsapp"
         && mode === "ai" && !process.env.VERCEL ? input.request : undefined;
-      const liveConfig = academicText || (input.request.inputType === "url" && (live || mode === "ai"))
+      const liveConfig = !demoOnly && (academicText || (input.request.inputType === "url" && (live || mode === "ai")))
         ? resolveLiveMedia() : undefined;
       if (academicText && liveConfig?.allowWhatsAppText === true) {
         const verifier = resolveAcademicAnalysis();

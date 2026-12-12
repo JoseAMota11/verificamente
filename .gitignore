@@ -18,6 +18,7 @@ npm-debug.log*
 *.p12
 *.pfx
 /.vercel/
+/.amplify/
 
 .DS_Store
 

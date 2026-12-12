@@ -29,7 +29,7 @@ const enrollmentSchema = z.strictObject({
  * cannot create it. Any anomaly disables live media.
  */
 export function loadLocalLiveMedia(file = resolve(process.cwd(), "local/live-media.json")): LiveMediaConfig | undefined {
-  if (process.env.VERCEL) return undefined;
+  if (process.env.VERIFICAMENTE_DEMO_ONLY === "1" || process.env.VERCEL) return undefined;
   // An absent file is the normal disabled state and is silent. A present but refused file is logged once per request.
   const reject = (reason: EnrollmentRejection): undefined => {
     console.warn(`[live-media] ${JSON.stringify({ event: "enrollment_rejected", reason })}`);

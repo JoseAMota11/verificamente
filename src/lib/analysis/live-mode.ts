@@ -30,8 +30,9 @@ const SERVICES = {
 export function describeLiveAnalysis(
   load = loadLocalLiveMedia, installed: () => boolean = whisperInstalled,
 ): LiveAnalysis {
+  if (process.env.VERIFICAMENTE_DEMO_ONLY === "1" || process.env.VERCEL) return null;
   const verification = resolveVerificationProvider();
-  if (process.env.VERCEL || !verification) return null;
+  if (!verification) return null;
   const config = load();
   if (!config) return null;
   const provider = config.transcriptionProvider ?? selectTranscriptionProvider();

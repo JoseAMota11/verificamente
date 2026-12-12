@@ -693,6 +693,46 @@ it("keeps the public route demo-only with Groq configured and enrollment disable
   expect(outbound).not.toHaveBeenCalled();
 });
 
+it("keeps the hosted artifact in demo mode even with valid local authorization and conflicting runtime settings", async () => {
+  useGroq();
+  vi.stubEnv("VERIFICAMENTE_DEMO_ONLY", "1");
+  mkdirSync(join(emptyCwd, "local"));
+  writeFileSync(join(emptyCwd, "local/live-media.json"), JSON.stringify({
+    version: 1, ownerAuthorizedLocalDemonstration: true, allowWhatsAppText: true,
+    enrolled: [{ platform: "instagram", url: reel }],
+  }), { mode: 0o600 });
+  const scenario = academic.examples[0];
+  const response = await post({ platform: scenario.platform, inputType: "example", exampleId: scenario.id }, POST);
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(await response.json()).toMatchObject({ mode: "demo", catalogRevision: "academic-1" });
+  await expectError(await post(url(), POST), 422, "CONTENT_UNAVAILABLE", "link_not_prepared");
+  await expectError(await post(whatsApp, POST), 422, "CONTENT_UNAVAILABLE", "text_not_prepared");
+  expect(outbound).not.toHaveBeenCalled();
+});
+
+it.each([
+  ["instagram", "https://www.instagram.com/p/ExampleVideoID/"],
+  ["tiktok", "https://www.tiktok.com/@example/video/123456789"],
+] as const)("accepts a canonical %s URL as input without resolving it on the public demo", async (platform, content) => {
+  vi.stubEnv("VERIFICAMENTE_DEMO_ONLY", "1");
+  await expectError(await post(url(content, platform), POST), 422, "CONTENT_UNAVAILABLE", "link_not_prepared");
+  expect(outbound).not.toHaveBeenCalled();
+});
+
+it.each([
+  ["instagram", "https://www.instagram.com/accounts/login/"],
+  ["instagram", "https://www.instagram.com@127.0.0.1/reel/ExampleVideoID"],
+  ["instagram", "https://169.254.169.254/reel/ExampleVideoID"],
+  ["tiktok", "https://vm.tiktok.com/ExampleVideoID/"],
+  ["youtube", "https://www.youtube.com/watch?v=ExampleVideoID"],
+] as const)("rejects unsupported or unsafe %s URL input before consulting live configuration", async (platform, content) => {
+  const resolveLiveMedia = vi.fn(() => config);
+  expect((await post(url(content, platform), createAnalyzeHandler({ resolveLiveMedia }))).status).toBe(400);
+  expect(resolveLiveMedia).not.toHaveBeenCalled();
+  expect(outbound).not.toHaveBeenCalled();
+});
+
 const whatsApp = { platform: "whatsapp", inputType: "text", content: sentence };
 const localText = () => createAnalyzeHandler({
   requestAnalysis: analysis, resolveLiveMedia: () => ({ ...config, allowWhatsAppText: true }),
