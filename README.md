@@ -44,7 +44,7 @@ For design review, the development server alone accepts `/verificar?estado=<stat
 
 ## Controlled local audiovisual demonstration
 
-The default and published mode uses prepared examples. On Linux/WSL the controlled path requires exact Instagram Reels enrolled by the owner in the git-ignored `local/live-media.json`, `ANALYSIS_MODE=ai`, and both selected providers configured. Vercel disables local enrollment. Stage the pinned acquisition asset with `tools/media-acquisition/fetch-ytdlp.sh` and install Faster-Whisper `small` (INT8, CPU) per `tools/transcription/requirements.txt` and `tools/transcription/fetch_model.py`. The [technical specification](TECHNICAL_SPEC.md#controlled-local-audiovisual-demonstration) defines permissions, the enrollment format and media limits. The Python offline suites are `npm run test:acquisition` and `npm run test:transcription`.
+The default and published mode uses prepared examples. On Linux/WSL the controlled path requires exact Instagram Reels enrolled by the owner in the git-ignored `local/live-media.json`, `ANALYSIS_MODE=ai`, and both selected providers configured. Vercel ignores local enrollment and uses the [hosted configuration](#vercel-services). Stage the pinned acquisition asset with `tools/media-acquisition/fetch-ytdlp.sh` and install Faster-Whisper `small` (INT8, CPU) per `tools/transcription/requirements.txt` and `tools/transcription/fetch_model.py`. The [technical specification](TECHNICAL_SPEC.md#controlled-local-audiovisual-demonstration) defines permissions, the enrollment format and media limits. The Python offline suites are `npm run test:acquisition` and `npm run test:transcription`.
 
 `LIVE_TRANSCRIPTION_PROVIDER` defaults to `whisper` and accepts `gemini` for the alternative. `LIVE_VERIFICATION_PROVIDER` defaults to `gemini` when absent and accepts `groq`; an explicit empty or invalid verifier disables verification. Use the applicable server-only key for each provider. Gemini transcription requires `GEMINI_API_KEY` even with Groq verification. With Whisper, media remains local and the verifier receives normalized text and scientific criteria. With Gemini transcription, Google receives the video and the selected verifier receives the normalized text and criteria.
 
@@ -88,11 +88,33 @@ Keep the file private (`chmod 600 local/live-media.json`). Omit the flag or set 
 
 Use owner-authorized local media and prepare a transcript manually or with externally installed offline transcription tools. The local validation command checks the media file before preparation. Follow the [offline preparation and review workflow](TECHNICAL_SPEC.md#offline-transcript-preparation).
 
-## Vercel Preview
+## Vercel Services
 
-1. In the Git-connected Vercel project, keep `main` as the Production Branch and use `feat/05-quality-assurance` for Preview. Select the Next.js preset, repository root, and Node.js 24.x. Use `npm ci` for installation and `VERIFICAMENTE_DEMO_ONLY=1 npm run build` for the Preview build. [Git deployments](https://vercel.com/docs/git) · [Build settings](https://vercel.com/docs/builds/configure-a-build) · [Node.js versions](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions)
-2. Set `ANALYSIS_MODE=demo` for Preview. Check the Preview environment for inherited settings and keep it free of provider credentials and live configuration. [Preview environment variables](https://vercel.com/docs/environment-variables)
-3. On the commit-specific Preview URL, verify the four pages and all three prepared examples with catalog revision 1. Confirm that unknown canonical links and pasted text return unavailable and that API responses have `Cache-Control: no-store`. Record the URL and results for QA32. G05 remains blocked.
+[`vercel.json`](vercel.json) defines two services in one deployment. `app` is the public Next.js application. `transcription` is an internal container built from [`tools/Dockerfile`](tools/Dockerfile), with no public route, that runs the pinned acquisition tool and Faster-Whisper `small`. The application reaches it through a service binding that sets `TRANSCRIPTION_SERVICE_URL`; do not set that variable yourself. A container is required because the model and native libraries exceed the Python runtime's standard bundle limit and that runtime has no FFprobe. [Services](https://vercel.com/docs/services) and the [container runtime](https://vercel.com/docs/functions/runtimes/container) are Beta.
+
+Project settings: Framework Preset **Services**, repository root as Root Directory, Node.js 24.x, Fluid compute on, and Standard Deployment Protection. Leave build and install commands to each service.
+
+**Credential-free preview** (default). Set `ANALYSIS_MODE=demo` and `VERIFICAMENTE_DEMO_ONLY=1`, with no provider credentials. Verify the four pages and all three prepared examples with catalog revision 1, unavailable results for unknown links and text, and `Cache-Control: no-store` (QA32).
+
+**Hosted live analysis** is off by default. Activation needs separate authorization under B05. The [approved D24/D31 amendment](PROJECT_STATUS.md#approved-d24d31-amendment-d32) defines who can authorize content. To enable it:
+
+1. Create one Upstash Redis database on the Free plan, without a payment method (adding one moves it to a paid plan). Keep eviction off. The plan lists [500K commands per month and 250 MB](https://upstash.com/pricing/redis), and [each command inside a script is billed](https://upstash.com/docs/redis/overall/billing). An analysis uses about 26 to 31 commands, and the daily token limit allows about 55 analyses, so normal use stays near 50K per month. A refused request uses up to about 15.
+2. Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (the read and write token). Use the same database for every environment that shares a Groq account.
+3. Set `TRANSCRIPTION_SERVICE_TOKEN` to a random value, for example from `openssl rand -hex 32`. Both services need it.
+4. Set `ANALYSIS_MODE=ai`, `LIVE_VERIFICATION_PROVIDER=groq`, `GROQ_API_KEY` (a Free tier account) and `HOSTED_LIVE_ANALYSIS=enabled`. Leave `VERIFICAMENTE_DEMO_ONLY` unset.
+5. Authorize content explicitly: list each Reel in `HOSTED_LIVE_INSTAGRAM_REELS`, and/or set `HOSTED_LIVE_WHATSAPP_TEXT=enabled`.
+6. Optional abuse protection: publish a Vercel Firewall rate limit rule whose condition is `@vercel/firewall` with ID `verificamente-live` (fixed window, action 429, for example 6 requests per 10 minutes) and set `HOSTED_FIREWALL_RATE_LIMIT=enabled`. For protected previews, also enable Protection Bypass for Automation and expose system environment variables. [Rate Limiting SDK](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting-sdk)
+
+A missing setting, an unreachable store or a missing enabled rule refuses the analysis. Without the Firewall rule, one caller can use up the shared daily limits or the store's monthly commands, which stops live analysis but costs nothing. Hosted platform access from Vercel's network has not been tried and may be refused; a refusal is final for that attempt.
+
+The shared quota scripts have a suite that runs against a disposable local Redis, which it flushes:
+
+```bash
+docker run --rm -d -p 127.0.0.1:6399:6379 redis:8-alpine
+TEST_REDIS_PORT=6399 npx vitest run shared-quota
+```
+
+To build the service image locally, run `docker build -t verificamente-transcription tools`. The build downloads dependencies, the pinned yt-dlp release and the pinned model, with checksum verification for the last two.
 
 ## AWS Amplify Gen 3 deployment
 

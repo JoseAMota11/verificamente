@@ -4,7 +4,9 @@ import type { AnalysisResult, FailureReason, TranscriptionProviderName } from ".
 import { ACQUISITION_DEADLINE_MS, createMediaAcquirer, type AcquiredMedia, type MediaAcquirer } from "../media/acquire";
 import { diagnose, type DiagnosticCounts, type DiagnosticStage } from "../media/diagnostics";
 import { LiveMediaError, MediaAcquisitionError, type MediaFailure } from "../media/errors";
+import type { RemoteTranscription } from "../media/remote-transcription";
 import { normalizeTranscript } from "../media/transcript";
+import { LIVE_CAPACITY, type CapacityKind, type ReleaseLease } from "../quota/shared-lease";
 import { ProviderError, verificationProviderReason } from "../providers/analysis-provider";
 import { requestGeminiTranscription } from "../providers/gemini-transcription";
 import type { MediaTranscript, RequestTranscription } from "../media/transcript-contract";
@@ -30,7 +32,19 @@ export type LiveMediaConfig = {
   /** Server wiring only. Defaults to the server environment selection, which defaults to local Whisper. */
   transcriptionProvider?: TranscriptionProviderName;
   transcribe?: RequestTranscription;
+  /** Hosted only: one call that acquires and transcribes in the internal service, replacing the local tools. */
+  remoteTranscribe?: RemoteTranscription;
+  hosted?: true;
+  /** Overrides the local end-to-end budget for media. */
+  budgetMs?: number;
+  /** Hosted only: a deployment-wide capacity slot, taken after authorization and held until the work settles. */
+  lease?: (kind: CapacityKind) => Promise<ReleaseLease>;
+  /** Optional abuse check, run for authorized work before any platform or provider request. */
+  admit?: (request: Request) => Promise<void>;
 };
+
+/** What a request must hold before it runs. */
+export type Admission = { lease?: LiveMediaConfig["lease"]; admit?: () => Promise<void> };
 
 export type LiveAcademicVerifier = {
   verify: VerifyAcademicContent;
@@ -100,11 +114,10 @@ function hasEvidencedCodecs(tracks: AcquiredMedia["tracks"]) {
 }
 
 // Keep native media work bounded without making text wait for a download or transcription.
-const liveLimits = { media: 1, text: 2 };
 const active = { media: 0, text: 0 };
 
-async function withLiveSlot<T>(kind: keyof typeof liveLimits, run: () => Promise<T>): Promise<T> {
-  if (active[kind] >= liveLimits[kind]) throw new LiveMediaError("RATE_LIMITED", undefined, "analysis_in_progress");
+async function withLiveSlot<T>(kind: CapacityKind, run: () => Promise<T>): Promise<T> {
+  if (active[kind] >= LIVE_CAPACITY[kind]) throw new LiveMediaError("RATE_LIMITED", undefined, "analysis_in_progress");
   active[kind]++;
   try {
     return await run();
@@ -114,16 +127,26 @@ async function withLiveSlot<T>(kind: keyof typeof liveLimits, run: () => Promise
 }
 
 export function runLiveWhatsAppAnalysis(
-  content: string, verify: VerifyAcademicContent, signal: AbortSignal,
+  content: string, verify: VerifyAcademicContent, signal: AbortSignal, { lease, admit }: Admission = {},
 ): Promise<AnalysisResult> {
-  return withLiveSlot("text", () => stage("verification", async () => {
+  return withLiveSlot("text", async () => {
     signal.throwIfAborted();
-    const result = await verify({ content, inputOrigin: "text", signal });
-    signal.throwIfAborted();
-    return result;
-  }, (result) => ({
-    validatedClaims: result?.summary.totalClaims, evaluatedClaims: result?.summary.evaluatedClaims,
-  })));
+    const release = await lease?.("text");
+    try {
+      signal.throwIfAborted();
+      await admit?.();
+      return await stage("verification", async () => {
+        signal.throwIfAborted();
+        const result = await verify({ content, inputOrigin: "text", signal });
+        signal.throwIfAborted();
+        return result;
+      }, (result) => ({
+        validatedClaims: result?.summary.totalClaims, evaluatedClaims: result?.summary.evaluatedClaims,
+      }));
+    } finally {
+      await release?.();
+    }
+  });
 }
 
 /** Run one stage and emit one sanitized diagnostic line with its outcome and duration. */
@@ -158,50 +181,70 @@ function resolveTranscriber(config: LiveMediaConfig): { provider: TranscriptionP
   return { provider, request: requestWhisperTranscription };
 }
 
+/** Acquisition and transcription with the tools on this machine. The media is removed before returning. */
+async function transcribeHere(
+  canonicalUrl: string, config: LiveMediaConfig,
+  { provider, request: transcribe }: { provider: TranscriptionProviderName; request: RequestTranscription },
+  transcriptCounts: (value?: MediaTranscript) => DiagnosticCounts, signal: AbortSignal,
+): Promise<MediaTranscript> {
+  const acquire = config.acquire ?? createMediaAcquirer();
+  const scratch = await mkdtemp("/tmp/verificamente-media-");
+  try {
+    const { tracks, path, durationSeconds } = await stage("acquisition", () => acquire(canonicalUrl, signal, scratch, provider),
+      undefined, provider);
+    signal.throwIfAborted();
+    await stage("codec_check", () => {
+      if (provider === "whisper" ? hasDecodableTracks(tracks) : hasEvidencedCodecs(tracks)) return;
+      throw new LiveMediaError("CONTENT_UNAVAILABLE", "codec_without_evidence",
+        tracks.some(({ type }) => type === "audio") ? "unsupported_format" : "missing_audio");
+    });
+    return await stage("transcription", () => transcribe({ path, durationSeconds, signal }), transcriptCounts, provider);
+  } finally {
+    await rm(scratch, { recursive: true, force: true });
+  }
+}
+
 /** Acquire, transcribe and verify one enrolled publication with one attempt per stage. */
 export async function runLiveMediaAnalysis(
   canonicalUrl: string, config: LiveMediaConfig, verifier: LiveAcademicVerifier | undefined, signal: AbortSignal,
-  verificationReady: () => boolean = () => true,
+  verificationReady: () => boolean = () => true, admit?: Admission["admit"],
 ): Promise<AnalysisResult> {
   return withLiveSlot("media", async () => {
-    // Both providers are validated before any platform request: a missing credential must not cost an acquisition.
-    const { provider, request: transcribe, verifyContent } = await stage("provider_selection", async () => {
-      signal.throwIfAborted();
-      if (!verifier || !verificationReady()) {
-        throw new LiveMediaError("SERVICE_UNAVAILABLE", "verification_not_configured", "live_not_configured");
-      }
-      const transcriber = resolveTranscriber(config);
-      await verifier.checkMediaQuota?.();
-      signal.throwIfAborted();
-      return { ...transcriber, verifyContent: verifier.verify };
-    });
-    const acquire = config.acquire ?? createMediaAcquirer();
-    const scratch = await mkdtemp("/tmp/verificamente-media-");
-    let transcript: MediaTranscript;
+    let release: ReleaseLease | undefined;
     try {
-      const { tracks, path, durationSeconds } = await stage("acquisition", () => acquire(canonicalUrl, signal, scratch, provider),
-        undefined, provider);
-      signal.throwIfAborted();
-      await stage("codec_check", () => {
-        if (provider === "whisper" ? hasDecodableTracks(tracks) : hasEvidencedCodecs(tracks)) return;
-        throw new LiveMediaError("CONTENT_UNAVAILABLE", "codec_without_evidence",
-          tracks.some(({ type }) => type === "audio") ? "unsupported_format" : "missing_audio");
+      // Readiness first: a missing setting must not cost shared capacity, quota or an acquisition.
+      // Then the shared slot, the quota precheck and the optional abuse check, in that order.
+      const { provider, request: transcribe, verifyContent } = await stage("provider_selection", async () => {
+        signal.throwIfAborted();
+        if (!verifier || !verificationReady()) {
+          throw new LiveMediaError("SERVICE_UNAVAILABLE", "verification_not_configured", "live_not_configured");
+        }
+        const transcriber = config.remoteTranscribe ? { provider: "whisper" as const, request: undefined } : resolveTranscriber(config);
+        release = await config.lease?.("media");
+        signal.throwIfAborted();
+        await verifier.checkMediaQuota?.();
+        signal.throwIfAborted();
+        await admit?.();
+        signal.throwIfAborted();
+        return { ...transcriber, verifyContent: verifier.verify };
       });
-      transcript = await stage("transcription", () => transcribe({ path, durationSeconds, signal }),
-        (value) => ({ originalSegments: value?.segments.length }), provider);
+      const transcriptCounts = (value?: MediaTranscript) => ({ originalSegments: value?.segments.length });
+      const transcript = transcribe
+        ? await transcribeHere(canonicalUrl, config, { provider, request: transcribe }, transcriptCounts, signal)
+        : await stage("remote_media", () => config.remoteTranscribe!(canonicalUrl, signal), transcriptCounts, provider);
+      signal.throwIfAborted();
+      const { content } = await stage("normalization", () => normalizeTranscript(transcript),
+        (value) => value ? { normalizedChars: value.content.length, sourceSegments: prepareSourceSegments(value.content).length } : {});
+      // The second request happens only when speech was transcribed in full.
+      const metrics: VerificationMetrics = {};
+      const result = await stage("verification", () => verifyContent({ content, inputOrigin: "transcript", signal, metrics }),
+        (result) => ({
+          proposedClaims: metrics.proposedClaims, validatedClaims: result?.summary.totalClaims,
+          evaluatedClaims: result?.summary.evaluatedClaims, insufficientClaims: result?.summary.insufficientEvidence,
+        }));
+      return { ...result, transcript: { content, provider } };
     } finally {
-      await rm(scratch, { recursive: true, force: true });
+      await release?.();
     }
-    signal.throwIfAborted();
-    const { content } = await stage("normalization", () => normalizeTranscript(transcript),
-      (value) => value ? { normalizedChars: value.content.length, sourceSegments: prepareSourceSegments(value.content).length } : {});
-    // The second request happens only when speech was transcribed in full.
-    const metrics: VerificationMetrics = {};
-    const result = await stage("verification", () => verifyContent({ content, inputOrigin: "transcript", signal, metrics }),
-      (result) => ({
-        proposedClaims: metrics.proposedClaims, validatedClaims: result?.summary.totalClaims,
-        evaluatedClaims: result?.summary.evaluatedClaims, insufficientClaims: result?.summary.insufficientEvidence,
-      }));
-    return { ...result, transcript: { content, provider } };
   });
 }

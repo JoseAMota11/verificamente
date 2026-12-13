@@ -18,11 +18,12 @@
     "test:e2e": "playwright test",
     "prebuild": "npm run test -- tests/unit/evidence.test.ts",
     "validate:example-media": "node scripts/validate-example-media.ts",
-    "test:acquisition": "cd tools/media-acquisition && env -i PATH=/usr/bin:/bin HOME=/tmp /usr/bin/python3 -IB test_acquire.py && env -i PATH=/usr/bin:/bin HOME=/tmp /usr/bin/python3 -IB verify_adapter.py > /dev/null",
-    "test:transcription": "env -i PATH=/usr/bin:/bin HOME=/tmp /usr/bin/python3 -IB tools/transcription/test_transcribe.py"
+    "test:acquisition": "cd tools/media-acquisition && env -i PATH=/usr/bin:/bin HOME=/tmp /usr/bin/python3 -IB test_acquire.py && env -i PATH=/usr/bin:/bin HOME=/tmp /usr/bin/python3 -IB test_egress.py && env -i PATH=/usr/bin:/bin HOME=/tmp /usr/bin/python3 -IB verify_adapter.py > /dev/null",
+    "test:transcription": "env -i PATH=/usr/bin:/bin HOME=/tmp /usr/bin/python3 -IB tools/transcription/test_transcribe.py && env -i PATH=/usr/bin:/bin HOME=/tmp /usr/bin/python3 -IB tools/transcription/test_service.py"
   },
   "dependencies": {
     "@google/genai": "3.8.0",
+    "@vercel/firewall": "1.2.6",
     "js-tiktoken": "1.0.21",
     "next": "16.5.1",
     "react": "19.3.1",

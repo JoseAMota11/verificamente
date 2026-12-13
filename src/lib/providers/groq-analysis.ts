@@ -1,24 +1,30 @@
 import "server-only";
 import { z } from "zod";
 import { ProviderError, providerFailure, type StructuredAnalysisInput } from "./analysis-provider.ts";
-import { createGroqQuota, GROQ_FREE_TPM } from "./groq-quota.ts";
+import { createGroqQuota, GROQ_FREE_TPM, type GroqQuota } from "./groq-quota.ts";
+import { sharedStore } from "../quota/redis-store.ts";
+import { createSharedGroqQuota } from "../quota/shared-groq-quota.ts";
+import { hostedLiveRequested } from "../analysis/hosted-gate.ts";
 
 const model = "openai/gpt-oss-120b";
 const endpoint = "https://api.groq.com/openai/v1/chat/completions";
 const deadlineMs = 30_000;
-const quota = createGroqQuota();
+const localQuota = createGroqQuota();
+/** One process owns the account locally. Hosted instances share the store and refuse work without it. */
+const activeQuota = (): GroqQuota => process.env.VERCEL ? createSharedGroqQuota(sharedStore()) : localQuota;
 
 function configuredKey(env: Record<string, string | undefined>) {
   const key = env.GROQ_API_KEY?.trim();
-  return env.ANALYSIS_MODE === "ai" && !env.VERCEL && key && /^[\x21-\x7e]+$/u.test(key) ? key : undefined;
+  return env.ANALYSIS_MODE === "ai" && (!env.VERCEL || hostedLiveRequested(env)) && key && /^[\x21-\x7e]+$/u.test(key)
+    ? key : undefined;
 }
 
 export function groqConfigured(env: Record<string, string | undefined> = process.env): boolean {
   return configuredKey(env) !== undefined;
 }
 
-export function checkGroqQuota(minimumTokens: number) {
-  if (!quota.canReserve(minimumTokens)) throw new ProviderError("SERVICE_UNAVAILABLE", "failed", { category: "local_quota" });
+export async function checkGroqQuota(minimumTokens: number) {
+  if (!await activeQuota().canReserve(minimumTokens)) throw new ProviderError("SERVICE_UNAVAILABLE", "failed", { category: "local_quota" });
 }
 
 /** Use the same strict wire subset tested experimentally. Full bounds remain enforced by Zod locally. */
@@ -100,15 +106,17 @@ export async function requestGroqAnalysis<Schema extends z.ZodObject>(
     if (reserved > GROQ_FREE_TPM) {
       throw new ProviderError("INPUT_TOO_LONG", "failed", { category: "verification_input_too_large" });
     }
-    // Reserve synchronously immediately before dispatch. Failed or ambiguous attempts keep their reservation.
-    const reservation = quota.reserve(reserved);
+    // Reserve atomically immediately before dispatch. Failed or ambiguous attempts keep their reservation.
+    const quota = activeQuota();
+    const reservation = await quota.reserve(reserved);
     if (!reservation) throw new ProviderError("SERVICE_UNAVAILABLE", "failed", { category: "local_quota" });
+    signal.throwIfAborted();
     const response = await fetch(endpoint, {
       method: "POST", redirect: "error", cache: "no-store", signal,
       headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
       body,
     });
-    quota.observe(reservation, response);
+    await quota.observe(reservation, response);
     if (response.status !== 200) {
       void response.body?.cancel().catch(() => {});
       if (response.status === 401 || response.status === 403) {

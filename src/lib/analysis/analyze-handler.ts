@@ -8,6 +8,7 @@ import { resolveVerificationProvider } from "../providers/verification-provider"
 import { validateAnalyzeRequest } from "../validation/analyze-request";
 import { resolveDemoAnalysis } from "./demo";
 import { failureGuidance } from "./failure-guidance";
+import { hostedLiveRequested } from "./hosted-gate";
 import { LIVE_MEDIA_BUDGET_MS, runLiveMediaAnalysis, runLiveWhatsAppAnalysis, type LiveAcademicVerifier, type LiveMediaConfig } from "./live-media";
 import { toPublicResult } from "./public-result";
 import { ClaimLimitError, verifyAcademicContent, verifyContent, type RequestAnalysis } from "./verify-content";
@@ -143,22 +144,25 @@ export function createAnalyzeHandler({
       const live = input.request.inputType === "url" && input.request.platform === "instagram"
         ? canonicalInstagramReel(input.request.content) : null;
       const academicText = input.request.inputType === "text" && input.request.platform === "whatsapp"
-        && mode === "ai" && !process.env.VERCEL ? input.request : undefined;
+        && mode === "ai" && (!process.env.VERCEL || hostedLiveRequested()) ? input.request : undefined;
       const liveConfig = !demoOnly && (academicText || (input.request.inputType === "url" && (live || mode === "ai")))
         ? resolveLiveMedia() : undefined;
       if (academicText && liveConfig?.allowWhatsAppText === true) {
         const verifier = resolveAcademicAnalysis();
         if (!verifier || !verificationReady()) return failBecause("SERVICE_UNAVAILABLE", "live_not_configured", textInput);
-        const result = await runLiveWhatsAppAnalysis(academicText.content, verifier.verify, signal);
+        const result = await runLiveWhatsAppAnalysis(academicText.content, verifier.verify, signal,
+          { lease: liveConfig.lease, admit: () => liveConfig.admit?.(request) ?? Promise.resolve() });
         signal.throwIfAborted();
         return succeed(result);
       }
       if (live && liveConfig?.enrolled.includes(live)) {
         if (mode !== "ai") return failBecause("SERVICE_UNAVAILABLE", "live_not_configured", textInput);
         // Audiovisual analysis has its own bounded budget, still cancelled by the client.
-        const remainingMs = Math.max(0, LIVE_MEDIA_BUDGET_MS - Math.ceil(performance.now() - started));
+        const budgetMs = liveConfig.budgetMs ?? LIVE_MEDIA_BUDGET_MS;
+        const remainingMs = Math.max(0, budgetMs - Math.ceil(performance.now() - started));
         signal = AbortSignal.any([request.signal, AbortSignal.timeout(remainingMs)]);
-        const result = await runLiveMediaAnalysis(live, liveConfig, resolveAcademicAnalysis(), signal, verificationReady);
+        const result = await runLiveMediaAnalysis(live, liveConfig, resolveAcademicAnalysis(), signal, verificationReady,
+          () => liveConfig.admit?.(request) ?? Promise.resolve());
         signal.throwIfAborted();
         return succeed(result);
       }

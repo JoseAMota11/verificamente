@@ -2,7 +2,7 @@ import "server-only";
 import { ProviderError } from "../providers/analysis-provider";
 import { LiveMediaError, MediaAcquisitionError } from "./errors";
 
-export type DiagnosticStage = "provider_selection" | "acquisition" | "codec_check" | "transcription" | "normalization" | "verification";
+export type DiagnosticStage = "provider_selection" | "acquisition" | "codec_check" | "transcription" | "remote_media" | "normalization" | "verification";
 
 const TOKEN = /^[A-Za-z0-9_]{1,40}$/;
 const SAFE_NAMES = new Set(["TypeError", "SyntaxError", "RangeError", "Error", "AbortError", "TimeoutError", "DOMException", "ZodError"]);

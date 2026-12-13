@@ -7,6 +7,7 @@ Planning baseline: 2026-12-08.
 - Product planning direction: owner agreed to the technical proposal and emphasized original art direction.
 - Workspace: local Linux checkout on `feat/05-quality-assurance` with E05 V1 readiness changes based on `e9dcfd8`.
 - Repository: public `JoseAMota11/verificamente`, verified against GitHub's repository API. The local fetch and push remote is `https://github.com/JoseAMota11/verificamente.git`.
+- Latest: **E05 Vercel Services implementation**, offline evidence approved for commit after AGY's targeted re-review (D32). Nothing is deployed or provisioned, hosted live analysis is off and G05 is **BLOCKED**.
 - Current work: **E05 Vercel Preview preparation**. The preview is credential-free. Amplify Gen 3 remains a deployment alternative with a locally verified Node 24 artifact. Local text and Reel analysis use separate capacity limits and share provider quotas. S2, both catalog bindings and public scenarios retain their existing contracts. Broader URL processing and canonical G05 are blocked.
 - E00 merged to `main` through pull request #1 as merge commit `304b57d344634ec5436c74034fe85013aa695bd5`. The tip of the merged branch was `9364e0d`.
 - E01 baseline: `main` and `origin/main` at `304b57d`, verified with a clean working tree before branching.
@@ -58,6 +59,8 @@ Planning baseline: 2026-12-08.
 | D28 | Accept the 20 MiB acquisition limit for the Faster-Whisper path and the 180-second media duration limit for the academic prototype. Retain the 5 MiB ceiling for the inactive alternative Gemini transcription path. No further acquisition-limit expansion is required. | Owner acceptance recorded in E05-E9 on 2026-12-11 for the E05-E8.3 limits. |
 | D29 | Add Groq as an optional bounded local academic verifier with whole-request token admission, conservative local quota checks and provider-aware preflight and disclosure. Gemini remains the default verifier and transcription selection stays independent. Accept the observed conservative biological-causality abstention for the bounded academic demonstration and preserve the original oracle. | Owner authorized E05-E10 offline implementation on 2026-12-11 after AGY's conditional review. Live execution, release and G05 closure require separate approval. |
 | D30 | Select S2 for local Groq verification of authorized WhatsApp text and enrolled Instagram transcripts. Use the corrected academic catalog revision 2, retain historical bindings and Gemini behavior, and preserve the experimental workspaces. | Owner decision 2026-12-12. Research is closed and the owner accepts the documented extraction and classification limitations. TikTok automatic processing is outside this assignment. No live verification, acquisition or G05 closure was authorized. |
+| D31 | Deploy the application, audiovisual processing and S2 verification together on Vercel Services, with Python as an internal service. Hosted live analysis is explicit, disabled by default and needs cross-instance quota enforcement. | Owner assignment 2026-12-12. Implemented with a container runtime for the Python service, pending independent review. Supersedes the Python service and Docker exclusions in the technical specification for this path. No deployment, live verification, acquisition or G05 closure was authorized. |
+| D32 | Approve the [D24/D31 amendment](#approved-d24d31-amendment-d32) for trusted hosted server-side authorization. Approve Upstash Redis Free exclusively for operational quota counters, reservations and opaque lease identifiers. Approve removal of the three-publication numerical cap while preserving individual publication authorization. | Owner decision 2026-12-12, after AGY's targeted re-review. Does not authorize provisioning, deployment, hosted live activation, live inference, media acquisition, paid resources, merge or G05 closure. |
 
 ## Open dependencies
 
@@ -1744,3 +1747,38 @@ General public URL processing is blocked under D22/D24 and the security requirem
 ### Vercel Preview preparation — 2026-12-12
 
 The owner reported AGY's independent verdict of **APPROVED WITH CONDITIONS** for a credential-free Vercel Preview and authorized the E05 feature-branch commits and push. Preview uses prepared examples and demo-only configuration. Amplify remains a deployment alternative. G05 is **BLOCKED**. Hosted QA32 and the preview URL remain pending verification. See the [review record](QA_REPORT.md#vercel-preview-pre-deployment-review--2026-12-12) and [Preview instructions](README.md#vercel-preview).
+
+### Vercel Services implementation — 2026-12-12
+
+The owner's assignment continued from `51aa19e` after an interrupted implementation session. The inherited change was the pinned, checksum-verified model step in `tools/transcription/fetch_model.py`. No commit, push, merge or deployment was made. `CAPABILITY_CONSTRAINTS_AUDIT.md` was not modified.
+
+- **Delivered:** `vercel.json` with the public Next.js service and the internal container service, the service and its image, hosted configuration and Firewall admission, the acquisition egress policy, and offline tests. Design in the [technical specification](TECHNICAL_SPEC.md#hosted-audiovisual-analysis-on-vercel-d31); setup in the [README](README.md#vercel-services).
+- **Retained:** S2 prompt, schema, catalog revisions, scoring, citation safeguards, public result allowlist and visual identity. Enrollment stays per publication: processing rights cannot be established from a public link (D22).
+- **Privacy finding, fixed:** ONNX Runtime 1.32.0 enables Microsoft telemetry by default. A session file showed it was active in the container and was also present in the local `/tmp`. Whether local runs transmitted anything is unknown. Both runners now disable it.
+- **Offline evidence:** `npm run lint`, `npm run typecheck`, `npm test` (752/752), `npm run test:acquisition`, `npm run test:transcription`, `npm run build`, `VERCEL=1 npm run build` and `npm run test:e2e` (31/31) passed. `vercel.json` validated against the published schema. The image built and, on synthetic speech, transcribed a 180 s clip in 43 to 47 s limited to 1 vCPU and 2 GB, peaking near 850 MB. The hosted CPU is unmeasured.
+- **Not run:** Vercel build or deployment, service binding, Firewall rule, container registry usage, platform acquisition and provider inference. Manual checks of hosted copy remain for the owner.
+- **Open:** B05 authorization, rights and exact Reels; Free tier confirmation; whether the Hobby Firewall rule counts the shared key or the caller IP; container Beta behavior and any registry storage charge on Hobby; independent AGY review. G05 remains BLOCKED.
+
+### Vercel Services remediation (AGY F-01 to F-06) — 2026-12-12
+
+Owner assignment to resolve AGY's independent review findings on the pending work from `51aa19e`. No commit, push, merge, deployment, external resource, live inference or media acquisition. `CAPABILITY_CONSTRAINTS_AUDIT.md` was not modified. This supersedes the Firewall-based admission and the three-publication limit described in the entry above.
+
+- **F-01:** shared Groq quota and capacity leases in an Upstash-compatible Redis, fail closed. The Firewall check is optional.
+- **F-02:** NAT64, SIIT and other special IPv6 forms refused; resolver answers and peers checked; process launches refused; five redirects; transcription restrictions installed before model imports.
+- **F-03:** service secret with constant-time verification.
+- **F-04:** readiness, authorization, capacity, precheck, optional abuse check, work, atomic reservation.
+- **F-05:** role-based wording with direct privacy policy links.
+- **F-06:** SIGTERM cancellation and cleanup, verified account switching, no setuid files.
+- **Enrollment:** the owner's assignment states that three publications was a prototype restriction. The numerical limit is removed; each publication still needs individual listing.
+- **Offline evidence:** `npm run lint`, `npm run typecheck`, `npm test` with `TEST_REDIS_PORT` (783/783; without it 772 pass and 11 Redis tests are skipped), `npm run test:acquisition`, `npm run test:transcription`, `npm run build`, `VERCEL=1 npm run build` and `npm run test:e2e` (31/31) passed. The rebuilt image passed the egress, acquisition and service suites, refused work without a secret or as a non-root server, stopped an active job on SIGTERM in under 1 s, and ran the transcription runner on a synthetic tone with its network block.
+- **Not run:** Vercel build or deployment, Upstash, Firewall, platform acquisition, provider inference. Manual checks of the privacy notice (layout, links, assistive technology) remain for the owner.
+- **Independent re-review:** the owner reported AGY's final targeted remediation verdict, **PASS WITH CONDITIONS**, with offline defects F-01 to F-06 resolved. See the [QA record](QA_REPORT.md#vercel-services-targeted-remediation-re-review--2026-12-12).
+- **Open:** hosted validation; provisioning and activation authorization; B05. G05 remains BLOCKED.
+
+#### Approved D24/D31 amendment (D32)
+
+Status: **APPROVED** by the owner on 2026-12-12. It amends D24 for the hosted path and D31 for quota enforcement. `HOSTED_LIVE_ANALYSIS` stays unset until activation is separately authorized.
+
+> Live processing is authorized only by trusted configuration that the owner controls on the deployment side, never by anything a request supplies. Locally this is the git-ignored `local/live-media.json`, which environment variables still cannot grant or widen. On Vercel it is the server-only variables `HOSTED_LIVE_ANALYSIS`, `HOSTED_LIVE_INSTAGRAM_REELS` and `HOSTED_LIVE_WHATSAPP_TEXT`, set by the owner in the hosting project; for this path only, this replaces D24's rule that environment variables cannot grant authorization. Request bodies, headers, query parameters, cookies and browser values never grant or widen it. Each publication is listed individually, with no numerical limit, and listing records the owner's acknowledgement of platform access, media rights, provider terms and B05. Cross-instance enforcement under D31 uses an owner-approved free Redis store that holds only counters and opaque identifiers; Vercel Firewall rate limiting is optional. Provisioning and activation need separate authorization.
+
+Conflict resolved: D24 said environment variables cannot grant or widen authorization, while the hosted path implemented under D31 reads its authorization from them. D32 resolves it for that path only.

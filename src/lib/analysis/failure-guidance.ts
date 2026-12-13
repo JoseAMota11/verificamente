@@ -42,7 +42,7 @@ export const failureGuidance: Record<FailureReason, FailureGuidance> = {
   },
   not_enrolled: {
     category: "analysis_unavailable",
-    message: "Esta publicación no está habilitada para la demostración local controlada.",
+    message: "Esta publicación no está habilitada para la demostración controlada.",
     next: "Revisa que el enlace sea el de una publicación que el equipo habilitó.",
   },
   unsupported_publication: {

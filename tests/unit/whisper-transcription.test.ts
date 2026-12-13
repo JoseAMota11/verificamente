@@ -57,6 +57,7 @@ it("runs on a private scratch clip with a scrubbed offline environment and no Ge
   expect(args).toEqual(expect.arrayContaining(["--model-dir", expect.stringMatching(/models\/faster-whisper-small$/)]));
   expect(Object.keys(env)).not.toContain("GEMINI_API_KEY");
   expect(env.HF_HUB_OFFLINE).toBe("1");
+  expect(env.ORT_DISABLE_TELEMETRY).toBe("1");
 });
 
 it("reports silence as no intelligible speech", async () => {

@@ -19,6 +19,7 @@ from time import monotonic
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from adapter import AccessDenied, FailClosedYoutubeDL
+from egress import guarded
 from yt_dlp.networking.exceptions import TransportError
 from yt_dlp.utils import DownloadError, UnavailableVideoError
 
@@ -277,9 +278,13 @@ def main(argv=None, *, after_acquisition=None):
             try:
                 previous_timer = signal.setitimer(signal.ITIMER_REAL, TIMEOUT)
                 try:
-                    result = acquire(args.platform, args.url, scratch, max_bytes)
+                    with guarded(args.platform) as egress:
+                        result = acquire(args.platform, args.url, scratch, max_bytes)
                 except AccessDenied as error:
                     result = {"status": "access_denied", **denial_diagnostic(error)}
+                    # A destination refused by the local network policy is not a platform denial.
+                    if egress.blocked:
+                        result = {"status": "egress_blocked"}
                 except Deadline:
                     result = {"status": "timeout"}
                 except (DownloadError, UnavailableVideoError, TransportError, OSError) as error:

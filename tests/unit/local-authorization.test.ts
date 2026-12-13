@@ -58,7 +58,7 @@ it("fails closed for a world-writable file, a symlink and an oversized file", ()
   const link = join(directory, "link.json");
   symlinkSync(target, link);
   expect(loadLocalLiveMedia(link)).toBeUndefined();
-  expect(loadLocalLiveMedia(write(JSON.stringify({ ...valid, pad: "x".repeat(5000) })))).toBeUndefined();
+  expect(loadLocalLiveMedia(write(JSON.stringify({ ...valid, pad: "x".repeat(70_000) })))).toBeUndefined();
 });
 
 it("stays disabled on Vercel even if a file exists", () => {
@@ -69,20 +69,16 @@ it("stays disabled on Vercel even if a file exists", () => {
 const reelUrl = (n: number, form: "reel" | "reels" = "reels") => ({ platform: "instagram", url: `https://www.instagram.com/${form}/Abc${n}defGhij${n}` });
 const warnings = () => (console.warn as unknown as ReturnType<typeof vi.fn>).mock.calls.map(([line]) => String(line));
 
-it("counts /reel/ and /reels/ forms of one publication once and applies the limit to unique publications", () => {
+it("counts /reel/ and /reels/ forms of one publication once", () => {
   const six = [1, 2, 3].flatMap((n) => [reelUrl(n, "reel"), reelUrl(n, "reels")]);
   expect(loadLocalLiveMedia(write({ ...valid, enrolled: six }))?.enrolled).toHaveLength(3);
 });
 
-it("rejects a fourth unique publication, and more than ten raw entries, with a sanitized reason", () => {
-  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-  expect(loadLocalLiveMedia(write({ ...valid, enrolled: [1, 2, 3, 4].map((n) => reelUrl(n)) }))).toBeUndefined();
-  expect(loadLocalLiveMedia(write({ ...valid, enrolled: Array.from({ length: 11 }, () => reelUrl(1)) }))).toBeUndefined();
-  expect(warnings().map((line) => JSON.parse(line.replace("[live-media] ", "")))).toEqual([
-    { event: "enrollment_rejected", reason: "too_many_publications" },
-    { event: "enrollment_rejected", reason: "invalid_schema" },
-  ]);
-  warn.mockRestore();
+it("authorizes every listed publication, with no numerical cap, and nothing that is not listed", () => {
+  const listed = Array.from({ length: 40 }, (_, n) => reelUrl(n));
+  const enrolled = loadLocalLiveMedia(write({ ...valid, enrolled: listed }))?.enrolled;
+  expect(enrolled).toEqual(listed.map(({ url }) => url));
+  expect(enrolled).not.toContain(reelUrl(40).url);
 });
 
 it("logs a closed-vocabulary reason for each refusal, nothing for an absent file, and never the URL or path", () => {
@@ -93,7 +89,7 @@ it("logs a closed-vocabulary reason for each refusal, nothing for an absent file
   loadLocalLiveMedia(write({ ...valid, version: 2 }));
   loadLocalLiveMedia(write({ ...valid, enrolled: [{ platform: "instagram", url: "https://www.instagram.com/p/Dfv1Bkcs0Ls" }] }));
   loadLocalLiveMedia(write(valid, 0o666));
-  loadLocalLiveMedia(write(JSON.stringify({ ...valid, pad: "x".repeat(5000) })));
+  loadLocalLiveMedia(write(JSON.stringify({ ...valid, pad: "x".repeat(70_000) })));
   const reasons = warnings().map((line) => JSON.parse(line.replace("[live-media] ", "")).reason);
   expect(reasons).toEqual(["invalid_json", "invalid_schema", "invalid_url", "unsafe_permissions", "too_large"]);
   expect(warnings().join("\n")).not.toMatch(/instagram|Dfv1Bkcs0Ls|verificamente-auth/);

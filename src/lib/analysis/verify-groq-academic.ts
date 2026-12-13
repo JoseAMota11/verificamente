@@ -13,10 +13,10 @@ const policy = "academic-demonstration-v1";
 /** Before transcription, only the fixed reserves give a source-independent lower bound. */
 export async function checkGroqAcademicMediaQuota() {
   const { GROQ_FRAME_TOKENS } = await import("../providers/groq-token-budget.ts");
-  checkGroqQuota(GROQ_FRAME_TOKENS + S2_COMPLETION_TOKENS);
+  await checkGroqQuota(GROQ_FRAME_TOKENS + S2_COMPLETION_TOKENS);
 }
 
-/** Only the explicitly authorized local Groq routes call this verifier. */
+/** Only the explicitly authorized Groq routes call this verifier. */
 export const verifyGroqAcademic: VerifyAcademicContent = async ({ content, inputOrigin, signal, metrics }) => {
   signal?.throwIfAborted();
   if (!content.trim() || !content.isWellFormed()) throw invalidOutput("source_unicode");

@@ -172,13 +172,13 @@ function ModeNotice({ liveAnalysis, platform, examples }: { liveAnalysis: LiveAn
     <div className="notice demo notice-wide">
       <Icon name="example" />
       {text ? (
-        <p className="mb-0"><strong>Demostración local con verificación de texto.</strong>{" "}
+        <p className="mb-0"><strong>Demostración {liveAnalysis?.hosted ? "controlada" : "local"} con verificación de texto.</strong>{" "}
           Verificación con la política académica de evidencia.
           {precomputed && " Los ejemplos académicos muestran resultados precalculados."}
         </p>
       ) : media ? (
         <div>
-          <p><strong>Demostración local con análisis en vivo.</strong></p>
+          <p><strong>Demostración {liveAnalysis?.hosted ? "controlada" : "local"} con análisis en vivo.</strong></p>
           <ul className="mode-list">
             <li><b>Reels habilitados:</b> se analizan en vivo.</li>
             <li><b>Transcripción:</b> automática y sin revisión profesional.</li>
@@ -279,7 +279,7 @@ export function VerificationView(props: VerificationViewProps) {
             </h1>
             <p className="lead lead-46">
               {liveText
-                ? "Pega un fragmento educativo sin datos personales para verificarlo en esta demostración local."
+                ? `Pega un fragmento educativo sin datos personales para verificarlo en esta demostración ${liveAnalysis?.hosted ? "controlada" : "local"}.`
                 : media
                 ? "Comparte el enlace directo de un Reel habilitado por el equipo del proyecto o abre un ejemplo preparado."
                 : hasReviewedExample

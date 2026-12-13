@@ -12,8 +12,8 @@ switch (mode) {
   case "inspect": // proves the clip is a private file in the scratch directory and the environment is scrubbed
     out(existsSync(media) && media.startsWith(scratch) && (statSync(media).mode & 0o077) === 0
         && readFileSync(media).toString("ascii", 4, 8) === "ftyp" && duration === "41.470708"
-        && Object.keys(process.env).sort().join(",") === "HF_HUB_OFFLINE,HOME,LC_ALL,PATH,TRANSFORMERS_OFFLINE"
-        && process.env.HF_HUB_OFFLINE === "1" && process.cwd() === scratch
+        && Object.keys(process.env).sort().join(",") === "HF_HUB_OFFLINE,HOME,LC_ALL,ORT_DISABLE_TELEMETRY,PATH,TRANSFORMERS_OFFLINE"
+        && process.env.HF_HUB_OFFLINE === "1" && process.env.ORT_DISABLE_TELEMETRY === "1" && process.cwd() === scratch
       ? { status: "transcribed", segments } : { status: "error", reason: "inspection_failed" });
     break;
   case "silence": out({ status: "no_intelligible_speech", segments: [] }); break;

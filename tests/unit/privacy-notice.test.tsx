@@ -58,8 +58,8 @@ describe("privacy notice", () => {
     expect(markup).toContain(`el servicio externo de verificación recibe únicamente ${DATA}.`);
     expect(markup).toContain(geminiTerms);
     expect(markup).toContain(groqTerms);
-    expect(markup).toContain("Política del servicio de transcripción ");
-    expect(markup).toContain("Política del servicio de verificación ");
+    expect(markup).toContain("Política de privacidad del servicio de transcripción ");
+    expect(markup).toContain("Política de privacidad del servicio de verificación ");
     expectRetentionDisclosure(markup);
   });
 
@@ -68,7 +68,7 @@ describe("privacy notice", () => {
     expect(markup).toContain("Un servicio externo recibe el video y su audio para transcribir lo que se dice.");
     expect(markup).toContain(`Ese mismo servicio también recibe ${DATA} para contrastar las afirmaciones.`);
     expect(markup).not.toMatch(/recibe únicamente/);
-    expect(markup).toContain("Política del servicio de transcripción y verificación");
+    expect(markup).toContain("Política de privacidad del servicio de transcripción y verificación");
     expect(markup.split(geminiTerms)).toHaveLength(2); // one set of conditions per recipient
   });
 
@@ -90,6 +90,16 @@ describe("privacy notice", () => {
     const markup = notice("whisper", "groq", "whatsapp");
     expect(markup).toContain("hasta 30 días, o más si la ley lo exige");
     expect(markup).toContain("No confirmamos que esta cuenta tenga activada la retención cero");
+  });
+
+  it("links each recipient's privacy policy, and Instagram only when it is contacted", () => {
+    const media = notice("whisper", "groq", "instagram");
+    expect(media).toContain('href="https://groq.com/privacy-policy/"');
+    expect(media).toContain('href="https://privacycenter.instagram.com/policy"');
+    const text = notice("gemini", "gemini", "whatsapp");
+    expect(text).toContain('href="https://policies.google.com/privacy"');
+    expect(text).not.toContain("instagram.com");
+    expect(media + text).not.toContain("alojamiento");
   });
 
   it("a platform that is not analyzed live sends nothing", () => {

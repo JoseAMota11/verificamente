@@ -1,13 +1,20 @@
 import "server-only";
 
-const MINUTE = 60_000;
-const DAY = 24 * 60 * MINUTE;
+export const MINUTE = 60_000;
+export const DAY = 24 * 60 * MINUTE;
 export const GROQ_FREE_TPM = 8_000;
-const RPM = 30;
-const RPD = 1_000;
-const TPD = 200_000;
+export const GROQ_FREE_RPM = 30;
+export const GROQ_FREE_RPD = 1_000;
+export const GROQ_FREE_TPD = 200_000;
 
 type Reservation = { at: number; sequence: number; tokens: number; total: number };
+type Awaitable<Value> = Value | Promise<Value>;
+/** Process-local locally, shared across instances when hosted (`../quota/shared-groq-quota`). */
+export type GroqQuota = {
+  canReserve: (tokens: number) => Awaitable<boolean>;
+  reserve: (tokens: number) => Awaitable<Reservation | undefined>;
+  observe: (reservation: Reservation, response: Response) => Awaitable<void>;
+};
 type UpstreamBudget = { expires: number; balance: number; sequence: number; total: number };
 type RateKind = "tokens" | "requests";
 
@@ -24,19 +31,30 @@ function headerDuration(value: string): number | undefined {
   return Object.values(durationUnits).reduce((sum, unit, index) => sum + Number(match[index + 1] ?? 0) * unit, 0);
 }
 
-function readBudget(
-  headers: Headers, kind: RateKind, reservation: Reservation, now: number, window: number,
-): UpstreamBudget | undefined {
+/** A 429 hold from the provider's `Retry-After`, or one minute when it gives none. */
+export function groqBackoffMs(response: Response): number | undefined {
+  if (response.status !== 429) return;
+  const retrySeconds = headerCount(response.headers, "retry-after");
+  return retrySeconds !== undefined && retrySeconds > 0 ? retrySeconds * 1_000 : MINUTE;
+}
+
+/** The provider's remaining tokens (per minute) or requests (per day), when its headers are usable. */
+export function groqRateHint(headers: Headers, kind: RateKind): { remaining: number; reset: number } | undefined {
+  const window = kind === "tokens" ? MINUTE : DAY;
   const limit = headerCount(headers, `x-ratelimit-limit-${kind}`);
   const remaining = headerCount(headers, `x-ratelimit-remaining-${kind}`);
   if (!limit || remaining === undefined || remaining > limit) return;
   const rawReset = headers.get(`x-ratelimit-reset-${kind}`);
   const reset = rawReset === null ? window : headerDuration(rawReset);
   if (reset === undefined || reset <= 0 || reset > window) return;
-  if (now - reservation.at >= window) return;
+  return { remaining, reset };
+}
+
+function readBudget(headers: Headers, kind: RateKind, reservation: Reservation, now: number): UpstreamBudget | undefined {
+  const hint = groqRateHint(headers, kind);
+  if (!hint || now - reservation.at >= (kind === "tokens" ? MINUTE : DAY)) return;
   // Use receipt time for new hints so network latency cannot release the bound before the reported reset.
-  const expires = now + reset;
-  return { expires, balance: remaining, sequence: reservation.sequence, total: reservation.total };
+  return { expires: now + hint.reset, balance: hint.remaining, sequence: reservation.sequence, total: reservation.total };
 }
 
 /** Process-local admission only. Charges persist through every response or ambiguous failed dispatch. */
@@ -55,8 +73,8 @@ export function createGroqQuota(now = () => performance.now()) {
   function canReserveAt(tokens: number, at: number, active: Reservation[]) {
     if (!Number.isSafeInteger(tokens) || tokens <= 0 || tokens > GROQ_FREE_TPM || at < deniedUntil) return false;
     const recent = active.filter((reservation) => at - reservation.at < MINUTE);
-    if (recent.length >= RPM || tokenSum(recent) + tokens > GROQ_FREE_TPM
-      || active.length >= RPD || tokenSum(active) + tokens > TPD) return false;
+    if (recent.length >= GROQ_FREE_RPM || tokenSum(recent) + tokens > GROQ_FREE_TPM
+      || active.length >= GROQ_FREE_RPD || tokenSum(active) + tokens > GROQ_FREE_TPD) return false;
     if (upstreamTokens && at < upstreamTokens.expires
       && tokens + total - upstreamTokens.total > upstreamTokens.balance) return false;
     if (upstreamRequests && at < upstreamRequests.expires
@@ -84,15 +102,12 @@ export function createGroqQuota(now = () => performance.now()) {
 
     observe(reservation: Reservation, response: Response) {
       const at = now();
-      if (response.status === 429) {
-        const retrySeconds = headerCount(response.headers, "retry-after");
-        const backoff = retrySeconds !== undefined && retrySeconds > 0 ? retrySeconds * 1_000 : MINUTE;
-        deniedUntil = Math.max(deniedUntil, at + backoff);
-      }
+      const backoff = groqBackoffMs(response);
+      if (backoff !== undefined) deniedUntil = Math.max(deniedUntil, at + backoff);
       if (reservation.sequence <= latestResponse) return;
       latestResponse = reservation.sequence;
-      upstreamTokens = readBudget(response.headers, "tokens", reservation, at, MINUTE) ?? upstreamTokens;
-      upstreamRequests = readBudget(response.headers, "requests", reservation, at, DAY) ?? upstreamRequests;
+      upstreamTokens = readBudget(response.headers, "tokens", reservation, at) ?? upstreamTokens;
+      upstreamRequests = readBudget(response.headers, "requests", reservation, at) ?? upstreamRequests;
     },
   };
 }
