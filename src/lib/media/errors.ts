@@ -6,7 +6,12 @@ export type MediaFailure =
   "denied" | "unavailable" | "too_large" | "too_long" | "unsupported_format" | "missing_audio" | "invalid_media" | "timeout" | "failed";
 
 /** Closed-vocabulary diagnostics from the acquisition tool. Never contains URLs, paths or tool text. */
-export type MediaDetail = { status?: string; denialKind?: string; httpStatus?: number; exitCode?: number | null };
+export const DENIAL_TRIGGERS = ["path", "title", "form"] as const;
+export const DENIAL_STEPS = ["home", "ruling", "publication"] as const;
+export type MediaDetail = {
+  status?: string; denialKind?: string; httpStatus?: number; exitCode?: number | null;
+  denialTrigger?: (typeof DENIAL_TRIGGERS)[number]; denialStep?: (typeof DENIAL_STEPS)[number];
+};
 
 export class MediaAcquisitionError extends Error {
   readonly kind: MediaFailure;

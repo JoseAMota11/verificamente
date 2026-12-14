@@ -139,6 +139,65 @@ assert acquire.denial_diagnostic(acquire.AccessDenied("Platform requires login o
 assert acquire.denial_diagnostic(acquire.AccessDenied("TikTok requested challenge handling")) == {"denial_kind": "challenge"}
 assert acquire.denial_diagnostic(acquire.AccessDenied("raw private text")) == {"denial_kind": "other_restriction"}
 
+# Denial diagnostics through the pinned Instagram extractor: home, access ruling, then publication page.
+home = "https://www.instagram.com/"
+publication = "https://www.instagram.com/p/Demo01"
+bootstrap = b'<script id="__eqmc">{"l":"offline-fixture"}</script>'
+titled = b"<html><title>Login - synthetic</title></html>"
+login_form = b'<form action="/accounts/login/ajax/"></form>'
+product = {"pk": "1", "media_type": 2, "video_versions": [{"url": media, "width": 480, "height": 854, "type": 101}]}
+entry = ["RelayPrefetchedStreamCache", None, None, [None, {"__bbox": {"result": {"data": {
+    "xig_polaris_media": {"if_not_gated_logged_out": product}}}}}]]
+public_page = b'<html><title>Synthetic on Instagram</title><script data-sjs>' + json.dumps(
+    {"require": [[None, None, None, [{"__bbox": {"require": [entry]}}]]]}).encode() + b"</script></html>"
+
+
+def instagram_report(gated_step=None, body=None, final_url=None, status=200, page=public_page):
+    requested = []
+
+    def answer(self, request):
+        url = request if isinstance(request, str) else request.url
+        step = "home" if url == home else "ruling" if "get_ruling_for_content" in url else \
+            "publication" if url == publication else "media"
+        requested.append(step)
+        content = {"home": bootstrap, "ruling": b'{"status":"ok"}', "publication": page, "media": payload}[step]
+        if step != gated_step:
+            return Response(BytesIO(content), url, {"Content-Length": str(len(content))})
+        return Response(BytesIO(content if body is None else body), final_url or url, {}, status)
+
+    with patch.object(YoutubeDL, "urlopen", answer):
+        code, report = run(["instagram", reel])
+    return code, report, requested
+
+
+steps = ["home", "ruling", "publication"]
+for index, step in enumerate(steps):
+    for trigger, kind, gate in (
+        ("path", "access_interstitial", {"final_url": "https://www.instagram.com/challenge/"}),
+        # Current behavior, unchanged: only a login path without a trailing slash is labelled login_required.
+        ("path", "access_interstitial", {"final_url": "https://www.instagram.com/accounts/login/?next=%2F"}),
+        ("path", "login_required", {"final_url": "https://www.instagram.com/accounts/login"}),
+        ("title", "access_interstitial", {"body": titled}),
+        ("form", "access_interstitial", {"body": login_form}),
+        (None, "http_denial", {"status": 403}),
+    ):
+        code, report, requested = instagram_report(step, **gate)
+        assert (code, report["status"], report["denial_kind"]) == (1, "access_denied", kind), (step, trigger, report)
+        assert (report.get("denial_trigger"), report["denial_step"]) == (trigger, step), (step, trigger, report)
+        assert requested == steps[:index + 1], "a request followed a denial"
+
+# Current behavior, documented and unchanged: a login form denies a page that otherwise yields its public media.
+code, report, requested = instagram_report()
+assert (code, report["status"], requested) == (0, "downloaded", [*steps, "media"]), report
+assert "denial_trigger" not in report and "denial_step" not in report
+code, report, requested = instagram_report(page=public_page.replace(b"</html>", login_form + b"</html>"))
+assert (code, report["denial_kind"], report["denial_trigger"], report["denial_step"], requested) == (
+    1, "access_interstitial", "form", "publication", steps), report
+
+hostile = acquire.AccessDenied("raw private text", "https://private.invalid", "<html>")
+assert acquire.denial_diagnostic(hostile) == {"denial_kind": "other_restriction"}
+print("PASS: denial trigger and step attribution, login form on a public page")
+
 commands = []
 def fake_review_runner(args, **kwargs):
     commands.append(args)

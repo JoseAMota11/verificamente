@@ -1,6 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { prepareSourceSegments } from "@/lib/analysis/source-segments";
-import { verifyEnrolledTranscript, type RequestAnalysis, type VerificationMetrics } from "@/lib/analysis/verify-content";
+import { validateProviderClaims, verifyEnrolledTranscript, type RequestAnalysis, type VerificationMetrics } from "@/lib/analysis/verify-content";
+import { loadAcademicEvidence } from "@/lib/evidence/catalog";
 import { transcriptToContent } from "@/lib/media/transcript";
 
 vi.mock("server-only", () => ({}));
@@ -68,6 +69,19 @@ it("stays fail-closed: invalid, ambiguous and overlapping claims reject the anal
     .toMatchObject({ detail: { category: "claim_overlap" } });
   expect(await rejection([good], [claim(good, { criterionIds: ["depression-interest"] })])).toMatchObject({ detail: { category: "criterion_topic" } });
   expect(await rejection([good], [claim(good, { segmentIds: ["s1", "s2", "s3"] })])).toMatchObject({ detail: { category: "analysis_schema" } });
+});
+
+it("reports source-slice disagreement without exposing inconsistent offsets", () => {
+  const content = "📚 Ansiedad. Otra frase.";
+  const segments = prepareSourceSegments(content);
+  segments[0].start += 1;
+  expect(() => validateProviderClaims(content, segments,
+    { limitExceeded: false, claims: [claim("Ansiedad.", insufficient)] },
+    loadAcademicEvidence(), "academic-demonstration-v1")).toThrow(expect.objectContaining({
+    code: "PROVIDER_ERROR",
+    reason: "invalid_output",
+    detail: { category: "span_unresolved", spanFailure: "source_slice_mismatch" },
+  }));
 });
 
 it("states the decision order, complete-quotation rule and examples in the trusted instructions only", async () => {
