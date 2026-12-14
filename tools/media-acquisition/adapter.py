@@ -31,12 +31,32 @@ GATE_FORM = re.compile(
     r"""(?:/accounts/login|/login|/challenge|/checkpoint|/captcha)(?=[/"'?])""",
     re.I,
 )
+# Closed diagnostic vocabulary. It describes a denial and never takes part in deciding one.
+DENIAL_TRIGGERS = ("path", "title", "form")
+DENIAL_STEPS = ("home", "ruling", "publication")
+INSTAGRAM_HOSTS = {"instagram.com", "www.instagram.com", "i.instagram.com"}
+
+
+def denial_step(url):
+    """Which Instagram extraction request this is, or None for any other request."""
+    parsed = urlsplit(url)
+    if parsed.hostname not in INSTAGRAM_HOSTS:
+        return None
+    if parsed.path == "/":
+        return "home"
+    if parsed.path.endswith("/web/get_ruling_for_content/"):
+        return "ruling"
+    if re.match(r"^/p/[^/]+/?$", parsed.path):
+        return "publication"
+    return None
 
 
 # The extractor catches ordinary errors to try alternate paths. This signal
 # leaves those handlers and is caught at the trial entry point.
 class AccessDenied(BaseException):
-    pass
+    def __init__(self, reason, trigger=None, step=None):
+        super().__init__(reason)
+        self.trigger, self.step = trigger, step
 
 
 def check_destination(url):
@@ -47,7 +67,7 @@ def check_destination(url):
     if gate:
         kind = gate.group().lower()
         reason = "Platform requires login or account access" if kind.endswith("/login") else "Platform returned an access interstitial"
-        raise AccessDenied(reason)
+        raise AccessDenied(reason, "path")
 
 
 class TrialUrllibRH(UrllibRH):
@@ -76,8 +96,10 @@ class StopAtAccessGate:
 
     def _webpage_read_content(self, urlh, *args, **kwargs):
         content = super()._webpage_read_content(urlh, *args, **kwargs)
-        if isinstance(content, str) and (GATE_TITLE.search(content) or GATE_FORM.search(content)):
-            self._downloader.deny("Platform returned an access interstitial")
+        if isinstance(content, str):
+            trigger = "title" if GATE_TITLE.search(content) else "form" if GATE_FORM.search(content) else None
+            if trigger:
+                self._downloader.deny("Platform returned an access interstitial", trigger)
         return content
 
 
@@ -120,6 +142,7 @@ class TrialInstagramIE(StopAtAccessGate, InstagramIE):
 class FailClosedYoutubeDL(YoutubeDL):
     def __init__(self, params, platform):
         self._denial = None
+        self._step = None  # Step of the latest request, named by its original URL rather than a redirect target.
         extractor = {"TikTok": TrialTikTokIE, "Instagram": TrialInstagramIE}[platform]
         super().__init__({**params, "proxy": "", "impersonate": None}, auto_init=False)
         self.add_info_extractor(extractor())
@@ -127,15 +150,18 @@ class FailClosedYoutubeDL(YoutubeDL):
     def build_request_director(self, handlers, preferences=None):
         return super().build_request_director([TrialUrllibRH])
 
-    def deny(self, reason):
-        self._denial = self._denial or reason
-        raise AccessDenied(self._denial)
+    def deny(self, reason, trigger=None):
+        # The first denial wins, together with its diagnostics.
+        self._denial = self._denial or (reason, trigger, self._step)
+        raise AccessDenied(*self._denial)
 
     def urlopen(self, request):
         if self._denial is not None:
-            raise AccessDenied(self._denial)
+            raise AccessDenied(*self._denial)
         try:
-            check_destination(request if isinstance(request, str) else request.url)
+            url = request if isinstance(request, str) else request.url
+            self._step = denial_step(url)
+            check_destination(url)
             response = super().urlopen(request)
             if response.status in DENIAL_STATUS:
                 response.close()
@@ -152,4 +178,4 @@ class FailClosedYoutubeDL(YoutubeDL):
                 self.deny(f"HTTP {error.status}")
             raise
         except AccessDenied as error:
-            self.deny(str(error))
+            self.deny(str(error), error.trigger)

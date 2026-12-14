@@ -18,7 +18,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from adapter import AccessDenied, FailClosedYoutubeDL
+from adapter import DENIAL_STEPS, DENIAL_TRIGGERS, AccessDenied, FailClosedYoutubeDL
 from egress import guarded
 from yt_dlp.networking.exceptions import TransportError
 from yt_dlp.utils import DownloadError, UnavailableVideoError
@@ -101,14 +101,18 @@ def acquire(platform, url, scratch, max_bytes):
 
 def denial_diagnostic(error):
     reason = str(error)
+    # Only values from the closed vocabulary are reported.
+    origin = {key: value for key, value, allowed in (
+        ("denial_trigger", error.trigger, DENIAL_TRIGGERS), ("denial_step", error.step, DENIAL_STEPS),
+    ) if value in allowed}
     if reason in {"HTTP 401", "HTTP 403", "HTTP 429"}:
-        return {"denial_kind": "http_denial", "http_status": int(reason[-3:])}
+        return {"denial_kind": "http_denial", "http_status": int(reason[-3:]), **origin}
     kind = {
         "Platform requires login or account access": "login_required",
         "TikTok requested challenge handling": "challenge",
         "Platform returned an access interstitial": "access_interstitial",
     }.get(reason, "other_restriction")
-    return {"denial_kind": kind}
+    return {"denial_kind": kind, **origin}
 
 
 def probe_media(clip, ffprobe, include_track_durations=False):

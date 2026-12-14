@@ -1,4 +1,4 @@
-import { resolveClaimSpan } from "./claim-text.ts";
+import { resolveClaimSpan, type SpanResolution } from "./claim-text.ts";
 
 const spanishSentences = new Intl.Segmenter("es", { granularity: "sentence" });
 // An abbreviation's period is not a sentence end. Titles precede a name, so the next token starts with a letter.
@@ -41,19 +41,23 @@ export function resolveSegmentedClaimSpan(
   segments: ReadonlyMap<string, SourceSegment>,
   segmentIds: readonly string[],
   quotation: string,
-) {
+): SpanResolution {
   const [firstId, secondId] = segmentIds;
-  if (!firstId || segmentIds.length > MAX_CLAIM_SEGMENTS) return null;
+  if (segmentIds.length > MAX_CLAIM_SEGMENTS) return { failure: "invalid_segment_order" };
+  if (!firstId) return { failure: "unknown_segment" };
 
   const first = segments.get(firstId);
-  if (!first) return null;
+  if (!first) return { failure: "unknown_segment" };
   const second = segmentIds.length === 2 ? segments.get(secondId) : undefined;
-  if (segmentIds.length === 2 && second?.start !== first.end) return null;
+  if (segmentIds.length === 2) {
+    if (!second) return { failure: "unknown_segment" };
+    if (second.start !== first.end) return { failure: "invalid_segment_order" };
+  }
 
   const match = resolveClaimSpan(first.text + (second?.text ?? ""), quotation);
-  if (!match) return null;
+  if ("failure" in match) return match;
   const start = first.start + match.start;
   const end = first.start + match.end;
-  if (second && (start >= second.start || end <= second.start)) return null;
+  if (second && (start >= second.start || end <= second.start)) return { failure: "redundant_segment" };
   return { start, end };
 }

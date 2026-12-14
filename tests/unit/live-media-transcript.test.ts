@@ -68,16 +68,16 @@ it("keeps a two-fragment sentence quotable in its natural spaced form (the old n
   expect(segments.map(({ text }) => text)).toEqual([
     "Cuando duermes mal durante varias noches, el cortisol aumenta y eso puede provocar ansiedad.\n", "Es importante dormir bien."]);
   expect(resolveSegmentedClaimSpan(sourceOf(content), ["s1"],
-    "Cuando duermes mal durante varias noches, el cortisol aumenta y eso puede provocar ansiedad.")).not.toBeNull();
+    "Cuando duermes mal durante varias noches, el cortisol aumenta y eso puede provocar ansiedad.")).toHaveProperty("start", 0);
 });
 
 it("still limits a claim to two grammatical segments and never joins non-adjacent ones", () => {
   const content = transcriptToContent(fragments("Primera frase.", "Segunda frase.", "Tercera frase."));
   const byId = sourceOf(content);
-  expect(resolveSegmentedClaimSpan(byId, ["s1", "s2", "s3"], content)).toBeNull();
-  expect(resolveSegmentedClaimSpan(byId, ["s1", "s3"], "Primera frase.\nSegunda frase.\nTercera frase.")).toBeNull();
-  expect(resolveSegmentedClaimSpan(byId, ["s1", "s2"], "Primera frase.\nSegunda frase.")).not.toBeNull();
-  expect(resolveSegmentedClaimSpan(byId, ["s1", "s2"], "Primera frase. Segunda frase.")).toBeNull(); // separators are not invented
+  expect(resolveSegmentedClaimSpan(byId, ["s1", "s2", "s3"], content)).toEqual({ failure: "invalid_segment_order" });
+  expect(resolveSegmentedClaimSpan(byId, ["s1", "s3"], content)).toEqual({ failure: "invalid_segment_order" });
+  expect(resolveSegmentedClaimSpan(byId, ["s1", "s2"], "Primera frase.\nSegunda frase.")).toEqual({ start: 0, end: 29 });
+  expect(resolveSegmentedClaimSpan(byId, ["s1", "s2"], "Primera frase. Segunda frase.")).toEqual({ failure: "no_literal_match" });
 });
 
 it("preserves provenance: original timestamps and deterministic UTF-16 offsets", () => {

@@ -1,5 +1,6 @@
 import "server-only";
 import type { z } from "zod";
+import type { SpanFailure } from "../analysis/claim-text.ts";
 import type { EvidenceCriterion } from "../evidence/catalog";
 import type { FailureReason } from "../../types/analysis";
 
@@ -19,6 +20,8 @@ type ProviderFailure = "failed" | "refused" | "invalid_output";
 /** Closed-vocabulary diagnostics. Never carries provider text, content, URLs or credentials. */
 export type ProviderDetail = {
   category: string;
+  spanFailure?: SpanFailure;
+  quoteExistsElsewhere?: boolean;
   httpStatus?: number;
   finishReason?: string;
   errorName?: string;

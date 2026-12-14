@@ -42,9 +42,9 @@ const claim = s2OutputSchema.shape.claims.element.parse({
   originalText: sentence, segmentIds: ["s1"], topic: row.topic, status: row.assumedModelStatus,
   explanation: "substantiated", parts: row.parts,
 });
-const groqReply = () => Response.json({
+const groqReply = (claims = [claim]) => Response.json({
   model: "openai/gpt-oss-120b", choices: [{
-    finish_reason: "stop", message: { role: "assistant", content: JSON.stringify({ limitExceeded: false, claims: [claim] }) },
+    finish_reason: "stop", message: { role: "assistant", content: JSON.stringify({ limitExceeded: false, claims }) },
   }],
 });
 
@@ -190,6 +190,36 @@ it("verifies pasted text under the same shared limits without the transcription 
   expect(calls).toEqual(["lease", "reserve", "groq", "observe", "release"]);
 });
 
+it.each([
+  { originalText: sentence, segmentIds: ["unknown"], spanFailure: "unknown_segment" },
+  { originalText: sentence, segmentIds: ["s1", "unknown"], spanFailure: "unknown_segment" },
+  { originalText: sentence, segmentIds: ["s2", "s1"], spanFailure: "invalid_segment_order" },
+  { originalText: sentence, segmentIds: ["s1", "s1"], spanFailure: "invalid_segment_order" },
+  { originalText: "", segmentIds: ["s2"], spanFailure: "blank_quote" },
+  { originalText: " \t\n", segmentIds: ["s2"], spanFailure: "blank_quote" },
+  { originalText: "\ud83e", segmentIds: ["s2"], spanFailure: "ill_formed_quote" },
+  { originalText: sentence, segmentIds: ["s1"], spanFailure: "no_literal_match", quoteExistsElsewhere: true },
+  { originalText: "Palpitaciones inventadas.", segmentIds: ["s2"], spanFailure: "no_literal_match", quoteExistsElsewhere: false },
+  { originalText: "aba", segmentIds: ["s1"], spanFailure: "multiple_literal_matches" },
+  { originalText: "ababa.", segmentIds: ["s1", "s2"], spanFailure: "redundant_segment" },
+  { originalText: sentence, segmentIds: ["s1", "s2"], spanFailure: "redundant_segment" },
+])("keeps the hosted response private for $spanFailure ($segmentIds)", async (
+  { originalText, segmentIds, spanFailure, quoteExistsElsewhere },
+) => {
+  groq = () => groqReply([{ ...claim, originalText, segmentIds }]);
+  const publicError = await expectFailure(await post({ ...message, content: `ababa. ${sentence}` }), 502, "verification_failed");
+  const { category, message: errorMessage, next } = failureGuidance.verification_failed;
+  expect(publicError).toEqual({ status: "error", code: "ANALYSIS_FAILED", category, message: errorMessage, next });
+  expect(calls).toEqual(["lease", "reserve", "groq", "observe", "release"]);
+  const expectedMeta = quoteExistsElsewhere === undefined ? {} : { quoteExistsElsewhere };
+  const warn = vi.mocked(console.warn);
+  expect(warn).toHaveBeenCalledOnce();
+  expect(JSON.parse(String(warn.mock.calls[0][0]).replace("[live-media] ", ""))).toEqual({
+    event: "live_media", stage: "verification", outcome: "failed", ms: expect.any(Number),
+    error: "provider", code: "PROVIDER_ERROR", reason: "invalid_output", category: "span_unresolved", spanFailure, ...expectedMeta,
+  });
+});
+
 it("runs the optional Firewall check only for authorized work that already holds capacity", async () => {
   vi.stubEnv("HOSTED_FIREWALL_RATE_LIMIT", "enabled");
   expect((await post(link)).status).toBe(200);
@@ -299,6 +329,24 @@ it.each([
   transcription = reply;
   await expectFailure(await post(link), status, reason);
   expect(calls).toEqual(["lease", "precheck", "service", "release"]);
+});
+
+const diagnosticLines = () => vi.mocked(console.warn).mock.calls.map(([line]) => String(line));
+
+it.each([
+  ["with diagnostics", { denial_trigger: "form", denial_step: "publication" }, { denialTrigger: "form", denialStep: "publication" }],
+  ["from a tool without diagnostics", {}, {}],
+  ["with unexpected diagnostic values", { denial_trigger: "https://private.invalid", denial_step: ["home"] }, {}],
+])("logs a service denial %s privately and keeps the public response unchanged", async (_name, fields, logged) => {
+  transcription = failed({ status: "access_denied", denial_kind: "access_interstitial", ...fields });
+  const body = await expectFailure(await post(link), 422, "access_denied");
+  expect(JSON.stringify(body)).not.toMatch(/denial|trigger|publication"|interstitial|private\.invalid/i);
+  const line = diagnosticLines().find((entry) => entry.includes('"stage":"remote_media"'))!;
+  expect(JSON.parse(line.replace("[live-media] ", ""))).toEqual({
+    event: "live_media", stage: "remote_media", outcome: "failed", ms: expect.any(Number), error: "acquisition",
+    category: "denied", toolStatus: "access_denied", denialKind: "access_interstitial", exitCode: 1, ...logged,
+  });
+  expect(diagnosticLines().join("\n")).not.toContain("private.invalid");
 });
 
 it("discloses the hosting provider and keeps the server-side transcription wording", () => {

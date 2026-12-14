@@ -35,6 +35,10 @@ if mode == "slow":
     Path({pids!r}).write_text(f"{{os.getpid()}} {{helper.pid}}")
     time.sleep(30)
 (scratch / "clip.mp4").write_bytes(b"synthetic")
+if mode == "gated":
+    print(json.dumps({{"status": "access_denied", "denial_kind": "access_interstitial",
+                      "denial_trigger": "form", "denial_step": "publication"}}))
+    sys.exit(1)
 if mode == "denied":
     print(json.dumps({{"status": "access_denied", "http_status": 403}}))
     sys.exit(1)
@@ -147,6 +151,13 @@ try:
     mode.write_text("denied")
     status, result = call({"url": reel})
     assert status == 200 and set(result) == {"acquisition"} and result["acquisition"]["code"] == 1
+    assert [entry["tool"] for entry in log()] == ["acquire"]
+
+    # Denial diagnostics cross the service inside the tool's own report.
+    mode.write_text("gated")
+    status, result = call({"url": reel})
+    report = json.loads(result["acquisition"]["stdout"])
+    assert status == 200 and (report["denial_trigger"], report["denial_step"]) == ("form", "publication"), result
     assert [entry["tool"] for entry in log()] == ["acquire"]
 
     # A second request is refused while one runs, and the deadline kills the whole process group.

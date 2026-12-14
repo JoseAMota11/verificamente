@@ -2,9 +2,9 @@ import "server-only";
 import { z } from "zod";
 import { claimAnalysisSchema, MAX_CLAIMS, type AnalysisResult, type ClaimAnalysis, type ClaimStatus } from "../../types/analysis.ts";
 import { loadAcademicEvidence, loadApprovedEvidence, type EvidencePolicy } from "../evidence/catalog.ts";
-import { ProviderError, type StructuredAnalysisInput } from "../providers/analysis-provider.ts";
+import { ProviderError, type ProviderDetail, type StructuredAnalysisInput } from "../providers/analysis-provider.ts";
 import { buildAnalysisResult } from "./analysis-result.ts";
-import { claimTextKey } from "./claim-text.ts";
+import { claimTextKey, REPEATED_OCCURRENCE_CATEGORY } from "./claim-text.ts";
 import { MAX_CLAIM_SEGMENTS, prepareSourceSegments, resolveSegmentedClaimSpan } from "./source-segments.ts";
 
 export const explanations = {
@@ -52,7 +52,10 @@ export type RequestAnalysis = (input: StructuredAnalysisInput<typeof providerOut
 export type VerifyAcademicContent = (input: ContentInput) => Promise<AnalysisResult>;
 type PositionedClaim = { start: number; end: number; claim: ClaimAnalysis };
 
-export const invalidOutput = (category = "verification_output") => new ProviderError("PROVIDER_ERROR", "invalid_output", { category });
+export const invalidOutput = (
+  category = "verification_output",
+  spanDetail?: Pick<ProviderDetail, "spanFailure" | "quoteExistsElsewhere">,
+) => new ProviderError("PROVIDER_ERROR", "invalid_output", { category, ...spanDetail });
 
 export class ClaimLimitError extends Error {
   readonly code = "INPUT_TOO_LONG";
@@ -114,12 +117,21 @@ export function validateProviderClaims(
   for (const [index, proposal] of proposals.entries()) {
     const { originalText, topic, status } = proposal;
     const span = resolveSegmentedClaimSpan(segmentsById, proposal.segmentIds, originalText);
-    if (!span || content.slice(span.start, span.end) !== originalText) throw invalidOutput("span_unresolved");
+    if ("failure" in span) {
+      throw invalidOutput("span_unresolved", {
+        spanFailure: span.failure,
+        // Search only after rejection. This result is never used to resolve a span.
+        ...(span.failure === "no_literal_match" ? { quoteExistsElsewhere: content.includes(originalText) } : {}),
+      });
+    }
+    if (content.slice(span.start, span.end) !== originalText) {
+      throw invalidOutput("span_unresolved", { spanFailure: "source_slice_mismatch" });
+    }
     const { start, end } = span;
     if (safeguardedExplanations) {
       const key = lexicalClaimKey(originalText);
       const prior = occurrences.get(key);
-      if (prior !== undefined && prior !== start) throw invalidOutput("repeated_occurrence_needs_context_adjudication");
+      if (prior !== undefined && prior !== start) throw invalidOutput(REPEATED_OCCURRENCE_CATEGORY);
       occurrences.set(key, start);
     }
 

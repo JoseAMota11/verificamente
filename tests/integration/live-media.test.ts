@@ -911,6 +911,10 @@ it("rejects distinct occurrences of an identical S2 quotation", async () => {
   const response = await post({ ...whatsApp, content: `${proposal.originalText} ${proposal.originalText}` }, enabled);
   await expectError(response, 502, "ANALYSIS_FAILED", "verification_failed");
   expect(outbound).toHaveBeenCalledOnce();
+  expect(diagnostics()).toEqual([{
+    event: "live_media", stage: "verification", outcome: "failed", ms: expect.any(Number),
+    error: "provider", code: "PROVIDER_ERROR", reason: "invalid_output", category: "repeated_occurrence_needs_context_adjudication",
+  }]);
 });
 
 it.each([["catalog.json"], ["capabilities.json"]])("fails closed on tampering with S2 %s", async (name) => {

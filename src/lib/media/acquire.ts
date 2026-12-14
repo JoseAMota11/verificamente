@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { join, resolve } from "node:path";
 import { z } from "zod";
 import type { TranscriptionProviderName } from "../../types/analysis";
-import { MediaAcquisitionError } from "./errors";
+import { DENIAL_STEPS, DENIAL_TRIGGERS, MediaAcquisitionError } from "./errors";
 import { ACQUISITION_DEADLINE_MS, GEMINI_MAX_MEDIA_BYTES, MAX_MEDIA_BYTES } from "./limits";
 import { openMediaFile, validateMediaDuration } from "./media-file";
 
@@ -23,6 +23,9 @@ const reportSchema = z.object({
   verified_duration_seconds: z.number().finite().nullable().optional(),
   denial_kind: z.enum(["http_denial", "login_required", "challenge", "access_interstitial", "other_restriction"]).optional(),
   http_status: z.number().int().min(100).max(599).optional(),
+  // Diagnostics only: an unexpected value is dropped, so it can never change how the outcome is classified.
+  denial_trigger: z.enum(DENIAL_TRIGGERS).optional().catch(undefined),
+  denial_step: z.enum(DENIAL_STEPS).optional().catch(undefined),
   verified_tracks: z.array(z.object({ type: z.string().nullable(), codec: z.string().nullable() })).optional(),
 });
 
@@ -103,7 +106,10 @@ export function interpretAcquisition(outcome: Outcome): Omit<AcquiredMedia, "pat
   }
   const knownFailure = Object.hasOwn(failures, report.status);
   const toolStatus = knownFailure || report.status === "downloaded" ? report.status : "other";
-  const base = { status: toolStatus, denialKind: report.denial_kind, httpStatus: report.http_status, exitCode };
+  const base = {
+    status: toolStatus, denialKind: report.denial_kind, httpStatus: report.http_status, exitCode,
+    denialTrigger: report.denial_trigger, denialStep: report.denial_step,
+  };
   const duration = report.verified_duration_seconds;
   const reportedTracks = report.verified_tracks ?? [];
   const tracks = reportedTracks.flatMap(({ type, codec }) => type && codec ? [{ type, codec }] : []);
