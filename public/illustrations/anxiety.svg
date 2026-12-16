@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-labelledby="t d">
   <title id="t">Entender la ansiedad</title>
   <desc id="d">Una persona con los ojos cerrados y expresión tranquila; sobre su cabeza, una línea enredada se desenreda poco a poco hasta volverse una línea recta.</desc>
-  <path d="M104 72c82-60 232-52 302 18s42 212-60 242-232 22-282-48-42-152 40-212z" fill="#F2E3C6"/>
+  <path d="M104 72c82-60 232-52 302 18s42 212-60 242-232 22-282-48-42-152 40-212z" fill="#F4E5E7"/>
   <!-- clarity lines -->
-  <rect x="300" y="112" width="112" height="9" rx="4.5" fill="#176B63"/>
-  <rect x="300" y="130" width="86" height="9" rx="4.5" fill="#A9CFC4"/>
-  <rect x="300" y="148" width="100" height="9" rx="4.5" fill="#A9CFC4"/>
+  <rect x="300" y="112" width="112" height="9" rx="4.5" fill="#93070A"/>
+  <rect x="300" y="130" width="86" height="9" rx="4.5" fill="#FFC2B8"/>
+  <rect x="300" y="148" width="100" height="9" rx="4.5" fill="#FFC2B8"/>
   <!-- loose fragments -->
-  <rect x="58" y="62" width="22" height="8" rx="4" fill="#D9806A" transform="rotate(-34 69 66)"/>
-  <rect x="40" y="168" width="20" height="8" rx="4" fill="#176B63" transform="rotate(48 50 172)"/>
-  <rect x="214" y="22" width="20" height="8" rx="4" fill="#D8AB68" transform="rotate(14 224 26)"/>
-  <circle cx="98" cy="186" r="4" fill="#123B38"/>
+  <rect x="58" y="62" width="22" height="8" rx="4" fill="#B1B2B4" transform="rotate(-34 69 66)"/>
+  <rect x="40" y="168" width="20" height="8" rx="4" fill="#93070A" transform="rotate(48 50 172)"/>
+  <rect x="214" y="22" width="20" height="8" rx="4" fill="#E4002B" transform="rotate(14 224 26)"/>
+  <circle cx="98" cy="186" r="4" fill="#3A1619"/>
   <!-- person -->
-  <path d="M58 360c0-74 46-118 112-118s112 44 112 118z" fill="#D9806A"/>
+  <path d="M58 360c0-74 46-118 112-118s112 44 112 118z" fill="#B1B2B4"/>
   <path d="M136 252c10 16 58 16 68 0" fill="none" stroke="#B9634F" stroke-width="3"/>
   <rect x="156" y="214" width="28" height="42" rx="10" fill="#774B33"/>
   <ellipse cx="170" cy="194" rx="40" ry="46" fill="#8D5B3F"/>
@@ -23,6 +23,6 @@
     <path d="M150 200q7 5 14 0M176 200q7 5 14 0M163 222q7 3 14 0"/>
   </g>
   <!-- the thought line: tangled, then untangling -->
-  <path d="M176 124C164 92 112 92 112 122c0 28 46 26 40-6-6-32-60-42-78-12-16 28 18 56 44 40 28-18 10-86 58-90 38-4 56 32 88 28s40-18 72-16 40 14 74 14h28" fill="none" stroke="#123B38" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="448" cy="80" r="6.5" fill="#176B63"/>
+  <path d="M176 124C164 92 112 92 112 122c0 28 46 26 40-6-6-32-60-42-78-12-16 28 18 56 44 40 28-18 10-86 58-90 38-4 56 32 88 28s40-18 72-16 40 14 74 14h28" fill="none" stroke="#3A1619" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="448" cy="80" r="6.5" fill="#93070A"/>
 </svg>

@@ -5,10 +5,10 @@ import type { ClaimStatus, UnsupportedReason } from "@/types/analysis";
 export const statusOrder: ClaimStatus[] = ["SUPPORTED", "PARTIAL", "UNSUPPORTED", "INSUFFICIENT_EVIDENCE"];
 
 export const statusMeta: Record<ClaimStatus, { label: string; icon: IconName; cls: string; color: string }> = {
-  SUPPORTED: { label: "Respaldada", icon: "st-supported", cls: "supported", color: "#2E6A3A" },
-  PARTIAL: { label: "Parcialmente respaldada", icon: "st-partial", cls: "partial", color: "#8A5A12" },
-  UNSUPPORTED: { label: "Sin respaldo", icon: "st-unsupported", cls: "unsupported", color: "#A63D2E" },
-  INSUFFICIENT_EVIDENCE: { label: "Evidencia insuficiente", icon: "st-insufficient", cls: "insufficient", color: "#5A605D" },
+  SUPPORTED: { label: "Respaldada", icon: "st-supported", cls: "supported", color: "#1D6B4F" },
+  PARTIAL: { label: "Parcialmente respaldada", icon: "st-partial", cls: "partial", color: "#7D5200" },
+  UNSUPPORTED: { label: "Sin respaldo", icon: "st-unsupported", cls: "unsupported", color: "#5B3A94" },
+  INSUFFICIENT_EVIDENCE: { label: "Evidencia insuficiente", icon: "st-insufficient", cls: "insufficient", color: "#465A6B" },
 };
 
 export const unsupportedReasonLabel: Record<UnsupportedReason, string> = {

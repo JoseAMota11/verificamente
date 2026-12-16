@@ -3,7 +3,7 @@ export function AcademicBand() {
     <div className="band">
       <div className="wrap">
         <b>Prototipo académico</b>
-        <span>Proyecto estudiantil. No es un servicio clínico ni sustituye la evaluación de un profesional.</span>
+        <span>Proyecto estudiantil del INTEC. No es un servicio clínico ni implica aval institucional.</span>
       </div>
     </div>
   );

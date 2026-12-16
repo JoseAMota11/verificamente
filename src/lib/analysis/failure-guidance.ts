@@ -22,23 +22,23 @@ export type FailureGuidance = {
 
 const tryAnother = "Prueba con otra publicación habilitada.";
 const retryLater = "Espera unos minutos y vuelve a intentarlo.";
-const askTeam = "Avisa al equipo del proyecto o abre un ejemplo preparado.";
+const askTeam = "Avisa al equipo del proyecto o revisa un caso de análisis preparado.";
 
 export const failureGuidance: Record<FailureReason, FailureGuidance> = {
   link_not_prepared: {
     category: "analysis_unavailable",
     message: "Esta demostración no analiza enlaces nuevos: solo muestra resultados preparados.",
-    next: "Puedes abrir un ejemplo preparado desde el formulario.",
+    next: "Puedes revisar los casos de análisis preparados.",
   },
   text_not_prepared: {
     category: "analysis_unavailable",
     message: "Esta demostración no analiza textos nuevos: solo muestra resultados preparados.",
-    next: "Puedes abrir un ejemplo preparado desde el formulario.",
+    next: "Puedes revisar los casos de análisis preparados.",
   },
   text_analysis_disabled: {
     category: "analysis_unavailable",
     message: "El análisis en vivo de texto no está habilitado.",
-    next: "Puedes abrir un ejemplo preparado desde el formulario.",
+    next: "Puedes revisar los casos de análisis preparados.",
   },
   not_enrolled: {
     category: "analysis_unavailable",
@@ -48,7 +48,7 @@ export const failureGuidance: Record<FailureReason, FailureGuidance> = {
   unsupported_publication: {
     category: "analysis_unavailable",
     message: "El análisis en vivo solo admite Reels habilitados por el equipo.",
-    next: "Usa el enlace de un Reel habilitado o abre un ejemplo preparado.",
+    next: "Usa el enlace de un Reel habilitado o revisa un caso de análisis preparado.",
   },
   live_not_configured: {
     category: "analysis_unavailable",
@@ -170,7 +170,7 @@ export const failureGuidance: Record<FailureReason, FailureGuidance> = {
   provider_rate_limited: {
     category: "temporarily_unavailable",
     message: "El servicio de análisis está temporalmente ocupado.",
-    next: "Espera unos minutos y vuelve a intentarlo con el mismo contenido, o abre un ejemplo preparado.",
+    next: "Espera unos minutos y vuelve a intentarlo con el mismo contenido, o revisa un caso de análisis preparado.",
   },
   provider_unavailable: {
     category: "temporarily_unavailable",

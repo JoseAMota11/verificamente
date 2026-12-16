@@ -19,7 +19,7 @@ describe("static pages", () => {
     expect(count(markup, /<h1\b/g)).toBe(1);
     expect(markup).toContain("no significa que sea <em>verdad</em>");
     for (const step of ["Introduce", "Contrasta", "Comprende"]) expect(markup).toContain(step);
-    for (const href of ["/verificar", "/aprender", "/orientacion"]) expect(markup).toContain(`href="${href}"`);
+    for (const href of ["/casos", "/fuentes", "/verificar", "/aprender", "/orientacion"]) expect(markup).toContain(`href="${href}"`);
   });
 
   it("renders exactly three learning pieces and one five-step guide, all flagged as pending review", () => {
@@ -33,8 +33,8 @@ describe("static pages", () => {
     expect(markup).toContain(educationDisclaimer);
     expect(count(markup, /fines educativos e informativos/g)).toBe(1);
     expect(count(markup, /Sin revisión profesional/g)).toBe(1);
-    expect(markup).toContain("Actualizado 2024-10-10");
-    expect(markup).not.toContain("Publicado 2024-10-10");
+    expect(markup).toContain("Actualizado el 10 de octubre de 2024");
+    expect(markup).not.toContain("Publicado el 10 de octubre de 2024");
     expect(markup).not.toMatch(/aprobad[oa] por (un|una) profesional/i);
     expect(count(markup, /<li><div><h3>/g)).toBe(5);
     // every external link is safe and comes from the verified catalog

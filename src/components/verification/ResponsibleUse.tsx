@@ -14,8 +14,8 @@ export function ResponsibleUse() {
             La tecnología orienta. <em>Un profesional te acompaña.</em>
           </h2>
           <p>
-            VerificaMente es un proyecto académico que utiliza inteligencia artificial para contrastar información. Sus
-            resultados pueden contener errores u omisiones y no cuentan con validación profesional.
+            VerificaMente es un proyecto académico que explora cómo contrastar información con ayuda de inteligencia
+            artificial. Sus resultados pueden contener errores u omisiones y no cuentan con validación profesional.
           </p>
           <p className="care-rule">
             No son conclusiones clínicas: no los uses para diagnosticarte, modificar un tratamiento ni tomar decisiones

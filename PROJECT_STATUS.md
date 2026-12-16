@@ -4,11 +4,16 @@ Planning baseline: 2026-12-08.
 
 ## Current state
 
+- **This branch, `feat/academic-presentation`, is the academic release** (from `8867a83`), kept independent from `main` by owner decision. No merge or reconciliation with the live-development branches.
+- Configuration: Next.js only, demo-only lock on, automatic Vercel Git deployments disabled (`git.deploymentEnabled: false`, which applies to any branch containing this configuration and not retroactively to `main`), analysis route limited to 10 s. The live implementation is preserved and dormant.
+- Content: six prepared synthetic cases and the bibliography. No criterion or case has professional review.
+- Audit: AGY's academic release audit returned PASS WITH CONDITIONS (equivalent to PASS WITH OBSERVATIONS), no Critical or High defects, as reported by the owner. Remediation AUD-AP-01 to 06 is implemented and awaits focused independent review.
+- Nothing is committed or deployed from this branch. Hosted compatibility is not verified. G05 remains **BLOCKED**.
+
+The entries below record the history of the line this branch started from.
+
 - Product planning direction: owner agreed to the technical proposal and emphasized original art direction.
-- Workspace: local Linux checkout on `feat/05-quality-assurance` with E05 V1 readiness changes based on `e9dcfd8`.
 - Repository: public `JoseAMota11/verificamente`, verified against GitHub's repository API. The local fetch and push remote is `https://github.com/JoseAMota11/verificamente.git`.
-- Latest: **E05 Vercel Services implementation**, offline evidence approved for commit after AGY's targeted re-review (D32). Nothing is deployed or provisioned, hosted live analysis is off and G05 is **BLOCKED**.
-- Current work: **E05 Vercel Preview preparation**. The preview is credential-free. Amplify Gen 3 remains a deployment alternative with a locally verified Node 24 artifact. Local text and Reel analysis use separate capacity limits and share provider quotas. S2, both catalog bindings and public scenarios retain their existing contracts. Broader URL processing and canonical G05 are blocked.
 - E00 merged to `main` through pull request #1 as merge commit `304b57d344634ec5436c74034fe85013aa695bd5`. The tip of the merged branch was `9364e0d`.
 - E01 baseline: `main` and `origin/main` at `304b57d`, verified with a clean working tree before branching.
 - E03-A baseline: clean `main`, `HEAD`, local `origin/main` and GitHub `refs/heads/main` at `f5b17e3c1d4e3e5c568cfb672d7a2a6580c06aa9` before branching to `feat/03-verification`.
@@ -61,6 +66,8 @@ Planning baseline: 2026-12-08.
 | D30 | Select S2 for local Groq verification of authorized WhatsApp text and enrolled Instagram transcripts. Use the corrected academic catalog revision 2, retain historical bindings and Gemini behavior, and preserve the experimental workspaces. | Owner decision 2026-12-12. Research is closed and the owner accepts the documented extraction and classification limitations. TikTok automatic processing is outside this assignment. No live verification, acquisition or G05 closure was authorized. |
 | D31 | Deploy the application, audiovisual processing and S2 verification together on Vercel Services, with Python as an internal service. Hosted live analysis is explicit, disabled by default and needs cross-instance quota enforcement. | Owner assignment 2026-12-12. Implemented with a container runtime for the Python service, pending independent review. Supersedes the Python service and Docker exclusions in the technical specification for this path. No deployment, live verification, acquisition or G05 closure was authorized. |
 | D32 | Approve the [D24/D31 amendment](#approved-d24d31-amendment-d32) for trusted hosted server-side authorization. Approve Upstash Redis Free exclusively for operational quota counters, reservations and opaque lease identifiers. Approve removal of the three-publication numerical cap while preserving individual publication authorization. | Owner decision 2026-12-12, after AGY's targeted re-review. Does not authorize provisioning, deployment, hosted live activation, live inference, media acquisition, paid resources, merge or G05 closure. |
+| D33 | Prioritize the university presentation: INTEC-inspired identity without the university logo, dedicated educational cases and scientific sources sections, simplified verification page. No live inference, acquisition, paid operation, verifier change, commit or deployment. | Owner assignment 2026-12-16. Implemented on `feat/academic-presentation` from `8867a83`, awaiting owner review. G05 remains BLOCKED. |
+| D34 | Keep the academic release independent from `main`, with automatic Git deployments disabled in its `vercel.json` (`git.deploymentEnabled: false`; applies to any branch containing that configuration, not retroactively to `main`). Preserve the INTEC-inspired identity without claiming endorsement, the CBT «Parcialmente respaldada» classification, the disabled verification form and debate mode. | Owner decision 2026-12-16 (AUD-AP-01 and audit follow-up). |
 
 ## Open dependencies
 
@@ -1811,3 +1818,70 @@ E05 candidate on `fix/hosted-diagnostics` at unchanged HEAD and verified remote 
 B01 and B02 are ready for independent AGY review under the Audit Standard and QA Plan. No live inference, audiovisual acquisition, full regression suite, browser checks, commit, push, merge, or deployment occurred.
 
 B05 scientific classification consistency remains open and was outside this assignment. The exact cause of the reported span failure remains unresolved. G05 remains BLOCKED.
+
+## Academic presentation redesign (D33) — 2026-12-16
+
+Worktree `verificamente-academic-presentation`, branch `feat/academic-presentation`, baseline `8867a83`. Not committed, not deployed. Implementation by Claude Code. Independent review: NOT RUN.
+
+**Delivered:** new tokens and typography, recoloured mark and illustrations, six-item navigation, reworked home, `/casos` with six cases at `/casos/[slug]`, `/fuentes`, and a `/verificar` without example cards. The analysis API, example fixtures, catalogs, policies and providers are unchanged. The only server copy change is in failure guidance, which now points to the cases.
+
+**Scientific content provenance**
+
+- The bibliography is a read-only projection of catalog revision `academic-2` (`src/lib/evidence/public-sources.ts`): 6 sources, 30 criteria, all draft. 4 sources and 24 criteria are eligible for the verifier; 2 sources support education only. Revision `academic-1` statements are contained unchanged.
+- `src/content/source-notes.ts` adds relevance text, APA author names and, for the two NIMH pages, the revision year and publication number that the catalog records in its own notes.
+- `src/content/cases.ts` holds synthetic publications and authored conclusions. Each cites catalog criteria; tests enforce eligibility, topic and that abstentions cite no deciding criterion. The three earlier academic examples are carried over with the same conclusions. They are not output of the S2 verifier or of any experiment.
+- On 2026-12-16 the six source pages were read: titles, visible dates and publication number matched the catalog.
+
+**Limitations**
+
+- No criterion, explanation or case has professional review.
+- NCCIH date: the official page prints «Last Updated: September 2024» (read from its raw HTML on 2026-12-16). It is recorded in `src/content/source-notes.ts`; the scientific catalog is unchanged and still undated.
+- «Si sientes palpitaciones, seguro es ansiedad» and «Si ya no disfrutas tu pasatiempo favorito, tienes depresión» are «Evidencia insuficiente» by owner decision (2026-12-16): an isolated symptom does not establish a diagnosis. The partial CBT claim rests on «diversos» versus «todos».
+- Debate mode uses the CSS `:has()` selector. Automated browser checks ran in Chromium only.
+
+**Checks (offline, no provider credentials)**
+
+| Command | Result |
+|---|---|
+| `npm run typecheck` | Exit 0 |
+| `npm run lint` | Exit 0 |
+| `npm run test` | 36 files, 822 passed, 12 skipped |
+| `npm run build` | Exit 0, 16 static pages generated |
+| `npx playwright test` | 40 passed, Chromium, includes axe checks and 320 px reflow |
+
+Owner manual checks pending: Firefox, Edge, 200 % zoom, assistive technology, projector legibility.
+
+**Open owner decisions:** approve the visual identity and compositions; confirm use of the INTEC palette and name as a student project; accept or change the CBT classification above; keep or hide the preview form on `/verificar`; decide how this branch integrates with `fix/hosted-verification-reliability`, which also edits `PROJECT_STATUS.md`.
+
+### Responsive navigation fix — 2026-12-16
+
+The mobile menu laid its links out in a row: `.site-header .wrap` also matched the menu list, so at 320 and 390 px the last links sat off screen. The header row now has its own class, the panel lists one destination per row with an icon and active indicator, and the panel is used below `62em` (992 px at default text size). Focus returns to the toggle when a menu link is followed.
+
+Checks, run on a copy of the worktree: `npm run typecheck` and `npm run lint` exit 0; `npm run build` then `npx playwright test -g "menu|navigation|reflows|accessibility|skip link|presentation path"`: 33 passed, Chromium. 200 % zoom was emulated as a 640 px viewport. The unit suite and full browser suite were not rerun. Owner manual checks remain pending.
+
+### Final presentation polish — 2026-12-16
+
+Statistics on `/fuentes` now align; the two isolated-symptom claims are «Evidencia insuficiente»; the NCCIH reference is dated September 2024; Aprende shows dates in Spanish long format (`src/lib/format-date.ts`). No scientific logic or catalog data changed.
+
+Checks, offline: `npm run typecheck` and `npm run lint` exit 0; `npx vitest run` on `presentation`, `pages` and `ux-refinement`: 70 passed; `npm run build` (16 static pages) and `npx playwright test tests/e2e/smoke.spec.ts`: 52 passed, Chromium, run on a copy of the worktree. Every page was screenshotted at 390, 768 and 1280 px, with an automated overflow check also at 320 and 1024 px. The rest of the unit and integration suite was not rerun. Independent review NOT RUN. G05 remains BLOCKED.
+
+### Academic demo deployment preparation — 2026-12-16
+
+- `vercel.json` declares a standard Next.js project (`framework: nextjs`) with no services, bindings or rewrites, and sets `git.deploymentEnabled: false`. The restriction applies to any branch that contains this configuration; it does not act retroactively on `main`. `.vercelignore` leaves the container Dockerfile, transcription and acquisition sources out of the upload. The sources remain in the repository. **Merging this `vercel.json` into `main` would remove the Services deployment and disable automatic deployments there.**
+- Demo-only lock: `src/lib/analysis/academic-presentation.ts`. The analysis route wires no live processing, `next.config.ts` forces the existing `VERIFICAMENTE_DEMO_ONLY` restriction, and `/verificar` shows the form with submission disabled. No environment variable can override it.
+- The universal therapy claim stays «Parcialmente respaldada» (§4 of the methodology: supported core, scope the source does not reach).
+- Checks, offline with fake credentials: typecheck and lint exit 0; 10 relevant unit and integration files, 346 passed; a build without the ignored paths succeeded (16 static pages, no tool files traced); Playwright 36 passed, 17 form-submission tests skipped while locked. A server started with contradictory live settings made no outbound connection or child process. Control with the lock off in a scratch copy: 52 passed, 1 skipped, and the same trap recorded calls to the shared store.
+- Not done: no Vercel build or deployment; independent review NOT RUN. G05 remains BLOCKED.
+
+### Academic release audit remediation — 2026-12-16
+
+Audited candidate (owner-supplied): tracked diff SHA-256 `9613e8da3b26bad23c034834a6471406b2bdecb7fb770cf75f570e2ec44e6e8d`, combined manifest `151c16adba9078b53aaa62257698e95d420286b46699106faecb58398db13c21`.
+
+| Finding | Disposition |
+|---|---|
+| AUD-AP-01 Branch isolation | Owner decision recorded (D34). Deployment restriction preserved. No merge. |
+| AUD-AP-02 Deployment compatibility | `maxDuration` 10 (live mode needs 300). Services project options and Node version documented in README. Hosted compatibility NOT VERIFIED. |
+| AUD-AP-03 Documentation | README and this header describe the academic branch. |
+| AUD-AP-04 Debate mode | The takeaway section is hidden with the other conclusions (`display: none`), with browser assertions. |
+| AUD-AP-05 Spanish agreement | Tallies and the evaluated-claims sentence agree in number. |
+| AUD-AP-06 NCCIH date | Presentation-layer date unchanged. Catalog unchanged. |

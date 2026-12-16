@@ -1,13 +1,15 @@
 # Third-party notices
 
-VerificaMente self-hosts two typefaces. At build time, `next/font/google` downloads the font files from Google Fonts and serves them with the application. Both typefaces are licensed under the SIL Open Font License, Version 1.1. The license files below are verbatim copies of the upstream `OFL.txt` files in the [google/fonts](https://github.com/google/fonts) repository, which distributes these families.
+VerificaMente self-hosts two typefaces, EB Garamond and Lato (D33). Fraunces and Geist remain listed for the archived E01 design proposal. At build time, `next/font/google` downloads the font files from Google Fonts and serves them with the application. All four are licensed under the SIL Open Font License, Version 1.1. The license files below are verbatim copies of the upstream `OFL.txt` files in the [google/fonts](https://github.com/google/fonts) repository, which distributes these families.
 
 | Typeface | Copyright notice (upstream) | License text | Upstream source |
 |---|---|---|---|
+| EB Garamond | Copyright 2017 The EB Garamond Project Authors (https://github.com/octaviopardo/EBGaramond12) | [licenses/EBGaramond-OFL.txt](licenses/EBGaramond-OFL.txt) | `ofl/ebgaramond/OFL.txt` at google/fonts commit `214da10a99e5a6d390cb7465c4bd217f4d3f41ce` |
+| Lato | Copyright (c) 2010-2014 by tyPoland Lukasz Dziedzic, with Reserved Font Name "Lato" | [licenses/Lato-OFL.txt](licenses/Lato-OFL.txt) | `ofl/lato/OFL.txt` at google/fonts commit `214da10a99e5a6d390cb7465c4bd217f4d3f41ce` |
 | Fraunces | Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces) | [licenses/Fraunces-OFL.txt](licenses/Fraunces-OFL.txt) | `ofl/fraunces/OFL.txt` at google/fonts commit `581699fcc0df7715a0f944e28b1a18d38e4aad62` |
 | Geist | Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git) | [licenses/Geist-OFL.txt](licenses/Geist-OFL.txt) | `ofl/geist/OFL.txt` at google/fonts commit `1d9058a0342c5900d6088cdf81a518291edb45e3` |
 
-The commit identifiers are the latest upstream commits that changed each file, retrieved on 2026-12-08.
+For Fraunces and Geist the commit identifiers are the latest upstream commits that changed each file, retrieved on 2026-12-08. For EB Garamond and Lato it is the repository head at retrieval on 2026-12-16.
 
 All other visual assets (logo, icons, illustrations) are original project work. Their provenance is recorded in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) §8.
 

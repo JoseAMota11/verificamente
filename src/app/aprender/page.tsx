@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/format-date";
 import type { Metadata } from "next";
 import { Fragment } from "react";
 import { Icon } from "@/components/ui/Icon";
@@ -5,7 +6,7 @@ import { Illustration } from "@/components/ui/Illustration";
 import { educationDisclaimer, guide, guideIntro, pieces } from "@/content/education";
 import { loadEvidenceCatalog } from "@/lib/evidence/catalog";
 
-export const metadata: Metadata = { title: "Aprender" };
+export const metadata: Metadata = { title: "Aprende" };
 
 const catalog = loadEvidenceCatalog();
 const sourcesById = new Map(catalog.sources.map((source) => [source.id, source]));
@@ -17,7 +18,7 @@ export default function LearnPage() {
       <header className="mag-head">
         <div className="wrap grid">
           <div className="copy">
-            <span className="label">Aprender</span>
+            <span className="label">Aprende</span>
             <h1>
               Lecturas breves para <em>entender antes de compartir</em>.
             </h1>
@@ -125,9 +126,9 @@ export default function LearnPage() {
                       <span className="m">
                         {[
                           source.organization,
-                          source.publishedAt && `Publicado ${source.publishedAt}`,
-                          source.updatedAt && `Actualizado ${source.updatedAt}`,
-                          `Consultado ${source.accessedAt}`,
+                          source.publishedAt && `Publicado el ${formatDate(source.publishedAt)}`,
+                          source.updatedAt && `Actualizado el ${formatDate(source.updatedAt)}`,
+                          `Consultado el ${formatDate(source.accessedAt)}`,
                         ].filter(Boolean).join(" · ")}
                       </span>
                     </span>

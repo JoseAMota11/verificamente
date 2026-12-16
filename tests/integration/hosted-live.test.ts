@@ -17,6 +17,8 @@ import { publicAnalysisResultSchema, type FailureReason } from "@/types/analysis
 import s2Development from "../fixtures/analysis/s2-development-cases.json";
 
 vi.mock("server-only", () => ({}));
+// These suites cover the preserved live implementation. The academic lock is tested in academic-deployment.test.ts.
+vi.mock("@/lib/analysis/academic-presentation", () => ({ ACADEMIC_PRESENTATION: false }));
 
 const reel = "https://www.instagram.com/reels/Demo01";
 const sentence = "Los trastornos de ansiedad pueden incluir palpitaciones.";
