@@ -117,6 +117,18 @@ describe.skipIf(!port)("shared quota and capacity on Redis", () => {
     expect(await instance().reserve(1)).toBeUndefined();
   });
 
+  it("retains the full S2 reservation after a response that reports lower actual usage", async () => {
+    const quota = instance();
+    const reserved = 7_590;
+    const reservation = (await quota.reserve(reserved))!;
+    await quota.observe(reservation, Response.json({ usage: { total_tokens: 5_120 } }));
+    expect(await instance().reserve(reserved)).toBeUndefined();
+    expect(await quota.canReserve(411)).toBe(false);
+    expect(await command(["ZCARD", log])).toBe(1);
+    await age(60_000);
+    expect(await instance().reserve(reserved)).toMatchObject({ sequence: 2, total: 2 * reserved });
+  });
+
   it("propagates an upstream 429 and its Retry-After to every instance", async () => {
     const a = instance();
     const reservation = (await a.reserve(1_000))!;
