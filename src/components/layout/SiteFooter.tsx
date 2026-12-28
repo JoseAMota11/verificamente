@@ -20,7 +20,7 @@ export function SiteFooter() {
           </ul>
         </nav>
         <p className="small">
-          VerificaMente INTEC es un proyecto académico estudiantil. No implica aval ni operación institucional.
+          VerificaMente es un proyecto académico de innovación desarrollado por estudiantes del INTEC. No implica aval ni operación institucional.
         </p>
         <p className="fine">
           Este prototipo no ofrece diagnósticos ni recomendaciones de tratamiento. Los resultados describen afirmaciones

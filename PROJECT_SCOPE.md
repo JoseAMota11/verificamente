@@ -55,3 +55,7 @@ Google Forms questionnaire, Excel analysis, summary of research findings and any
 - No scope changes based solely on agent preference. Record owner-approved changes in PROJECT_STATUS.md and synchronize affected specs.
 
 - Academic prototype scope (owner decision D17, 2026-12-09): professional psychological approval is not a blocking prerequisite for the academic demonstration. It remains required for clinical validation or broader deployment. Materials must not be described as professionally approved.
+
+## Academic presentation amendment (D33)
+
+The owner added two public sections for the university presentation: `/casos` (prepared, synthetic educational cases) and `/fuentes` (public bibliography of the current scientific catalog). `/verificar` no longer offers precalculated examples and states when automated verification is unavailable. No account, storage, provider or live capability is added.

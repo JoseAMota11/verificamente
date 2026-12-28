@@ -13,8 +13,6 @@ const render = (state: DeskState, platform: "tiktok" | "instagram" | "whatsapp" 
       onPlatformChange={noop}
       onValueChange={noop}
       onSubmit={noop}
-      examples={[]}
-      onExample={noop}
       onCancel={noop}
       onReset={noop}
       onRetry={noop}
@@ -23,12 +21,12 @@ const render = (state: DeskState, platform: "tiktok" | "instagram" | "whatsapp" 
 
 
 describe("VerificationView states", () => {
-  it("initial: labelled form with three platforms, honest empty inventory, demo notice and no result", () => {
+  it("initial: labelled form with three platforms, honest unavailability and no result", () => {
     const markup = render({ kind: "idle" });
     expect(markup).toContain('<label class="qt" for="entrada">Pega el enlace del video</label>');
     expect(markup.match(/type="radio"/g)).toHaveLength(3);
-    expect(markup).toContain("Modo demostración.");
-    expect(markup).toContain("Todavía no hay ejemplos revisados disponibles.");
+    expect(markup).toContain("La verificación automática no está disponible");
+    expect(markup).not.toContain("Ejemplo");
     expect(markup).not.toContain("Lo que encontramos");
   });
 

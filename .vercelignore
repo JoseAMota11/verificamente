@@ -2,10 +2,11 @@
 .env*
 !.env.example
 /local
-tools/transcription/venv
-tools/transcription/models
-tools/media-acquisition/yt-dlp
-tools/media-acquisition/yt-dlp.download
+# Academic presentation: the deployment is Next.js only. The transcription container and the acquisition
+# tools stay in the repository but are never uploaded. tools/media-limits.json is still needed by the build.
+tools/Dockerfile
+tools/transcription
+tools/media-acquisition
 **/__pycache__
 test-results
 playwright-report

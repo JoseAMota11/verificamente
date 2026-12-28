@@ -105,13 +105,15 @@ export function createSharedGroqQuota(store: SharedStore | undefined, now = () =
       const tokens = groqRateHint(response.headers, "tokens");
       const requests = groqRateHint(response.headers, "requests");
       try {
-        await evalScript(store!, OBSERVE_SCRIPT, [QUOTA_KEYS[1]], [
+        const outcome = await evalScript(store!, OBSERVE_SCRIPT, [QUOTA_KEYS[1]], [
           reservation.sequence, reservation.total, reservation.at, backoff,
           tokens?.remaining ?? -1, tokens?.reset ?? 0, requests?.remaining ?? -1, requests?.reset ?? 0,
         ]);
+        if (outcome === 1) return;
       } catch {
-        if (backoff) unrecordedHold = Math.max(unrecordedHold, now() + backoff);
+        // A write can succeed even if its reply is lost.
       }
+      if (backoff) unrecordedHold = Math.max(unrecordedHold, now() + backoff);
     },
   };
 }
