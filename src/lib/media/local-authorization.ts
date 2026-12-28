@@ -5,7 +5,7 @@ import { z } from "zod";
 import type { LiveMediaConfig } from "../analysis/live-media";
 import { canonicalInstagramReel } from "./instagram-url";
 
-/** A resource bound on the file, not a publication limit: every publication still has to be listed. */
+/** A resource bound on the file, not a publication limit. */
 const MAX_FILE_BYTES = 64 * 1024;
 
 /** Closed vocabulary of reasons an existing enrollment file is refused. Never contains paths, URLs or file content. */
@@ -18,8 +18,11 @@ const enrollmentSchema = z.strictObject({
   /** The owner's separate acknowledgement of platform access, media rights, provider terms and B05. */
   ownerAuthorizedLocalDemonstration: z.literal(true),
   allowWhatsAppText: z.boolean().optional(),
+  /** Local only (D35): accept any public Instagram Reel, not just the listed ones. Absent means no. */
+  allowAnyPublicInstagramReel: z.boolean().optional(),
   enrolled: z.array(z.strictObject({ platform: z.literal("instagram"), url: z.string() })),
-}).refine(({ enrolled, allowWhatsAppText }) => enrolled.length > 0 || allowWhatsAppText === true);
+}).refine(({ enrolled, allowWhatsAppText, allowAnyPublicInstagramReel }) =>
+  enrolled.length > 0 || allowWhatsAppText === true || allowAnyPublicInstagramReel === true);
 
 /**
  * Server-owned, local-only authorization. It exists only when the owner creates the git-ignored file
@@ -55,5 +58,9 @@ export function loadLocalLiveMedia(file = resolve(process.cwd(), "local/live-med
   if (!enrolled.every((url) => url !== null)) return reject("invalid_url");
   // /reel/ and /reels/ forms of one publication count once.
   const unique = [...new Set(enrolled)];
-  return { enrolled: unique, ...(parsed.data.allowWhatsAppText ? { allowWhatsAppText: true } : {}) };
+  return {
+    enrolled: unique,
+    ...(parsed.data.allowWhatsAppText ? { allowWhatsAppText: true } : {}),
+    ...(parsed.data.allowAnyPublicInstagramReel ? { allowAnyPublicInstagramReel: true } : {}),
+  };
 }

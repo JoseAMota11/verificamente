@@ -41,6 +41,8 @@ E05-E10.1 authorizes a separate, local academic WhatsApp pasted-text path under 
 
 D30 selects S2 for the existing authorized local Groq paths for WhatsApp text and enrolled Instagram transcripts. S2 uses academic catalog revision 2 and the historical public examples retain revision 1. Experimental research is closed. The accepted extraction and classification limits do not establish clinical validation or close G05. TikTok automatic processing is outside this integration assignment and remains an open scope requirement.
 
+D35 lets an explicitly authorized local installation accept any public Instagram Reel, without listing each one. It is off by default and unavailable in every hosted build. Results are not guaranteed, and the interface says so before submission. TikTok, other Instagram formats and private or login-restricted publications remain unavailable.
+
 ## Explicit exclusions
 
 Authentication, profiles, account management, history, user persistence, dashboards, CMS/admin panel, clinical questionnaires, symptom screening, diagnoses, personalized treatment recommendations, chatbot, appointment booking, mobile app, browser extensions, additional networks, screenshot/image analysis, uploads in the public UI, payment/subscriptions, model training, vector database, microservices, impact analytics, extra product routes. No speculative institutional endorsement.

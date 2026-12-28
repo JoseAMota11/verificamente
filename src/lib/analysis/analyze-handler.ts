@@ -1,5 +1,8 @@
 import "server-only";
-import type { AnalysisResult, AnalyzeError, FailureReason, PublicAnalysisResult, PublicErrorCategory } from "../../types/analysis";
+import {
+  PROGRESS_MEDIA_TYPE, type AnalysisResult, type AnalyzeError, type AnalyzeProgress, type FailureReason, type PublicAnalysisResult,
+  type PublicErrorCategory,
+} from "../../types/analysis";
 import { canonicalInstagramReel } from "../media/instagram-url";
 import { LiveMediaError } from "../media/errors";
 import { ProviderError, verificationProviderReason } from "../providers/analysis-provider";
@@ -7,9 +10,12 @@ import { geminiConfigured, requestGeminiAnalysis } from "../providers/gemini-ana
 import { resolveVerificationProvider } from "../providers/verification-provider";
 import { validateAnalyzeRequest } from "../validation/analyze-request";
 import { resolveDemoAnalysis } from "./demo";
-import { failureGuidance } from "./failure-guidance";
+import { failureGuidance, withoutEnrollment } from "./failure-guidance";
 import { hostedLiveRequested } from "./hosted-gate";
-import { LIVE_MEDIA_BUDGET_MS, runLiveMediaAnalysis, runLiveWhatsAppAnalysis, type LiveAcademicVerifier, type LiveMediaConfig } from "./live-media";
+import {
+  acceptsAnyPublicReel, LIVE_MEDIA_BUDGET_MS, runLiveMediaAnalysis, runLiveWhatsAppAnalysis, VERIFICATION_RESERVE_MS,
+  type LiveAcademicVerifier, type LiveMediaConfig,
+} from "./live-media";
 import { toPublicResult } from "./public-result";
 import { ClaimLimitError, verifyAcademicContent, verifyContent, type RequestAnalysis } from "./verify-content";
 import { checkGroqAcademicMediaQuota, verifyGroqAcademic } from "./verify-groq-academic";
@@ -38,22 +44,28 @@ function succeed(result: AnalysisResult) {
   return json(toPublicResult(result));
 }
 
-type Failure = { category?: PublicErrorCategory; message?: string; next?: string };
+type Failure = { category?: PublicErrorCategory; message?: string; next?: string; retryAfterMs?: number };
 
 /** The only shape of an error that leaves the server. */
-function fail(code: ErrorCode, { category, message = errors[code][1], next }: Failure = {}) {
+function fail(code: ErrorCode, { category, message = errors[code][1], next, retryAfterMs }: Failure = {}) {
   return json({
     status: "error", code: code === "PROVIDER_ERROR" ? "ANALYSIS_FAILED" : code, message,
     ...(category ? { category } : {}), ...(next ? { next } : {}),
+    ...(retryAfterMs ? { retryAfterSeconds: Math.ceil(retryAfterMs / 1_000) } : {}),
   }, errors[code][0]);
 }
 
 /** A confirmed cause becomes a neutral category and its copy. Without one, the message stays generic. */
-function failBecause(code: ErrorCode, reason: FailureReason | undefined, textInput: boolean) {
+function failBecause(
+  code: ErrorCode, reason: FailureReason | undefined, textInput: boolean,
+  { retryAfterMs, anyPublicReel }: { retryAfterMs?: number; anyPublicReel?: boolean } = {},
+) {
   if (!reason) return fail(code);
   const { category, message, mediaMessage, next, mediaNext } = failureGuidance[reason];
+  const word = (copy: string) => anyPublicReel ? withoutEnrollment(copy) : copy;
   return fail(code, {
-    category, message: (textInput ? undefined : mediaMessage) ?? message, next: (textInput ? undefined : mediaNext) ?? next,
+    category, message: word((textInput ? undefined : mediaMessage) ?? message), next: word((textInput ? undefined : mediaNext) ?? next),
+    ...(category === "temporary_limit" ? { retryAfterMs } : {}),
   });
 }
 
@@ -101,6 +113,42 @@ async function readJson(request: Request, signal: AbortSignal) {
   }
 }
 
+type ProgressChannel = { onProgress: (progress: AnalyzeProgress) => void; signal: AbortSignal };
+
+/**
+ * Run one analysis. It answers with a single JSON response, unless the analysis starts waiting for capacity and the
+ * client accepts progress: then the wait, its end and that same JSON body are sent as NDJSON lines.
+ */
+async function withProgress(
+  request: Request, run: (request: Request, channel?: ProgressChannel) => Promise<Response>,
+): Promise<Response> {
+  if (!request.headers.get("accept")?.includes(PROGRESS_MEDIA_TYPE)) return run(request);
+  const encoder = new TextEncoder();
+  const abandoned = new AbortController();
+  let output!: ReadableStreamDefaultController<Uint8Array>;
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) { output = controller; },
+    cancel() { abandoned.abort(); },
+  });
+  const waiting = Promise.withResolvers<"waiting">();
+  const send = (line: string) => { if (!abandoned.signal.aborted) output.enqueue(encoder.encode(`${line}\n`)); };
+  const work = run(request, {
+    signal: abandoned.signal,
+    onProgress: (progress) => {
+      send(JSON.stringify(progress));
+      waiting.resolve("waiting");
+    },
+  });
+  const first = await Promise.race([work, waiting.promise]);
+  if (first !== "waiting") return first;
+  // The 200 status is already sent, so an unexpected rejection has to end the stream too. Otherwise the client waits forever.
+  void work.catch(() => fail("SERVICE_UNAVAILABLE")).then(async (response) => {
+    send(await response.text());
+    if (!abandoned.signal.aborted) output.close();
+  }).catch(() => output.error(new Error("Analysis stream failed")));
+  return new Response(stream, { headers: { "Content-Type": PROGRESS_MEDIA_TYPE, "Cache-Control": "no-store" } });
+}
+
 /** Authorization is fixed by server wiring, independently of mode, credentials and request fields. */
 export function createAnalyzeHandler({
   controlledAnalysisAuthorized = false,
@@ -123,10 +171,12 @@ export function createAnalyzeHandler({
     if (provider.name === "groq") return { verify: verifyGroqAcademic, checkMediaQuota: checkGroqAcademicMediaQuota };
     return { verify: (input) => verifyAcademicContent(input, provider.request) };
   };
-  return async function analyze(request: Request): Promise<Response> {
+  async function analyze(request: Request, channel?: ProgressChannel): Promise<Response> {
     const started = performance.now();
-    let signal = AbortSignal.any([request.signal, AbortSignal.timeout(60_000)]);
+    const client = channel ? AbortSignal.any([request.signal, channel.signal]) : request.signal;
+    let signal = AbortSignal.any([client, AbortSignal.timeout(60_000)]);
     let textInput = false;
+    let anyPublicReel = false;
     try {
       const payload = await readJson(request, signal);
       if (!payload.ok) return failInput(payload.code);
@@ -147,6 +197,7 @@ export function createAnalyzeHandler({
         && mode === "ai" && (!process.env.VERCEL || hostedLiveRequested()) ? input.request : undefined;
       const liveConfig = !demoOnly && (academicText || (input.request.inputType === "url" && (live || mode === "ai")))
         ? resolveLiveMedia() : undefined;
+      anyPublicReel = acceptsAnyPublicReel(liveConfig) === true;
       if (academicText && liveConfig?.allowWhatsAppText === true) {
         const verifier = resolveAcademicAnalysis();
         if (!verifier || !verificationReady()) return failBecause("SERVICE_UNAVAILABLE", "live_not_configured", textInput);
@@ -155,14 +206,15 @@ export function createAnalyzeHandler({
         signal.throwIfAborted();
         return succeed(result);
       }
-      if (live && liveConfig?.enrolled.includes(live)) {
+      if (live && liveConfig && (anyPublicReel || liveConfig.enrolled.includes(live))) {
         if (mode !== "ai") return failBecause("SERVICE_UNAVAILABLE", "live_not_configured", textInput);
         // Audiovisual analysis has its own bounded budget, still cancelled by the client.
         const budgetMs = liveConfig.budgetMs ?? LIVE_MEDIA_BUDGET_MS;
         const remainingMs = Math.max(0, budgetMs - Math.ceil(performance.now() - started));
-        signal = AbortSignal.any([request.signal, AbortSignal.timeout(remainingMs)]);
+        signal = AbortSignal.any([client, AbortSignal.timeout(remainingMs)]);
         const result = await runLiveMediaAnalysis(live, liveConfig, resolveAcademicAnalysis(), signal, verificationReady,
-          () => liveConfig.admit?.(request) ?? Promise.resolve());
+          () => liveConfig.admit?.(request) ?? Promise.resolve(),
+          liveConfig.hosted ? undefined : { until: started + budgetMs - VERIFICATION_RESERVE_MS, onProgress: channel?.onProgress });
         signal.throwIfAborted();
         return succeed(result);
       }
@@ -173,7 +225,7 @@ export function createAnalyzeHandler({
         else if (input.request.inputType === "url") {
           reason = mode !== "ai" || !liveConfig ? "link_not_prepared" : live ? "not_enrolled" : "unsupported_publication";
         }
-        return failBecause("CONTENT_UNAVAILABLE", reason, textInput);
+        return failBecause("CONTENT_UNAVAILABLE", reason, textInput, { anyPublicReel });
       }
       if (mode !== "ai" || !controlledAnalysisAuthorized) return failBecause("SERVICE_UNAVAILABLE", "text_analysis_disabled", textInput);
 
@@ -189,12 +241,15 @@ export function createAnalyzeHandler({
     } catch (error) {
       if (signal.aborted) return fail("ANALYSIS_TIMEOUT");
       if (error instanceof ClaimLimitError) return failBecause("INPUT_TOO_LONG", "too_many_claims", textInput);
-      if (error instanceof LiveMediaError) return failBecause(error.code, error.reason, textInput);
+      if (error instanceof LiveMediaError) {
+        return failBecause(error.code, error.reason, textInput, { retryAfterMs: error.retryAfterMs, anyPublicReel });
+      }
       if (error instanceof ProviderError) {
         return failBecause(error.code === "ANALYSIS_CANCELLED" ? "ANALYSIS_TIMEOUT" : error.code,
-          verificationProviderReason(error), textInput);
+          verificationProviderReason(error), textInput, { retryAfterMs: error.detail?.retryAfterMs });
       }
       return fail("SERVICE_UNAVAILABLE");
     }
-  };
+  }
+  return (request: Request) => withProgress(request, analyze);
 }

@@ -202,6 +202,7 @@ textarea.input { min-height: 160px; padding-left: 14px; resize: vertical; }
 .state-panel > * { min-width: 0; }
 .state-full { grid-column: 1 / -1; }
 .state-full > .actions { margin-top: 0; }
+.countdown { font-variant-numeric: tabular-nums; }
 .failure-message { font-weight: 600; color: var(--vm-deep); }
 .state-panel .actions a.btn.secondary { color: var(--vm-deep); }
 @media (max-width: 640px) { .state-panel { grid-template-columns: 1fr; } .state-panel > :first-child { max-width: 200px; } }

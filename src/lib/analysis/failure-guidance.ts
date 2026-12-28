@@ -4,8 +4,8 @@ import "server-only";
  * The server-side mapping from each internal failure cause to what the public response may say: a neutral
  * category plus Spanish copy (`message`, `next`). The cause itself is never serialized.
  *
- * `temporarily_unavailable` is used only when the same request can plausibly succeed later. Nothing retries
- * automatically.
+ * `temporarily_unavailable` is a failure after which the same request can plausibly succeed. `temporary_limit` and
+ * `daily_limit` are not failures of the content or the analysis. Nothing retries automatically.
  */
 import type { FailureReason, PublicErrorCategory } from "../../types/analysis";
 import { GEMINI_MEDIA_SIZE_LIMIT_LABEL, MAX_MEDIA_DURATION_SECONDS, MAX_TRANSCRIPT_LENGTH, MEDIA_SIZE_LIMIT_LABEL } from "../media/public-limits";
@@ -22,6 +22,9 @@ export type FailureGuidance = {
 
 const tryAnother = "Prueba con otra publicación habilitada.";
 const retryLater = "Espera unos minutos y vuelve a intentarlo.";
+/** The same copy for an installation that accepts any public Reel, where nothing has to be enrolled. */
+export const withoutEnrollment = (copy: string) => copy.replace(/ habilitad[oa]s?(?: por el equipo)?/gu, "");
+
 const askTeam = "Avisa al equipo del proyecto o revisa un caso de análisis preparado.";
 
 export const failureGuidance: Record<FailureReason, FailureGuidance> = {
@@ -56,7 +59,7 @@ export const failureGuidance: Record<FailureReason, FailureGuidance> = {
     next: askTeam,
   },
   analysis_in_progress: {
-    category: "temporarily_unavailable",
+    category: "temporary_limit",
     message: "La capacidad para este tipo de análisis está ocupada.",
     next: "Vuelve a intentarlo cuando termine un análisis en curso.",
   },
@@ -168,9 +171,14 @@ export const failureGuidance: Record<FailureReason, FailureGuidance> = {
     next: "Usa un contenido más corto.",
   },
   provider_rate_limited: {
-    category: "temporarily_unavailable",
-    message: "El servicio de análisis está temporalmente ocupado.",
-    next: "Espera unos minutos y vuelve a intentarlo con el mismo contenido, o revisa un caso de análisis preparado.",
+    category: "temporary_limit",
+    message: "El servicio de análisis admite una cantidad limitada de contenido por minuto y ahora está al máximo.",
+    next: "Tu contenido no tiene ningún problema. Cuando pase la espera, vuelve a intentarlo.",
+  },
+  provider_daily_limit: {
+    category: "daily_limit",
+    message: "El servicio de análisis ya no admite más contenido por ahora: se alcanzó su límite diario.",
+    next: "Esperar unos minutos no lo resuelve. Vuelve a intentarlo más tarde o mañana. Mientras tanto, puedes revisar los casos de análisis preparados.",
   },
   provider_unavailable: {
     category: "temporarily_unavailable",

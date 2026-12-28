@@ -31,7 +31,7 @@ function transfers(platform: Platform, liveAnalysis: LiveAnalysis): { steps: str
     const sameService = transcription?.termsUrl === verification.termsUrl;
     return {
       steps: [
-        "Se contacta a Instagram para descargar temporalmente el video de un Reel habilitado.",
+        `Se contacta a Instagram para descargar temporalmente el video ${liveAnalysis.media.anyPublicReel ? "del Reel que indiques" : "de un Reel habilitado"}.`,
         transcription
           ? "Un servicio externo recibe el video y su audio para transcribir lo que se dice."
           : "El servidor de VerificaMente transcribe el audio del video. El archivo permanece en el servidor durante este paso.",

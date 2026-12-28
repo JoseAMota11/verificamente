@@ -35,6 +35,6 @@ export const failureReasonSchema = z.enum([
   "no_speech", "unclear_speech", "transcript_too_long", "transcription_timeout", "transcription_failed",
   "transcription_unavailable", "transcription_media_too_large", "transcription_payload_too_large",
   // Scientific verification and providers
-  "verification_timeout", "verification_failed", "verification_input_too_large", "too_many_claims", "provider_rate_limited", "provider_unavailable",
+  "verification_timeout", "verification_failed", "verification_input_too_large", "too_many_claims", "provider_rate_limited", "provider_daily_limit", "provider_unavailable",
 ]);
 export type FailureReason = z.infer<typeof failureReasonSchema>;

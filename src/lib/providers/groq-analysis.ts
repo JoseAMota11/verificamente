@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
-import { ProviderError, providerFailure, type StructuredAnalysisInput } from "./analysis-provider.ts";
-import { createGroqQuota, GROQ_FREE_TPM, type GroqQuota } from "./groq-quota.ts";
+import { ProviderError, providerFailure, transportDetail, type QuotaHold, type StructuredAnalysisInput } from "./analysis-provider.ts";
+import { createGroqQuota, GROQ_FREE_TPM, type GroqQuota, type QuotaRefusal } from "./groq-quota.ts";
 import { sharedStore } from "../quota/redis-store.ts";
 import { createSharedGroqQuota } from "../quota/shared-groq-quota.ts";
 import { hostedLiveRequested } from "../analysis/hosted-gate.ts";
@@ -23,8 +23,58 @@ export function groqConfigured(env: Record<string, string | undefined> = process
   return configuredKey(env) !== undefined;
 }
 
-export async function checkGroqQuota(minimumTokens: number) {
-  if (!await activeQuota().canReserve(minimumTokens)) throw new ProviderError("SERVICE_UNAVAILABLE", "failed", { category: "local_quota" });
+const quotaError = (refusal?: QuotaRefusal) =>
+  new ProviderError("SERVICE_UNAVAILABLE", "failed", { category: "local_quota", ...refusal });
+
+/**
+ * Ask once. A limit can expire between the refusal and the question of how long it lasts: only then, ask once more.
+ * Neither a refused reservation nor a check spends quota. A quota that never reports times is not asked again.
+ */
+async function admitted<Granted>(quota: GroqQuota, tokens: number, ask: () => Granted | Promise<Granted>) {
+  let granted = await ask();
+  let refusal = granted ? undefined : quota.refusal?.(tokens);
+  if (!granted && !refusal && quota.refusal) {
+    granted = await ask();
+    if (!granted) refusal = quota.refusal(tokens);
+  }
+  return { granted, refusal };
+}
+
+/** `maxWaitMs` admits work that reaches the provider later: it is refused only if the quota would still be short then. */
+export async function checkGroqQuota(minimumTokens: number, maxWaitMs = 0) {
+  const quota = activeQuota();
+  const { granted, refusal } = await admitted(quota, minimumTokens, () => quota.canReserve(minimumTokens));
+  if (granted) return;
+  if (refusal?.retryAfterMs !== undefined && refusal.retryAfterMs <= maxWaitMs) return;
+  throw quotaError(refusal);
+}
+
+function pause(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const stop = () => { clearTimeout(timer); reject(signal!.reason); };
+    const timer = setTimeout(() => { signal?.removeEventListener("abort", stop); resolve(); }, ms);
+    if (signal?.aborted) return stop();
+    signal?.addEventListener("abort", stop, { once: true });
+  });
+}
+
+/**
+ * Reserve now, or once the minute window clears if the caller allows a wait. Nothing has been sent at this point.
+ * `onResume` runs after every wait, before anything else can fail.
+ */
+async function reserveOrWait(quota: GroqQuota, tokens: number, onResume: () => void, hold?: QuotaHold, signal?: AbortSignal) {
+  for (let waited = false; ; waited = true) {
+    const { granted: reservation, refusal } = await admitted(quota, tokens, () => quota.reserve(tokens));
+    if (reservation) {
+      if (waited) hold?.onProgress?.({ status: "processing" });
+      return reservation;
+    }
+    const wait = refusal?.retryAfterMs;
+    if (!hold || wait === undefined || performance.now() + wait > hold.until) throw quotaError(refusal);
+    hold.onProgress?.({ status: "waiting", retryAfterSeconds: Math.max(1, Math.ceil(wait / 1_000)) });
+    await pause(wait, signal);
+    onResume();
+  }
 }
 
 /** Use the same strict wire subset tested experimentally. Full bounds remain enforced by Zod locally. */
@@ -89,12 +139,14 @@ function parseGroqCandidate(raw: unknown): unknown {
 export async function requestGroqAnalysis<Schema extends z.ZodObject>(
   input: StructuredAnalysisInput<Schema>,
   completionTokens?: number,
+  hold?: QuotaHold,
 ): Promise<{ untrustedOutput: z.output<Schema> }> {
   const apiKey = configuredKey(process.env);
   if (!apiKey) throw new ProviderError("SERVICE_UNAVAILABLE", "failed", { category: "verification_not_configured" });
-  const started = performance.now();
-  const deadline = AbortSignal.timeout(deadlineMs);
-  const signal = input.signal ? AbortSignal.any([input.signal, deadline]) : deadline;
+  let started = performance.now();
+  let deadline = AbortSignal.timeout(deadlineMs);
+  const bounded = () => input.signal ? AbortSignal.any([input.signal, deadline]) : deadline;
+  let signal = bounded();
   try {
     signal.throwIfAborted();
     const { GROQ_COMPLETION_TOKENS, groqReservedTokens } = await import("./groq-token-budget.ts");
@@ -108,8 +160,13 @@ export async function requestGroqAnalysis<Schema extends z.ZodObject>(
     }
     // Reserve atomically immediately before dispatch. Failed or ambiguous attempts keep their reservation.
     const quota = activeQuota();
-    const reservation = await quota.reserve(reserved);
-    if (!reservation) throw new ProviderError("SERVICE_UNAVAILABLE", "failed", { category: "local_quota" });
+    const reservation = await reserveOrWait(quota, reserved, () => {
+      // The 30 s bound the provider request. The wait before it is bounded by `hold.until`, so the timer that ran
+      // during the wait says nothing about what follows, including a refusal.
+      started = performance.now();
+      deadline = AbortSignal.timeout(deadlineMs);
+      signal = bounded();
+    }, hold, input.signal);
     signal.throwIfAborted();
     const response = await fetch(endpoint, {
       method: "POST", redirect: "error", cache: "no-store", signal,
@@ -121,6 +178,11 @@ export async function requestGroqAnalysis<Schema extends z.ZodObject>(
       void response.body?.cancel().catch(() => {});
       if (response.status === 401 || response.status === 403) {
         throw new ProviderError("SERVICE_UNAVAILABLE", "failed", { category: "verification_not_configured", httpStatus: response.status });
+      }
+      if (response.status === 429) {
+        throw new ProviderError("SERVICE_UNAVAILABLE", "failed", {
+          ...transportDetail({ status: 429 }), ...quota.refusal?.(reserved),
+        });
       }
       throw providerFailure({ status: response.status });
     }

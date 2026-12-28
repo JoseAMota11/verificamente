@@ -6,7 +6,7 @@ import { POST } from "@/app/api/analyze/route";
 import academic from "@/data/examples/academic.json";
 import { createAnalyzeHandler } from "@/lib/analysis/analyze-handler";
 import { failureGuidance } from "@/lib/analysis/failure-guidance";
-import { LIVE_MEDIA_BUDGET_MS, type LiveMediaConfig } from "@/lib/analysis/live-media";
+import { LIVE_MEDIA_BUDGET_MS, VERIFICATION_RESERVE_MS, type LiveMediaConfig } from "@/lib/analysis/live-media";
 import { s2OutputSchema, type S2Claim } from "@/lib/analysis/safeguard";
 import type { RequestAnalysis } from "@/lib/analysis/verify-content";
 import { MediaAcquisitionError } from "@/lib/media/errors";
@@ -48,7 +48,7 @@ function post(payload: unknown, run = handler, extra: RequestInit = {}) {
   }));
 }
 
-async function expectError(response: Response, status: number, code: string, reason?: FailureReason) {
+async function expectError(response: Response, status: number, code: string, reason?: FailureReason, retryAfterSeconds?: number) {
   expect(response.status).toBe(status);
   expect(response.headers.get("cache-control")).toBe("no-store");
   const body = await response.json();
@@ -58,6 +58,7 @@ async function expectError(response: Response, status: number, code: string, rea
     message: (body.next === known.mediaNext ? known.mediaMessage : undefined) ?? known.message,
     // Only the WhatsApp path keeps the text recovery step. Every other request here is a video link.
     next: body.next === known.next ? known.next : known.mediaNext,
+    ...(retryAfterSeconds ? { retryAfterSeconds } : {}),
   } : {
     status: "error", code, message: expect.any(String),
     ...(code === "INVALID_INPUT" || code === "INPUT_TOO_LONG" ? { category: "invalid_input" } : {}),
@@ -740,15 +741,315 @@ const localText = () => createAnalyzeHandler({
   requestAnalysis: analysis, resolveLiveMedia: () => ({ ...config, allowWhatsAppText: true }),
 });
 
-it("checks shared quota before Reel acquisition and can reserve the complete request after the window clears", async () => {
+/** Advance the quota clock and the pending wait together. */
+async function advance(ms: number) {
+  groqTestTime += ms;
+  await vi.advanceTimersByTimeAsync(ms);
+}
+const progressHeaders = { headers: { "Content-Type": "application/json", Accept: "application/json, application/x-ndjson" } };
+function lines(response: Response) {
+  expect(response.status).toBe(200);
+  expect(response.headers.get("content-type")).toBe("application/x-ndjson");
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
+  return {
+    next: async () => { const { value } = await reader.read(); return value && JSON.parse(value); },
+    cancel: () => reader.cancel(),
+  };
+}
+const fakeWait = () => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+afterEach(() => { vi.useRealTimers(); });
+
+it("starts a Reel while the minute window is busy, then waits before the only verification request", async () => {
   useGroq();
   const real = createAnalyzeHandler({ resolveLiveMedia: () => ({ ...config, allowWhatsAppText: true }) });
   outbound.mockResolvedValueOnce(groqResult()).mockResolvedValueOnce(groqResult());
   expect((await post(whatsApp, real)).status).toBe(200);
+  fakeWait();
+  groqTestTime += 10_000;
+  const progress = lines(await post(url(), real, progressHeaders));
+  expect(await progress.next()).toEqual({ status: "waiting", retryAfterSeconds: 50 });
+  expect(acquire).toHaveBeenCalledOnce();
+  expect(transcribe).toHaveBeenCalledOnce();
+  // The video is gone before the wait, and the only media slot stays taken.
+  expect(existsSync(acquire.mock.calls[0][2])).toBe(false);
+  await expectError(await post(url(), real), 429, "RATE_LIMITED", "analysis_in_progress");
+  await advance(49_999);
   expect(outbound).toHaveBeenCalledOnce();
-  await expectError(await post(url(), real), 503, "SERVICE_UNAVAILABLE", "provider_rate_limited");
+  await advance(1);
+  expect(await progress.next()).toEqual({ status: "processing" });
+  expect(publicAnalysisResultSchema.parse(await progress.next())).toMatchObject({ status: "completed", inputOrigin: "transcript" });
+  expect(await progress.next()).toBeUndefined();
+  expect(outbound).toHaveBeenCalledTimes(2);
+  expect(acquire).toHaveBeenCalledOnce();
+});
+
+it("waits the same way for a client that only accepts JSON", async () => {
+  useGroq();
+  const real = createAnalyzeHandler({ resolveLiveMedia: () => ({ ...config, allowWhatsAppText: true }) });
+  outbound.mockResolvedValueOnce(groqResult()).mockResolvedValueOnce(groqResult());
+  expect((await post(whatsApp, real)).status).toBe(200);
+  fakeWait();
+  const pending = post(url(), real);
+  while (vi.getTimerCount() === 0) await new Promise((resolve) => setImmediate(resolve));
+  await advance(60_000);
+  const response = await pending;
+  expect(response.headers.get("content-type")).toMatch(/^application\/json/);
+  expect(publicAnalysisResultSchema.parse(await response.json()).status).toBe("completed");
+});
+
+it.each(["request", "stream"])("sends nothing and frees the slot when the client leaves during the wait (%s)", async (how) => {
+  useGroq();
+  const real = createAnalyzeHandler({ resolveLiveMedia: () => ({ ...config, allowWhatsAppText: true }) });
+  outbound.mockResolvedValueOnce(groqResult()).mockResolvedValueOnce(groqResult());
+  expect((await post(whatsApp, real)).status).toBe(200);
+  fakeWait();
+  const client = new AbortController();
+  const progress = lines(await post(url(), real, { ...progressHeaders, signal: client.signal }));
+  expect(await progress.next()).toMatchObject({ status: "waiting" });
+  if (how === "request") {
+    client.abort();
+    expect(await progress.next()).toMatchObject({ status: "error", code: "ANALYSIS_TIMEOUT" });
+  } else await progress.cancel();
+  await advance(60_000);
+  expect(vi.getTimerCount()).toBe(0);
+  expect(outbound).toHaveBeenCalledOnce();
+  expect((await post(url(), real)).status).toBe(200);
+  expect(outbound).toHaveBeenCalledTimes(2);
+});
+
+/** `AbortSignal.timeout` on the fake clock, so provider deadlines elapse together with the wait. Call after `fakeWait`. */
+function fakeDeadlines() {
+  return vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
+    const controller = new AbortController();
+    setTimeout(() => controller.abort(new DOMException("private-marker", "TimeoutError")), ms);
+    return controller.signal;
+  });
+}
+
+/** A Reel waits 59 s for the window of a text request whose own response arrives 20 s into that wait. */
+async function reelWaitingFor(late: Response) {
+  const real = createAnalyzeHandler({ resolveLiveMedia: () => ({ ...config, allowWhatsAppText: true }) });
+  const inFlight = Promise.withResolvers<Response>();
+  outbound.mockImplementationOnce(() => inFlight.promise);
+  const first = post(whatsApp, real);
+  await vi.waitFor(() => expect(outbound).toHaveBeenCalledOnce());
+  fakeWait();
+  fakeDeadlines();
+  groqTestTime += 1_000;
+  const progress = lines(await post(url(), real, progressHeaders));
+  expect(await progress.next()).toEqual({ status: "waiting", retryAfterSeconds: 59 });
+  await advance(20_000);
+  inFlight.resolve(late);
+  await first;
+  return progress;
+}
+
+it.each([
+  ["a daily limit", { "retry-after": "7200" }, "provider_daily_limit", undefined],
+  // 100 s from second 21, asked again at second 60.
+  ["a temporary limit", { "retry-after": "100" }, "provider_rate_limited", 61],
+] as const)("keeps %s found after a wait longer than the 30 s provider deadline", async (_name, headers, reason, seconds) => {
+  useGroq();
+  const progress = await reelWaitingFor(new Response("private-marker", { status: 429, headers }));
+  await advance(39_000);
+  const { category, message } = failureGuidance[reason];
+  const outcome = analyzeErrorSchema.parse(await progress.next());
+  expect(outcome).toMatchObject({ code: "SERVICE_UNAVAILABLE", category, message });
+  expect(outcome.retryAfterSeconds).toBe(seconds);
+  expect(await progress.next()).toBeUndefined();
+  expect(outbound).toHaveBeenCalledOnce();
+});
+
+it("gives the request after a long wait its own 30 s deadline, and no more", async () => {
+  useGroq();
+  const progress = await reelWaitingFor(groqResult());
+  let dispatched: AbortSignal | undefined;
+  outbound.mockImplementationOnce((_url, init) => new Promise((_resolve, reject) => {
+    dispatched = init!.signal!;
+    dispatched.addEventListener("abort", () => reject(dispatched!.reason), { once: true });
+  }));
+  await advance(39_000);
+  expect(await progress.next()).toEqual({ status: "processing" });
+  await advance(29_999);
+  expect(dispatched?.aborted).toBe(false);
+  await advance(1);
+  const outcome = analyzeErrorSchema.parse(await progress.next());
+  expect(outcome).toMatchObject({ code: "ANALYSIS_TIMEOUT", message: failureGuidance.verification_timeout.message });
+  expect(outbound).toHaveBeenCalledTimes(2);
+});
+
+it("still reports a cancellation after the wait has outlived the provider deadline", async () => {
+  useGroq();
+  const real = createAnalyzeHandler({ resolveLiveMedia: () => ({ ...config, allowWhatsAppText: true }) });
+  outbound.mockResolvedValueOnce(groqResult());
+  expect((await post(whatsApp, real)).status).toBe(200);
+  fakeWait();
+  fakeDeadlines();
+  const client = new AbortController();
+  const progress = lines(await post(url(), real, { ...progressHeaders, signal: client.signal }));
+  expect(await progress.next()).toMatchObject({ status: "waiting" });
+  await advance(45_000);
+  client.abort();
+  expect(await progress.next()).toMatchObject({ status: "error", code: "ANALYSIS_TIMEOUT" });
+  await advance(60_000);
+  expect(outbound).toHaveBeenCalledOnce();
+});
+
+it.each([
+  ["with a closing error line", 2, () => { throw new Error("private-marker"); }],
+  ["by failing the stream", 1, () => Object.assign(new Response(), { text: () => Promise.reject(new Error("private-marker")) })],
+] as const)("ends the progress stream %s when its outcome cannot be produced", async (how, times, broken) => {
+  const unhandled = vi.fn();
+  process.on("unhandledRejection", unhandled);
+  try {
+    useGroq();
+  const progress = await reelWaitingFor(groqResult());
+    outbound.mockResolvedValueOnce(groqResult());
+    const json = vi.spyOn(Response, "json");
+    for (let count = 0; count < times; count++) json.mockImplementationOnce(broken);
+    await advance(39_000);
+    expect(await progress.next()).toEqual({ status: "processing" });
+    if (how === "by failing the stream") {
+      const error = await progress.next().catch((reason: unknown) => reason);
+      expect(error).toBeInstanceOf(Error);
+      expect(String(error)).not.toContain("private-marker");
+    } else {
+      expect(analyzeErrorSchema.parse(await progress.next())).toMatchObject({ code: "SERVICE_UNAVAILABLE" });
+      expect(await progress.next()).toBeUndefined();
+    }
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(unhandled).not.toHaveBeenCalled();
+    // The media slot is free again.
+    await advance(60_000);
+    outbound.mockResolvedValueOnce(groqResult());
+    expect((await post(url(), createAnalyzeHandler({ resolveLiveMedia: () => config }))).status).toBe(200);
+  } finally {
+    process.off("unhandledRejection", unhandled);
+  }
+});
+
+it("never waits into the time reserved for verification, and says how long is left", async () => {
+  useGroq();
+  const real = createAnalyzeHandler({ resolveLiveMedia: () => ({ ...config, allowWhatsAppText: true }) });
+  outbound.mockResolvedValueOnce(groqResult());
+  transcribe.mockImplementationOnce(async () => {
+    groqTestTime += 45_000;
+    expect((await post(whatsApp, real)).status).toBe(200);
+    return spoken;
+  });
+  // 45 s used, 45 s available before the 40 s reserve, 60 s needed.
+  await expectError(await post(url(), real, progressHeaders), 503, "SERVICE_UNAVAILABLE", "provider_rate_limited", 60);
+  expect(outbound).toHaveBeenCalledOnce();
+  expect(VERIFICATION_RESERVE_MS).toBe(40_000);
+  expect(LIVE_MEDIA_BUDGET_MS).toBe(130_000);
+});
+
+it("refuses a daily limit before any download, without a countdown", async () => {
+  useGroq();
+  const real = createAnalyzeHandler({ resolveLiveMedia: () => ({ ...config, allowWhatsAppText: true }) });
+  const last = groqResult();
+  last.headers.set("x-ratelimit-limit-requests", "100");
+  last.headers.set("x-ratelimit-remaining-requests", "0");
+  last.headers.set("x-ratelimit-reset-requests", "2h");
+  outbound.mockResolvedValueOnce(last);
+  expect((await post(whatsApp, real)).status).toBe(200);
+  await expectError(await post(url(), real), 503, "SERVICE_UNAVAILABLE", "provider_daily_limit");
+  await expectError(await post(whatsApp, real), 503, "SERVICE_UNAVAILABLE", "provider_daily_limit");
   expect(acquire).not.toHaveBeenCalled();
+  expect(outbound).toHaveBeenCalledOnce();
+});
+
+it.each([
+  // The local minute still applies after a shorter provider hold.
+  [{ "retry-after": "20" }, 60], [{ "retry-after": "100" }, 100], [{}, undefined],
+] as const)("reports a provider 429 with %j as a wait of %s seconds and never resends it", async (headers, seconds) => {
+  useGroq();
+  const real = createAnalyzeHandler({ resolveLiveMedia: () => ({ ...config, allowWhatsAppText: true }) });
+  outbound.mockResolvedValue(new Response("private-marker", { status: 429, headers }));
+  await expectError(await post(whatsApp, real), 503, "SERVICE_UNAVAILABLE", "provider_rate_limited", seconds);
+  await expectError(await post(whatsApp, real), 503, "SERVICE_UNAVAILABLE", "provider_rate_limited", seconds);
+  if (seconds !== 60) {
+    await expectError(await post(url(), real), 503, "SERVICE_UNAVAILABLE", "provider_rate_limited", seconds);
+    expect(acquire).not.toHaveBeenCalled();
+  }
+  expect(outbound).toHaveBeenCalledOnce();
+});
+
+const anyReel = "https://www.instagram.com/reel/Unlisted01/?igsh=tracking";
+const openConfig: LiveMediaConfig = { ...config, enrolled: [], allowAnyPublicInstagramReel: true };
+
+it("analyzes an unlisted public Reel only under the local opt-in, from its canonical address", async () => {
+  await expectError(await post(url(anyReel)), 422, "CONTENT_UNAVAILABLE", "not_enrolled");
+  const open = createAnalyzeHandler({ requestAnalysis: analysis, resolveLiveMedia: () => openConfig });
+  expect((await post(url(anyReel), open)).status).toBe(200);
+  expect(acquire).toHaveBeenCalledExactlyOnceWith(
+    "https://www.instagram.com/reels/Unlisted01", expect.any(AbortSignal), expect.any(String), "gemini");
+});
+
+it.each([
+  ["a post path", "https://www.instagram.com/p/Unlisted01/", "instagram", 422],
+  ["a TV path", "https://www.instagram.com/tv/Unlisted01/", "instagram", 422],
+  ["TikTok", "https://www.tiktok.com/@creator/video/123", "tiktok", 422],
+  ["a profile", "https://www.instagram.com/someone/", "instagram", 400],
+  ["a lookalike host", "https://www.instagram.com.evil.test/reel/Unlisted01", "instagram", 400],
+  ["credentials", "https://user:pass@www.instagram.com/reel/Unlisted01", "instagram", 400],
+  ["another port", "https://www.instagram.com:8443/reel/Unlisted01", "instagram", 400],
+  ["plain HTTP", "http://www.instagram.com/reel/Unlisted01", "instagram", 400],
+  ["a private address", "https://127.0.0.1/reel/Unlisted01", "instagram", 400],
+  ["a short link", "https://instagr.am/reel/Unlisted01", "instagram", 400],
+] as const)("still refuses %s when any public Reel is accepted", async (_name, content, platform, status) => {
+  const open = createAnalyzeHandler({ requestAnalysis: analysis, resolveLiveMedia: () => openConfig });
+  const response = await post(url(content, platform), open);
+  expect(response.status).toBe(status);
+  expect(JSON.stringify(await response.json())).not.toMatch(/habilitad/);
+  expect(acquire).not.toHaveBeenCalled();
+});
+
+it("stops at a private or login-restricted Reel without another attempt or enrollment advice", async () => {
+  const open = createAnalyzeHandler({ requestAnalysis: analysis, resolveLiveMedia: () => openConfig });
+  acquire.mockRejectedValue(new MediaAcquisitionError("denied"));
+  const response = await post(url(anyReel), open);
+  expect(response.status).toBe(422);
+  const body = analyzeErrorSchema.parse(await response.json());
+  expect(body).toMatchObject({ category: "analysis_unavailable", message: failureGuidance.access_denied.message });
+  expect(body.next).toBe("No intentamos saltar esa restricción. Prueba con otra publicación.");
+  expect(acquire).toHaveBeenCalledOnce();
   expect(transcribe).not.toHaveBeenCalled();
+});
+
+it("ignores the opt-in for a hosted configuration, on Vercel and in the demo-only artifact", async () => {
+  const run = (extra: Partial<LiveMediaConfig> = {}) =>
+    createAnalyzeHandler({ requestAnalysis: analysis, resolveLiveMedia: () => ({ ...openConfig, ...extra }) });
+  await expectError(await post(url(anyReel), run({ hosted: true })), 422, "CONTENT_UNAVAILABLE", "not_enrolled");
+  vi.stubEnv("VERCEL", "1");
+  await expectError(await post(url(anyReel), run()), 422, "CONTENT_UNAVAILABLE", "not_enrolled");
+  vi.stubEnv("VERCEL", undefined);
+  // The Amplify and academic builds bake this value, and it wins over a real authorization file.
+  vi.stubEnv("VERIFICAMENTE_DEMO_ONLY", "1");
+  mkdirSync(join(emptyCwd, "local"));
+  writeFileSync(join(emptyCwd, "local/live-media.json"), JSON.stringify({
+    version: 1, ownerAuthorizedLocalDemonstration: true, allowAnyPublicInstagramReel: true, enrolled: [],
+  }), { mode: 0o600 });
+  await expectError(await post(url(anyReel), run()), 422, "CONTENT_UNAVAILABLE", "link_not_prepared");
+  await expectError(await post(url(anyReel), POST), 422, "CONTENT_UNAVAILABLE", "link_not_prepared");
+  expect(acquire).not.toHaveBeenCalled();
+  expect(outbound).not.toHaveBeenCalled();
+});
+
+it("cannot be widened by a request", async () => {
+  await expectError(await post({ ...url(anyReel), allowAnyPublicInstagramReel: true }), 400, "INVALID_INPUT");
+  await expectError(await post(url(anyReel), handler, { headers: {
+    "Content-Type": "application/json", "x-allow-any-public-instagram-reel": "true",
+  } }), 422, "CONTENT_UNAVAILABLE", "not_enrolled");
+  expect(acquire).not.toHaveBeenCalled();
+});
+
+it("can reserve the complete request as soon as the window clears", async () => {
+  useGroq();
+  const real = createAnalyzeHandler({ resolveLiveMedia: () => ({ ...config, allowWhatsAppText: true }) });
+  outbound.mockResolvedValueOnce(groqResult()).mockResolvedValueOnce(groqResult());
+  expect((await post(whatsApp, real)).status).toBe(200);
   expect(outbound).toHaveBeenCalledOnce();
   groqTestTime += 60_000;
   expect((await post(url(), real)).status).toBe(200);
@@ -765,7 +1066,7 @@ it("applies the shared quota when a concurrent text request could otherwise use 
   const first = post(whatsApp, real);
   try {
     await vi.waitFor(() => expect(outbound).toHaveBeenCalledOnce());
-    await expectError(await post(whatsApp, real), 503, "SERVICE_UNAVAILABLE", "provider_rate_limited");
+    await expectError(await post(whatsApp, real), 503, "SERVICE_UNAVAILABLE", "provider_rate_limited", 60);
     expect(outbound).toHaveBeenCalledOnce();
   } finally {
     release.resolve(groqResult());
@@ -789,12 +1090,15 @@ it("checks exact quota again after transcription when the preliminary minimum fi
   expect((await post(whatsApp, real)).status).toBe(200);
   // The rolling reservation expires first, while the provider's observed balance still applies.
   groqTestTime += 55_000;
-  await expectError(await post(url(), real), 503, "SERVICE_UNAVAILABLE", "provider_rate_limited");
-  expect(acquire).toHaveBeenCalledOnce();
-  expect(transcribe).toHaveBeenCalledOnce();
+  fakeWait();
+  outbound.mockResolvedValueOnce(groqResult());
+  const progress = lines(await post(url(), real, progressHeaders));
+  expect(await progress.next()).toEqual({ status: "waiting", retryAfterSeconds: 5 });
   expect(outbound).toHaveBeenCalledOnce();
-  expect(existsSync(acquire.mock.calls[0][2])).toBe(false);
-  expect(diagnostics().at(-1)).toMatchObject({ stage: "verification", outcome: "failed", category: "local_quota" });
+  await advance(5_000);
+  expect(await progress.next()).toEqual({ status: "processing" });
+  expect(await progress.next()).toMatchObject({ status: "completed" });
+  expect(outbound).toHaveBeenCalledTimes(2);
 });
 
 it.each(["gemini", "groq"])("routes text-only local authorization through %s and the academic catalog", async (provider) => {

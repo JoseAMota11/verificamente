@@ -34,12 +34,15 @@ export class LiveMediaError extends Error {
   readonly category?: string;
   /** Public cause, when it is confirmed. */
   readonly reason?: FailureReason;
+  /** Set only when the wait is known. */
+  readonly retryAfterMs?: number;
 
-  constructor(code: LiveMediaCode, category?: string, reason?: FailureReason) {
+  constructor(code: LiveMediaCode, category?: string, reason?: FailureReason, retryAfterMs?: number) {
     super(code);
     this.code = code;
     this.category = category;
     this.reason = reason;
+    this.retryAfterMs = retryAfterMs;
     this.name = "LiveMediaError";
   }
 }

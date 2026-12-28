@@ -4,13 +4,14 @@ Planning baseline: 2026-12-08.
 
 ## Current state
 
-- **This branch, `feat/academic-presentation`, is the academic release** (from `8867a83`), kept independent from `main` by owner decision. No merge or reconciliation with the live-development branches.
+- **`main` at `80a0a21` is the single consolidated line.** Pull request #10 merged `integration/amplify`, which had joined `feat/academic-presentation` (the academic release) and `fix/hosted-verification-reliability`. The earlier separation of the academic release from `main` no longer applies.
 - Configuration: Next.js only, demo-only lock on, automatic Vercel Git deployments disabled (`git.deploymentEnabled: false`, which applies to any branch containing this configuration and not retroactively to `main`), analysis route limited to 10 s. The live implementation is preserved and dormant.
 - Content: six prepared synthetic cases and the bibliography. No criterion or case has professional review.
 - Audit: AGY's academic release audit returned PASS WITH CONDITIONS (equivalent to PASS WITH OBSERVATIONS), no Critical or High defects, as reported by the owner. Remediation AUD-AP-01 to 06 is implemented and awaits focused independent review.
-- Nothing is committed or deployed from this branch. Hosted compatibility is not verified. G05 remains **BLOCKED**.
+- D35 local usability changes were accepted by the owner on 2026-12-28 within their approved local scope. Independent review verdict: PASS, with AUD-D35-01 to 04 closed. They are proposed for `main` from `feat/d35-local-usability`; the merge needs separate owner approval. [Record](#local-usability-improvements-d35--2026-12-28) · [Remediation](#d35-audit-remediation-aud-d35-01-to-04--2026-12-28) · [Acceptance](#d35-owner-acceptance--2026-12-28)
+- Deployment: the owner reports that AWS Amplify already deploys `main` and must stay a locked academic demonstration. The hosted site itself was not inspected during D35 or its remediation. G05 remains **BLOCKED**.
 
-The entries below record the history of the line this branch started from.
+The entries below record the history that led to the consolidated `main`.
 
 - Product planning direction: owner agreed to the technical proposal and emphasized original art direction.
 - Repository: public `JoseAMota11/verificamente`, verified against GitHub's repository API. The local fetch and push remote is `https://github.com/JoseAMota11/verificamente.git`.
@@ -68,6 +69,7 @@ The entries below record the history of the line this branch started from.
 | D32 | Approve the [D24/D31 amendment](#approved-d24d31-amendment-d32) for trusted hosted server-side authorization. Approve Upstash Redis Free exclusively for operational quota counters, reservations and opaque lease identifiers. Approve removal of the three-publication numerical cap while preserving individual publication authorization. | Owner decision 2026-12-12, after AGY's targeted re-review. Does not authorize provisioning, deployment, hosted live activation, live inference, media acquisition, paid resources, merge or G05 closure. |
 | D33 | Prioritize the university presentation: INTEC-inspired identity without the university logo, dedicated educational cases and scientific sources sections, simplified verification page. No live inference, acquisition, paid operation, verifier change, commit or deployment. | Owner assignment 2026-12-16. Implemented on `feat/academic-presentation` from `8867a83`, awaiting owner review. G05 remains BLOCKED. |
 | D34 | Keep the academic release independent from `main`, with automatic Git deployments disabled in its `vercel.json` (`git.deploymentEnabled: false`; applies to any branch containing that configuration, not retroactively to `main`). Preserve the INTEC-inspired identity without claiming endorsement, the CBT «Parcialmente respaldada» classification, the disabled verification form and debate mode. | Owner decision 2026-12-16 (AUD-AP-01 and audit follow-up). |
+| D35 | Amend D22 and D24: a local installation may process any public Instagram Reel when its owner sets the optional `allowAnyPublicInstagramReel` in the git-ignored `local/live-media.json`. Off by default. Add a bounded quota wait within the existing deadlines, retry countdowns when the time is known, notices that results are not guaranteed, and a loopback-only start command. | Owner decision 2026-12-28. The committed presentation lock, Amplify and Vercel restrictions, provider quotas, concurrency limits, acquisition controls and deadlines stay. No TikTok, no private or login-restricted content, no automatic resubmission, and no change to prompts, scoring or evidence. Does not authorize live requests, commit, push, merge, deployment or G05 closure. |
 
 ## Open dependencies
 
@@ -1828,3 +1830,79 @@ E05 follow-up on `fix/hosted-verification-reliability` at `8867a834a42973934bb44
 - **Backoff fix PASS.** A mock store returned HTTP 200 with an unexpected acknowledgement for the 429 observation, and baseline dispatched another inference during the hold. The shared quota now requires the Lua script's expected numeric acknowledgement and otherwise applies the existing instance-local hold. The shared hold still depends on a working store. Tests cover expiry, distributed backoff, lease release, cancellation, verification deadline, redaction and valid insufficient-evidence output. The S2 prompt, schema, model, catalog, safeguards, literal matching, scoring and public contract match the baseline.
 - **Targeted checks, exit 0.** `npm test -- --reporter=dot --no-cache tests/integration/hosted-live.test.ts tests/unit/groq-analysis.test.ts tests/unit/groq-quota.test.ts tests/unit/scientific-pipeline.test.ts tests/unit/source-segments.test.ts tests/unit/live-media-diagnostics.test.ts` passed 130/130. `npm test -- --reporter=dot --no-cache tests/integration/shared-quota.test.ts` passed 13/13 with `TEST_REDIS_PORT` set to a disposable loopback Redis 8 from the local image. `npm test -- --reporter=dot --no-cache tests/integration/live-media.test.ts -t 'publishes S2|builds public explanations|rejects distinct occurrences|fails closed on tampering|applies the exact S2 request budget|bounds active text verification|releases text capacity|applies the shared quota'` passed 11 with 101 filtered out. `npm run lint`, `npm run typecheck` and `git diff --check` passed. The pre-fix regression probe exited 1 with the unexpected-acknowledgement case failing and both quota replay cases passing. The first typecheck exited 2 on implicit return types in the new test table, and the rerun passed after simplifying the table. Checks used a scrubbed environment and, apart from the loopback Redis test, a network namespace.
 - **Gate.** G05 remains BLOCKED. Independent AGY review requested through the owner under the Audit Standard and QA Plan. Live inference, media acquisition, hosting changes, full regression, builds, browser checks, commits, pushes, merges and deployments were outside this follow-up. B05 remains out of scope. `CAPABILITY_CONSTRAINTS_AUDIT.md` remains untracked with its original SHA-256. Await owner authorization.
+
+### Local usability improvements (D35) — 2026-12-28
+
+**Stage and baseline.** Owner-authorized local work after E05, uncommitted on `main` at `80a0a21`. The owner's own uncommitted edit of `src/lib/analysis/academic-presentation.ts` (lock set to `false`) was present before this work, was not modified, and must not be committed.
+
+**Findings.** The application had no fixed cooldown. One S2 request reserves about 7,600 to 8,000 of Groq's 8,000 tokens per minute, so about one analysis fits per minute and 25 per day. Reels were refused before download even when the quota would have freed up during download and transcription. Individual publications were restricted by the exact match in `analyze-handler.ts`.
+
+**Changes.** Optional `allowAnyPublicInstagramReel` in the local file. Known waiting times from the in-process quota. A bounded wait for local Reels before their only verification request. `temporary_limit`, `daily_limit` and `retryAfterSeconds` in the error contract, and NDJSON progress for a waiting analysis. Separate screens for processing, waiting, short limit, daily limit and failure. A notice that results are not guaranteed. `npm run dev:local`. Contracts are in [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md#controlled-local-audiovisual-demonstration) and setup in [README.md](README.md#any-public-reel-local-only).
+
+**Unchanged.** Prompts, safeguards, claim validation, scoring and both evidence catalogs (hashes compared before and after), acquisition and transcription tools, shared quota, provider limits, concurrency, and the 60 s and 130 s budgets. No TikTok support.
+
+| Check | Result |
+|---|---|
+| `vitest run`, committed lock (isolated copy) | PASS, 894 passed, 13 skipped (12 need Redis, 1 needs the local Whisper installation) |
+| `vitest run`, working copy | 890 passed, 12 skipped, 5 FAIL. All five are in `academic-deployment.test.ts` and are caused by the owner's local lock edit. The Whisper runner test ran and passed here |
+| `npm run build` and `npm run test:e2e`, lock on | PASS, 36 passed, 20 skipped (submission tests do not apply) |
+| `npm run build` and `npm run test:e2e`, lock off | PASS, 55 passed, 1 skipped |
+| `npm run lint`, `tsc --noEmit`, `git diff --check` | PASS |
+| `npm run test:acquisition`, `npm run test:transcription` | PASS |
+| `npm run build:amplify`, lock on and lock off, artifact run without network under live settings and an open authorization file | PASS. Reel and text requests returned 422, with no outbound fetch or child process |
+| `npm run dev:local` in Chromium with stubbed acquisition, transcription and Groq | PASS. Listened only on `127.0.0.1`; a Reel waited 59 s and made one verification request |
+
+**Limitations.** No live provider or platform request was made, so acquisition of unlisted Reels and real Groq timing are NOT RUN. The quota count is per process: other uses of the same account, or a restart, make it optimistic until Groq answers 429. Capacity is roughly 1,200 to 1,500 characters of speech. With the lock off, a hosted build still refuses every analysis but shows an enabled form.
+
+**Gate.** G05 remains BLOCKED. Owner checks NOT RUN: Firefox, Edge, 200% zoom, assistive technology and visual approval of the new states. Independent review followed; see the remediation record below.
+
+### D35 audit remediation (AUD-D35-01 to 04) — 2026-12-28
+
+**Stage and baseline.** Owner-authorized, limited to four findings, uncommitted on `main` at `80a0a21`. AGY's report was not available to the implementer; the findings were taken from the owner's assignment and reproduced from the code. The owner's local lock edit is unchanged and must not be committed.
+
+| Finding | Cause | Resolution | Evidence |
+|---|---|---|---|
+| AUD-D35-01, Medium | The 30 s provider timer started before the quota wait. If the quota refused again after a longer wait, the expired timer turned the refusal into `ANALYSIS_TIMEOUT` | `groq-analysis.ts` restarts the provider deadline after every wait, before admission is asked again. `hold.until`, the 130 s budget, the 30 s inference deadline and cancellation are unchanged | `live-media.test.ts`: `daily_limit` and `temporary_limit` (with its time) after a 59 s wait, a full 30 s and no more after the wait, cancellation at 45 s |
+| AUD-D35-02, Low | A limit could expire between the refused reservation and the question of how long it lasts. The request was then refused without a time although capacity was free | One more admission attempt, only when the quota reports that nothing blocks the request. It applies to the reservation and to the check before download. It fails closed after that, and a quota that reports no times (hosted) is not asked again | `groq-quota-boundary.test.ts`: both boundary outcomes, bounded attempts, one dispatch, and a sweep of the expiry across consecutive clock reads |
+| AUD-D35-03, Low | The browser reader never cancelled or released the stream. A server rejection after the wait started left the stream open and the rejection unhandled | The reader always cancels and releases, without delaying or replacing the outcome. The server ends the stream with the existing `SERVICE_UNAVAILABLE` body, or fails it if no body can be produced. The public contract is unchanged | `analysis-response.test.ts`, `live-media.test.ts`, and one browser test in `smoke.spec.ts` |
+| AUD-D35-04, Informational | Outdated branch description. The private academic PDF was untracked but not ignored | Current state above. `.gitignore` excludes PDF files in the repository root. The document was not moved or deleted, and no PDF exists in Git history | `git check-ignore`, `git log --all -- '*.pdf'` |
+
+**Reproduction.** The final tests run against the pre-remediation sources (hashes matched) gave 16 failures. All pass after the changes.
+
+| Check | Result |
+|---|---|
+| `vitest run`, committed lock (isolated copy) | PASS, 914 passed, 13 skipped (12 need Redis, 1 needs the local Whisper installation) |
+| `vitest run`, working copy | 910 passed, 12 skipped, 5 FAIL. The same five lock tests in `academic-deployment.test.ts` as before, caused by the owner's local lock edit |
+| `npm run lint`, `npm run typecheck`, `git diff --check` | PASS |
+| `npm run build` and `npm run test:e2e`, lock on | PASS, 36 passed, 21 skipped (submission tests do not apply) |
+| `npm run build` and `npm run test:e2e`, lock off | PASS, 56 passed, 1 skipped |
+| `npm run test:acquisition`, `npm run test:transcription` | PASS |
+| `npm run build:amplify`, lock on and lock off, artifact run without network under live settings and an open authorization file | PASS. Reel and text requests returned 422. No `fetch` or child process; the only socket was the adapter's own startup check of `localhost` |
+| Production server and Chromium without network, stubbed media and Groq, real time | PASS. After a 59 s wait the page showed the daily limit, and in a second run the temporary limit with its countdown. Cancelling 35 s into a wait sent nothing and freed the slot for a new Reel |
+
+**Unchanged.** Prompts, evidence catalogs, scoring, evaluation logic, dependencies and time budgets.
+
+**Not run.** Live provider or platform requests, Redis tests, the hosted Amplify site, and the owner's manual checks listed under D35.
+
+**Gate.** G05 remains BLOCKED. Closure and acceptance are recorded below.
+
+### D35 owner acceptance — 2026-12-28
+
+The owner formally accepted D35 within its approved local usability scope. The review verdict, the manual checks and the live local results below are recorded as reported by the owner.
+
+| Item | Outcome |
+|---|---|
+| Independent review (AGY) | PASS |
+| AUD-D35-01 to AUD-D35-04 | CLOSED |
+| Automated tests, committed lock enabled | 914 passed, 13 skipped |
+| Pending manual checks | Confirmed satisfactory by the owner |
+| Local use with public Instagram Reels that were not preselected | Acquisition, transcription and analysis completed successfully |
+
+**Observed limitations, open as future work.** None of these is resolved by D35, and the successful local runs do not establish general reliability. Any change to them needs separate owner authorization, and scientific content still needs professional review.
+
+- Literal-span validation fails intermittently, which ends the analysis without a result.
+- Some analyses are inconclusive.
+- Scientific coverage is limited.
+- Claims are fragmented excessively.
+
+**Authorization.** The owner authorized the branch `feat/d35-local-usability`, its commit and push, and a pull request to `main`. Merging, manual deployment and further live requests are not authorized. The committed academic lock stays enabled; the owner's local edit is excluded. G05 remains **BLOCKED**.

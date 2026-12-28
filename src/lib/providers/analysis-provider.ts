@@ -2,7 +2,7 @@ import "server-only";
 import type { z } from "zod";
 import type { SpanFailure } from "../analysis/claim-text.ts";
 import type { EvidenceCriterion } from "../evidence/catalog";
-import type { FailureReason } from "../../types/analysis";
+import type { AnalyzeProgress, FailureReason } from "../../types/analysis";
 
 export type StructuredAnalysisInput<Schema extends z.ZodObject> = {
   instructions: string;
@@ -26,6 +26,17 @@ export type ProviderDetail = {
   finishReason?: string;
   errorName?: string;
   errorCode?: string;
+  /** How long until the same request fits the limits. Absent when no reliable time is known. */
+  retryAfterMs?: number;
+  /** The limit that refused the request is a daily one. */
+  dailyLimit?: true;
+};
+
+/** Lets one request wait for quota before its only dispatch. Times use `performance.now()`. */
+export type QuotaHold = {
+  /** Latest moment at which the provider request may start. */
+  until: number;
+  onProgress?: (progress: AnalyzeProgress) => void;
 };
 
 export class ProviderError extends Error {
@@ -46,6 +57,7 @@ export class ProviderError extends Error {
 export function verificationProviderReason(error: ProviderError): FailureReason | undefined {
   if (error.detail?.category === "verification_input_too_large") return "verification_input_too_large";
   if (error.detail?.category === "verification_not_configured") return "live_not_configured";
+  if (error.detail?.dailyLimit) return "provider_daily_limit";
   if (error.detail?.category === "local_quota" || error.detail?.httpStatus === 429) return "provider_rate_limited";
   if (error.detail?.httpStatus === 503) return "provider_unavailable";
 }

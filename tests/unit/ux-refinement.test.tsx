@@ -4,8 +4,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CatalogRevision } from "@/components/results/CatalogRevision";
 import { TranscriptDisclosure } from "@/components/results/TranscriptDisclosure";
-import { VerificationView, type DeskState } from "@/components/verification/VerificationDesk";
-import { failureGuidance } from "@/lib/analysis/failure-guidance";
+import { VerificationDesk, VerificationView, type DeskState } from "@/components/verification/VerificationDesk";
+import { failureGuidance, withoutEnrollment } from "@/lib/analysis/failure-guidance";
 import { publicErrorCategorySchema } from "@/types/analysis";
 import * as publicLimits from "@/lib/media/public-limits";
 import { describeLiveAnalysis } from "@/lib/analysis/live-mode";
@@ -72,7 +72,7 @@ describe("failure explanations", () => {
       expect(markup).toContain('href="#entrada"');
     });
 
-  it.each(["acquisition_timeout", "transcription_timeout", "verification_timeout", "provider_rate_limited", "provider_unavailable"] as const)(
+  it.each(["acquisition_timeout", "transcription_timeout", "verification_timeout", "provider_unavailable"] as const)(
     "offers a manual retry for %s and keeps the entered link", (reason) => {
       const markup = render(failedBecause(reason));
       expect(markup).toContain(failureGuidance[reason].message);
@@ -115,6 +115,108 @@ describe("failure explanations", () => {
     const markup = render(unavailableBecause("link_not_prepared"));
     expect(markup).toContain('href="/casos"');
     expect(markup).not.toContain('href="#ejemplos-titulo"');
+  });
+});
+
+describe("processing, waiting, limits and failures are different states", () => {
+  const failed = "No pudimos completar el análisis";
+  const seconds = (count: number) => Date.now() + count * 1_000;
+
+  it("processing says so and shows no time", () => {
+    const markup = render({ kind: "processing" });
+    expect(markup).toContain("<h2>Analizando el contenido…</h2>");
+    expect(markup).not.toMatch(/En espera|countdown/);
+  });
+
+  it("a paused analysis shows the time left, continues by itself and can be cancelled", () => {
+    const markup = render({ kind: "waiting", until: seconds(42) });
+    expect(markup).toContain("En espera: tu análisis sigue en curso");
+    expect(markup).toContain('<strong class="countdown">0:42</strong>');
+    expect(markup).toContain("El análisis continuará solo");
+    expect(markup).toContain("Cancelar análisis");
+    expect(markup).toMatch(/role="status">En espera por el límite por minuto/);
+    expect(markup).toMatch(/<button class="btn" type="submit" disabled="">En espera/);
+    expect(markup).not.toMatch(/Analizando|No pudimos|Intentar de nuevo/);
+  });
+
+  it("a short limit blocks the retry until the known time, then allows it by hand", () => {
+    const early = render({ ...failedBecause("provider_rate_limited"), retryAt: seconds(75) });
+    expect(early).toContain("Hay que esperar un momento");
+    expect(early).toContain('Podrás intentarlo de nuevo en <strong class="countdown">1:15</strong>');
+    expect(early).toMatch(/<button class="btn" type="button" disabled="">/);
+    const ready = render({ ...failedBecause("provider_rate_limited"), retryAt: seconds(-1) });
+    expect(ready).toContain("Ya puedes intentarlo de nuevo.");
+    expect(ready).not.toMatch(/countdown|<button class="btn" type="button" disabled=""/);
+    for (const markup of [early, ready]) {
+      expect(markup).toContain("Tu contenido no tiene ningún problema");
+      expect(markup).not.toContain(failed);
+    }
+  });
+
+  it.each(["provider_rate_limited", "analysis_in_progress"] as const)("%s without a known time invents none", (reason) => {
+    const markup = render(failedBecause(reason));
+    expect(markup).toContain("Hay que esperar un momento");
+    expect(markup).toContain(failureGuidance[reason].message);
+    expect(markup).toContain("Intentar de nuevo");
+    expect(markup).toContain(`value="${reel}"`);
+    expect(markup).not.toMatch(/countdown|Podrás intentarlo|Ya puedes|minutos/);
+  });
+
+  it("a daily limit offers the prepared cases instead of a retry", () => {
+    const markup = render(failedBecause("provider_daily_limit"));
+    expect(markup).toContain("Se alcanzó el límite de análisis de hoy");
+    expect(markup).toContain('href="/casos"');
+    expect(markup).not.toMatch(/Intentar de nuevo|countdown|Hay que esperar un momento/);
+    expect(markup).not.toContain(failed);
+  });
+
+  it("a genuine failure keeps its own panel", () => {
+    const markup = render(failedBecause("verification_failed"));
+    expect(markup).toContain(failed);
+    expect(markup).not.toMatch(/Hay que esperar|límite de análisis de hoy|countdown/);
+  });
+});
+
+describe("any public Reel", () => {
+  const live = (extra = {}) => {
+    vi.stubEnv("ANALYSIS_MODE", "ai");
+    vi.stubEnv("LIVE_VERIFICATION_PROVIDER", "groq");
+    vi.stubEnv("GROQ_API_KEY", "synthetic-key");
+    vi.stubEnv("LIVE_TRANSCRIPTION_PROVIDER", "whisper");
+    return describeLiveAnalysis(() => ({ enrolled: [], allowAnyPublicInstagramReel: true, ...extra }), () => true);
+  };
+
+  it("states before submission that a result is not guaranteed and drops the enrollment wording", () => {
+    const markup = render({ kind: "idle" }, { liveAnalysis: live() });
+    expect(markup).toContain("Puedes probar con cualquier Reel público de Instagram. No garantizamos un resultado:");
+    expect(markup).toContain("el análisis puede fallar, no encontrar afirmaciones sobre ansiedad o depresión, o no hallar evidencia suficiente");
+    expect(markup).toContain("Reels privados o que piden iniciar sesión:</b> no se procesan");
+    expect(markup).toContain("Solo se descargan Reels públicos, con un máximo de 20 MiB y 180 segundos");
+    expect(markup).toContain("descargar temporalmente el video del Reel que indiques");
+    expect(markup).not.toMatch(/habilitad|habilitó/);
+  });
+
+  it("starts on the only platform it can analyze and offers no TikTok analysis", () => {
+    const desk = (liveAnalysis: LiveAnalysis) => renderToStaticMarkup(<VerificationDesk liveAnalysis={liveAnalysis} />);
+    const checked = (platform: string) => new RegExp(`name="platform" checked="" value="${platform}"`);
+    expect(desk(live())).toMatch(checked("instagram"));
+    expect(desk(null)).toMatch(checked("tiktok"));
+    expect(render({ kind: "idle" }, { platform: "tiktok", liveAnalysis: live() })).toContain("Este tipo de contenido no se analiza.");
+  });
+
+  it("is never described for a hosted configuration", () => {
+    expect(live({ hosted: true })).toBeNull();
+    expect(live({ hosted: true, enrolled: [reel] })?.media).not.toHaveProperty("anyPublicReel");
+    expect(live({ enrolled: [reel], allowAnyPublicInstagramReel: undefined })?.media).not.toHaveProperty("anyPublicReel");
+  });
+
+  it("removes the enrollment wording from every message without breaking it", () => {
+    for (const { message, mediaMessage, next, mediaNext } of Object.values(failureGuidance)) {
+      for (const copy of [message, mediaMessage, next, mediaNext]) {
+        if (copy) expect(withoutEnrollment(copy)).not.toMatch(/habilitad[oa]s? por|publicación habilitada|Reels? habilitad| {2}| \./);
+      }
+    }
+    expect(withoutEnrollment(failureGuidance.unsupported_publication.message)).toBe("El análisis en vivo solo admite Reels.");
   });
 });
 
