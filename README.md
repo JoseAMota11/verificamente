@@ -6,7 +6,25 @@ Academic prototype for critical verification of social media information on anxi
 
 ## Current state
 
-The credential-free public demo offers three prepared academic scenarios with precomputed results. The separate reviewed-example inventory is empty. Google Gemini remains the default local verifier. Explicitly selecting Groq for the controlled local demonstration uses the owner-selected S2 verification candidate and academic catalog revision 2. The public demo retains revision 1. Professional review and G05 remain open. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for results and open gates.
+**Branch `feat/academic-presentation`: academic release.** It is a deterministic presentation build, kept independent from `main` by owner decision (2026-12-16). It is not merged or reconciled with the live-development branches. Professional review is pending and G05 remains BLOCKED. See [PROJECT_STATUS.md](PROJECT_STATUS.md).
+
+- **Content:** prepared, synthetic analysis cases (`/casos`), the scientific bibliography (`/fuentes`) and educational pages. Nothing is generated live.
+- **Demo-only lock:** `ACADEMIC_PRESENTATION` in [`src/lib/analysis/academic-presentation.ts`](src/lib/analysis/academic-presentation.ts). The analysis route wires no live processing and `/verificar` shows the form with submission disabled. No environment variable or credential overrides it.
+- **Deployment:** a standard Next.js project with no services. No environment variables or credentials are needed. See [Academic deployment](#academic-deployment).
+- **Preserved, dormant:** the live verification, transcription, acquisition and quota code and its tests remain in the repository. The sections below about live modes and Vercel Services describe that implementation and do not apply while the lock is on.
+
+## Academic deployment
+
+[`vercel.json`](vercel.json) sets `framework: nextjs` and `git.deploymentEnabled: false`, which disables automatic Git deployments. The restriction applies to any branch that contains this configuration; it does not act retroactively on `main`. Do not merge it into `main`: it would remove the Services deployment and disable automatic deployments there. [`.vercelignore`](.vercelignore) keeps the container Dockerfile and the transcription and acquisition tools out of the upload.
+
+- **Node.js:** `.node-version` pins 26.14.0 for local work and `package.json` accepts `24.x || 26.x`. Vercel offers [major versions only](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions), with 26.x as the default. Select **26.x** to match the pinned major. The docs do not say which major a `||` range resolves to, so check the version in the build log. The patch version is Vercel's choice.
+- **Function duration:** the analysis route allows 10 seconds. Restoring hosted live analysis requires `maxDuration = 300` in `src/app/api/analyze/route.ts`, the services in `vercel.json` and the lock set to `false`.
+- **Existing Services project:** nothing here has been deployed or verified on Vercel, and no dashboard setting was changed. The documented options are:
+  1. **Preview from this worktree** with `vercel deploy` (no `--prod`) against the existing project. `framework` in `vercel.json` [overrides the project's preset for that deployment](https://vercel.com/docs/builds/configure-a-build). Production and the dashboard preset stay as they are. Vercel does not document this for leaving a Services preset, so confirm in the build log that no container is built.
+  2. **Production of the existing project** (`vercel deploy --prod`). This replaces the current production site with the academic release.
+  3. **Separate project** with the Next.js preset. It inherits no variables or settings from the Services project. A new project's first deployment is a production deployment.
+
+  Vercel does not document whether `git.deploymentEnabled` affects CLI deployments.
 
 ## Root documentation
 
@@ -44,7 +62,7 @@ For design review, the development server alone accepts `/verificar?estado=<stat
 
 ## Controlled local audiovisual demonstration
 
-The default and published mode uses prepared examples. On Linux/WSL the controlled path requires exact Instagram Reels enrolled by the owner in the git-ignored `local/live-media.json`, `ANALYSIS_MODE=ai`, and both selected providers configured. Vercel ignores local enrollment and uses the [hosted configuration](#vercel-services). Stage the pinned acquisition asset with `tools/media-acquisition/fetch-ytdlp.sh` and install Faster-Whisper `small` (INT8, CPU) per `tools/transcription/requirements.txt` and `tools/transcription/fetch_model.py`. The [technical specification](TECHNICAL_SPEC.md#controlled-local-audiovisual-demonstration) defines permissions, the enrollment format and media limits. The Python offline suites are `npm run test:acquisition` and `npm run test:transcription`.
+The default mode uses prepared examples. On Linux/WSL the controlled path requires exact Instagram Reels enrolled by the owner in the git-ignored `local/live-media.json`, `ANALYSIS_MODE=ai`, and both selected providers configured. Vercel ignores local enrollment and uses the [hosted configuration](#vercel-services). Stage the pinned acquisition asset with `tools/media-acquisition/fetch-ytdlp.sh` and install Faster-Whisper `small` (INT8, CPU) per `tools/transcription/requirements.txt` and `tools/transcription/fetch_model.py`. The [technical specification](TECHNICAL_SPEC.md#controlled-local-audiovisual-demonstration) defines permissions, the enrollment format and media limits. The Python offline suites are `npm run test:acquisition` and `npm run test:transcription`.
 
 `LIVE_TRANSCRIPTION_PROVIDER` defaults to `whisper` and accepts `gemini` for the alternative. `LIVE_VERIFICATION_PROVIDER` defaults to `gemini` when absent and accepts `groq`; an explicit empty or invalid verifier disables verification. Use the applicable server-only key for each provider. Gemini transcription requires `GEMINI_API_KEY` even with Groq verification. With Whisper, media remains local and the verifier receives normalized text and scientific criteria. With Gemini transcription, Google receives the video and the selected verifier receives the normalized text and criteria.
 
@@ -90,7 +108,7 @@ Use owner-authorized local media and prepare a transcript manually or with exter
 
 ## Vercel Services
 
-[`vercel.json`](vercel.json) defines two services in one deployment. `app` is the public Next.js application. `transcription` is an internal container built from [`tools/Dockerfile`](tools/Dockerfile), with no public route, that runs the pinned acquisition tool and Faster-Whisper `small`. The application reaches it through a service binding that sets `TRANSCRIPTION_SERVICE_URL`; do not set that variable yourself. A container is required because the model and native libraries exceed the Python runtime's standard bundle limit and that runtime has no FFprobe. [Services](https://vercel.com/docs/services) and the [container runtime](https://vercel.com/docs/functions/runtimes/container) are Beta.
+**Not used by the academic branch** (see [Academic deployment](#academic-deployment)). On the live-capable configuration, `vercel.json` defines two services in one deployment. `app` is the public Next.js application. `transcription` is an internal container built from [`tools/Dockerfile`](tools/Dockerfile), with no public route, that runs the pinned acquisition tool and Faster-Whisper `small`. The application reaches it through a service binding that sets `TRANSCRIPTION_SERVICE_URL`; do not set that variable yourself. A container is required because the model and native libraries exceed the Python runtime's standard bundle limit and that runtime has no FFprobe. [Services](https://vercel.com/docs/services) and the [container runtime](https://vercel.com/docs/functions/runtimes/container) are Beta.
 
 Project settings: Framework Preset **Services**, repository root as Root Directory, Node.js 24.x, Fluid compute on, and Standard Deployment Protection. Leave build and install commands to each service.
 
@@ -151,7 +169,7 @@ npm run test:e2e
 
 The Chromium end-to-end suite starts the production build on `127.0.0.1:3100`. It covers navigation, the mobile menu, the verification states reachable in production, 320 px reflow and automated WCAG checks with axe-core. On Linux runners that need system packages for the browser, use `npx playwright install --with-deps chromium`. GitHub Actions defines the `Foundation checks` job for pull requests targeting `main` and pushes to `main`.
 
-The direct dependency versions are recorded in [package.json](package.json) and the resolved versions in [package-lock.json](package-lock.json). The foundation uses Next.js App Router with React, strict TypeScript, Tailwind CSS via PostCSS, ESLint with the Next.js rules, Vitest for unit tests and Playwright with axe-core for Chromium. Fraunces and Geist are self-hosted through `next/font` at build time, so pages make no runtime font requests. Deployment requires separate owner authorization at E06.
+The direct dependency versions are recorded in [package.json](package.json) and the resolved versions in [package-lock.json](package-lock.json). The foundation uses Next.js App Router with React, strict TypeScript, Tailwind CSS via PostCSS, ESLint with the Next.js rules, Vitest for unit tests and Playwright with axe-core for Chromium. EB Garamond and Lato are self-hosted through `next/font` at build time, so pages make no runtime font requests. Deployment requires separate owner authorization at E06.
 
 ### Local workflow validation
 

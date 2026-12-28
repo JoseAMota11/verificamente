@@ -4,11 +4,20 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { formatPercent } from "../../src/components/results/status";
 import { browserResult } from "../fixtures/analysis/browser-results";
+import { ACADEMIC_PRESENTATION } from "../../src/lib/analysis/academic-presentation";
+
+// These flows submit the form, which the academic presentation disables. They stay for the live-capable build.
+const submissionTest = ACADEMIC_PRESENTATION ? test.skip : test;
+const submissionDescribe = ACADEMIC_PRESENTATION ? test.describe.skip : test.describe;
 
 const routes = [
   { path: "/", title: "VerificaMente", heading: /Que lo veas en redes/ },
   { path: "/verificar", title: "Verificar — VerificaMente", heading: /Revisa lo que viste/ },
-  { path: "/aprender", title: "Aprender — VerificaMente", heading: /Lecturas breves/ },
+  { path: "/casos", title: "Casos de análisis — VerificaMente", heading: /Una publicación/ },
+  { path: "/casos/ansiedad-cotidiana", title: "Caso: ¿Sentir ansiedad ya es un trastorno? — VerificaMente", heading: /Sentir ansiedad/ },
+  { path: "/casos/perdida-de-interes", title: "Caso: Perder el interés no es un diagnóstico — VerificaMente", heading: /Perder el interés/ },
+  { path: "/fuentes", title: "Fuentes científicas — VerificaMente", heading: /Cada conclusión/ },
+  { path: "/aprender", title: "Aprende — VerificaMente", heading: /Lecturas breves/ },
   { path: "/orientacion", title: "Orientación — VerificaMente", heading: /Hablarlo/ },
 ];
 
@@ -45,7 +54,10 @@ for (const route of routes) {
 test("primary navigation reaches every route and marks the current page", async ({ page }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Principal" });
-  for (const [name, path] of [["Verificar", "/verificar"], ["Aprender", "/aprender"], ["Orientación", "/orientacion"]] as const) {
+  for (const [name, path] of [
+    ["Verificar", "/verificar"], ["Casos de análisis", "/casos"], ["Fuentes científicas", "/fuentes"],
+    ["Aprende", "/aprender"], ["Orientación", "/orientacion"], ["Inicio", "/"],
+  ] as const) {
     await nav.getByRole("link", { name }).click();
     await expect(page).toHaveURL(path);
     await expect(nav.getByRole("link", { name })).toHaveAttribute("aria-current", "page");
@@ -64,9 +76,86 @@ test("mobile menu opens, closes with Escape and navigates", async ({ page }) => 
   await expect(menu).toBeHidden();
   await expect(toggle).toBeFocused();
   await toggle.click();
-  await menu.getByRole("link", { name: "Aprender" }).click();
+  await menu.getByRole("link", { name: "Aprende" }).click();
   await expect(page).toHaveURL("/aprender");
   await expect(menu).toBeHidden();
+});
+
+// Document width alone is not enough: a link can be clipped or pushed off screen without widening the page.
+// 640 px and 720 px are a 1280 px and a 1440 px desktop window at 200 % zoom.
+for (const width of [320, 375, 390, 430, 640, 720, 768, 991]) {
+  test(`every menu destination is a full-width row inside the viewport at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/casos");
+    const toggle = page.locator(".menu-btn");
+    const logo = page.locator(".header-row .logo");
+    const sharesRow = async () => {
+      const [a, b] = [(await logo.boundingBox())!, (await toggle.boundingBox())!];
+      return b.y < a.y + a.height && b.x >= a.x + a.width;
+    };
+    expect(await sharesRow()).toBe(true);
+    await toggle.click();
+    expect(await sharesRow()).toBe(true);
+    const menu = page.getByRole("navigation", { name: "Menú principal" });
+    const links = menu.getByRole("link");
+    await expect(links).toHaveText(["Inicio", "Verificar", "Casos de análisis", "Fuentes científicas", "Aprende", "Orientación"]);
+    const boxes = await links.evaluateAll((items) => items.map((item) => {
+      const box = item.getBoundingClientRect();
+      const label = item.querySelector("span")!;
+      return {
+        left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height,
+        lines: Math.round(label.getBoundingClientRect().height / parseFloat(getComputedStyle(label).lineHeight)),
+        clipped: item.scrollWidth > item.clientWidth,
+      };
+    }));
+    const viewport = await page.evaluate(() => document.documentElement.clientWidth);
+    for (const [index, box] of boxes.entries()) {
+      expect(box.left).toBeGreaterThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(viewport);
+      expect(box.width).toBeGreaterThanOrEqual(viewport * 0.8);
+      expect(box.height).toBeGreaterThanOrEqual(48);
+      expect(box.lines).toBe(1);
+      expect(box.clipped).toBe(false);
+      if (index > 0) expect(box.top).toBeGreaterThanOrEqual(boxes[index - 1].bottom);
+    }
+    // The rest of the header, including the academic notice, stays inside the viewport too.
+    const outside = await page.locator(".band *, .header-row *").evaluateAll((items) => items.filter((item) => {
+      const box = item.getBoundingClientRect();
+      return box.width > 0 && (box.left < 0 || box.right > document.documentElement.clientWidth);
+    }).length);
+    expect(outside).toBe(0);
+  });
+}
+
+for (const width of [992, 1024, 1280]) {
+  test(`the horizontal navigation fits on one line at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/casos");
+    await expect(page.getByRole("button", { name: "Menú" })).toBeHidden();
+    const boxes = await page.getByRole("navigation", { name: "Principal", exact: true }).getByRole("link").evaluateAll(
+      (items) => items.map((item) => item.getBoundingClientRect().toJSON() as DOMRect),
+    );
+    expect(boxes).toHaveLength(6);
+    for (const box of boxes) {
+      expect(box.right).toBeLessThanOrEqual(width);
+      expect(box.top).toBe(boxes[0].top);
+      expect(box.height).toBeLessThan(60);
+    }
+  });
+}
+
+test("following the current page link closes the menu and keeps focus on the toggle", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/casos");
+  const toggle = page.getByRole("button", { name: "Menú" });
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  const menu = page.getByRole("navigation", { name: "Menú principal" });
+  await expect(menu.getByRole("link", { name: "Inicio" })).toBeFocused();
+  await menu.getByRole("link", { name: "Casos de análisis" }).press("Enter");
+  await expect(menu).toBeHidden();
+  await expect(toggle).toBeFocused();
 });
 
 test("skip link moves keyboard users to the main content", async ({ page }) => {
@@ -110,7 +199,7 @@ async function submitReel(page: Page) {
   await page.getByRole("button", { name: "Consultar disponibilidad" }).click();
 }
 
-test("shows exact plain-text transcription with accessible disclosure and clipboard feedback", async ({ page }) => {
+submissionTest("shows exact plain-text transcription with accessible disclosure and clipboard feedback", async ({ page }) => {
   const content = `Texto sintético.\n<img src=x onerror=alert(1)> ${"a".repeat(220)} 🍜`;
   await page.route(analyzeEndpoint, (route) => route.fulfill({ json: audiovisualResult("all-insufficient", content) }));
   await page.addInitScript(() => {
@@ -154,7 +243,7 @@ test("shows exact plain-text transcription with accessible disclosure and clipbo
   await expect(text).toBeHidden();
 });
 
-test("clears a zero-claim transcript when replaced or reset", async ({ page }) => {
+submissionTest("clears a zero-claim transcript when replaced or reset", async ({ page }) => {
   const first = audiovisualResult("no-evaluable-claims", "Primer texto sintético.");
   const second = audiovisualResult("all-supported", "Segundo texto sintético.");
   let result = first;
@@ -195,7 +284,7 @@ test("production verification assets exclude the server catalog, fixture data an
   expect(assets.some((asset) => asset.includes("/api/analyze"))).toBe(true);
   // The page is rendered per request so its mode notice reflects the running server.
   const rendered = await (await request.get("/verificar")).text();
-  expect(rendered).toContain("Modo demostración.");
+  expect(rendered).toContain("La verificación automática no está disponible");
   const privateMarkers = [
     ...new Set([...catalog.criteria, ...expanded.criteria].map(({ id }) => id)),
     "generativelanguage.googleapis.com", "GEMINI_API_KEY", "gemini-3.5-flash-lite",
@@ -223,7 +312,7 @@ test("answers an unknown route in Spanish and does not advertise the framework",
   await expect(page).toHaveURL("/");
 });
 
-test.describe("verification flow", () => {
+submissionDescribe("verification flow", () => {
   test("invalid link shows a focused error summary and keeps the input", async ({ page }) => {
     await page.goto("/verificar");
     const field = page.getByLabel("Pega el enlace del video");
@@ -440,8 +529,8 @@ test.describe("verification flow", () => {
       if (!request.url().startsWith("http://127.0.0.1:3100")) external.push(request.url());
     });
     await page.goto("/verificar?estado=resultado");
-    await expect(page.getByText("Los escenarios académicos muestran resultados precalculados, sin análisis en vivo.")).toBeVisible();
-    await expect(page.getByRole("button", { name: /Ejemplo de/ })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "La verificación automática no está disponible" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Ejemplo de|Ver resultado/ })).toHaveCount(0);
     await expect(page.locator("article.claim")).toHaveCount(0);
     await page.getByRole("radio", { name: "WhatsApp" }).check();
     await page.getByRole("textbox").fill(token);
@@ -462,72 +551,79 @@ test.describe("verification flow", () => {
   });
 });
 
-test("academic scenario previews and real results are keyboard accessible", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 800 });
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("presentation path: home, a prepared case claim by claim, and its sources", async ({ page }) => {
   const external: string[] = [];
+  let analyses = 0;
   page.on("request", (request) => {
     if (new URL(request.url()).origin !== "http://127.0.0.1:3100") external.push(request.url());
+    if (request.url().endsWith("/api/analyze")) analyses += 1;
   });
-  const gate = Promise.withResolvers<void>();
-  await page.route(analyzeEndpoint, async (route) => {
-    const response = await route.fetch();
-    await gate.promise;
-    await route.fulfill({ response });
-  });
-  await page.goto("/verificar");
-  const selector = page.locator("summary").filter({ hasText: "Guion académico de TikTok" });
-  await selector.focus();
-  await expect(selector).toHaveCSS("outline-style", "solid");
-  await page.keyboard.press("Enter");
-  const academicInventory: typeof import("../../src/data/examples/academic.json") =
-    JSON.parse(await readFile("src/data/examples/academic.json", "utf8"));
-  for (const fixture of academicInventory.examples) {
-    const name = { tiktok: "TikTok", instagram: "Instagram", whatsapp: "WhatsApp" }[fixture.platform as "tiktok" | "instagram" | "whatsapp"];
-    const disclosure = page.locator("summary").filter({ hasText: `de ${name}` });
-    if (fixture.platform !== "tiktok") await disclosure.click();
-    const quote = disclosure.locator("..").locator("figure");
-    await expect(quote.locator("blockquote")).toHaveJSProperty("textContent", fixture.content);
-    await expect(quote.locator("[aria-hidden=true]")).toHaveText("“");
-    await expect(quote.locator("figcaption")).toContainText("para la demostración");
-    await expect(quote).toHaveCSS("border-inline-start-width", "3px");
-  }
-  await expectNoHorizontalOverflow(page);
-  await expectNoAxeViolations(page);
-  await selector.focus();
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Ver resultado de TikTok" })).toBeFocused();
-  const submitted = page.waitForRequest(analyzeEndpoint);
-  await page.keyboard.press("Enter");
-  expect((await submitted).postDataJSON()).toEqual({ platform: "tiktok", inputType: "example", exampleId: "academic-tiktok" });
-  try {
-    await expect(page.getByRole("status")).toHaveText("Abriendo el ejemplo…");
-    await expect(page.locator(".lens-anim .frag").first()).toHaveCSS("animation-name", "none");
-  } finally {
-    gate.resolve();
-  }
-  await expect(page.getByText("Ejemplo precalculado", { exact: true })).toBeVisible();
-  await expect(page.getByText(/no hubo análisis en vivo ni revisión profesional/)).toBeVisible();
-  await expect(page.locator("h1")).toBeFocused();
-  await expect(page.getByText("Síntomas y características").first()).toBeVisible();
-  await expect(page.getByText("Publicado 2026-09-15").first()).toBeVisible();
-  const claimLink = page.getByRole("link", { name: "Afirmación 1" }).first();
-  await claimLink.focus();
+  await page.goto("/");
+  await page.getByRole("main").getByRole("link", { name: "Explorar casos de análisis" }).click();
+  await expect(page).toHaveURL("/casos");
+  await page.getByRole("link", { name: "¿Sentir ansiedad ya es un trastorno?" }).click();
+  await expect(page).toHaveURL("/casos/ansiedad-cotidiana");
+  await expect(page.getByRole("navigation", { name: "Principal", exact: true }).getByRole("link", { name: "Casos de análisis" }))
+    .toHaveAttribute("aria-current", "true");
+
+  // Debate mode hides the conclusions and their markers until asked.
+  const claim = page.locator("#afirmacion-1");
+  const toggle = page.getByRole("checkbox", { name: /Ocultar conclusiones/ });
+  // The takeaway gives the answer away too: gone from view and from the accessibility tree.
+  const takeaway = page.locator(".case-takeaway");
+  const takeawayHeading = page.getByRole("heading", { name: /Antes de ponerte una etiqueta/ });
+  await expect(takeawayHeading).toBeVisible();
+  await toggle.check();
+  await expect(takeaway).toBeHidden();
+  await expect(takeawayHeading).toHaveCount(0);
+  expect(await page.locator("article.case").ariaSnapshot()).not.toMatch(/Para llevarte|Antes de ponerte una etiqueta/);
+  await expect(claim.locator(".verdict")).toBeHidden();
+  await expect(claim.locator("blockquote")).toBeVisible();
+  // Every fragment must look the same, or colour would give the answer away.
+  const looks = await page.locator(".post-text a").evaluateAll((links) => links.map((link) => {
+    const style = getComputedStyle(link);
+    return `${style.color} ${style.textDecorationColor} ${style.textDecorationStyle}`;
+  }));
+  expect(new Set(looks).size).toBe(1);
+  await toggle.uncheck();
+  await expect(takeawayHeading).toBeVisible();
+
+  await page.locator(".post-text a").first().focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#afirmacion-1$/);
-  await expect(page.locator("#afirmacion-1")).toBeInViewport();
-  const source = page.getByRole("link", { name: /Abrir fuente.*Trastornos de ansiedad/ }).first();
-  await expect(source).toHaveAttribute("href", /^https:\/\/www\.who\.int\//);
-  await expect(source).toHaveAttribute("rel", "noopener noreferrer");
-  expect(external).toEqual([]);
-  await expectNoHorizontalOverflow(page);
+  await expect(claim).toBeInViewport();
+  await expect(claim.locator(".status-chip")).toHaveText("Sin respaldo");
+
+  // A criterion link opens the collapsed list on the sources page.
+  await claim.getByRole("link", { name: "Ver el criterio en la bibliografía" }).click();
+  await expect(page).toHaveURL(/\/fuentes#criterio-anxiety-occasional$/);
+  const criterion = page.locator("#criterio-anxiety-occasional");
+  await expect(criterion).toBeVisible();
+  await expect(criterion).toBeInViewport();
   await expectNoAxeViolations(page);
+  expect(analyses).toBe(0);
+  expect(external).toEqual([]);
+});
+
+test("copies the APA reference exactly as shown", async ({ page }) => {
+  await page.addInitScript(() => {
+    let copied = "";
+    Object.defineProperty(navigator, "clipboard", { value: {
+      writeText: async (text: string) => { copied = text; },
+      readText: async () => copied,
+    } });
+  });
+  await page.goto("/fuentes");
+  const source = page.locator("#fuente-who-anxiety");
+  await source.getByRole("button", { name: "Copiar cita" }).click();
+  await expect(source.getByRole("status")).toHaveText("Cita copiada al portapapeles.");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await source.locator(".apa p").textContent());
 });
 
 // E05-E8.2: error transparency, result metadata, transcript layout and responsible use. All responses are mocked.
 const care = (page: Page) => page.getByRole("region", { name: /La tecnología orienta/ });
 
-test("explains typed failures, keeps the link, offers the right recovery and leads to orientation", async ({ page }) => {
+submissionTest("explains typed failures, keeps the link, offers the right recovery and leads to orientation", async ({ page }) => {
   const failures = [
     { status: 422, code: "CONTENT_UNAVAILABLE", category: "content_too_large", text: "El video supera el límite de 20 MiB", retry: false },
     { status: 422, code: "CONTENT_UNAVAILABLE", category: "content_too_large", text: "El video supera el límite de 180 segundos", retry: false },
@@ -578,7 +674,7 @@ test("explains typed failures, keeps the link, offers the right recovery and lea
   await expect(page).toHaveURL("/orientacion");
 });
 
-test("shows the readable catalog revision and no digest at 320 px", async ({ page }) => {
+submissionTest("shows the readable catalog revision and no digest at 320 px", async ({ page }) => {
   await page.route(analyzeEndpoint, (route) => route.fulfill({ json: browserResult("mixed") }));
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto("/verificar");
@@ -592,7 +688,7 @@ test("shows the readable catalog revision and no digest at 320 px", async ({ pag
 });
 
 for (const id of ["no-evaluable-claims", "all-insufficient"]) {
-  test(`gives a long transcript a wide, scrollable reading area in the ${id} result`, async ({ page }) => {
+  submissionTest(`gives a long transcript a wide, scrollable reading area in the ${id} result`, async ({ page }) => {
     const content = Array.from({ length: 40 }, (_, i) => `Oración sintética número ${i + 1} sobre una receta de cocina.`).join("\n");
     await page.route(analyzeEndpoint, (route) => route.fulfill({ json: audiovisualResult(id, content) }));
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -622,3 +718,23 @@ for (const id of ["no-evaluable-claims", "all-insufficient"]) {
     await expectNoAxeViolations(page);
   });
 }
+
+test("the academic presentation shows the form but cannot submit anything", async ({ page }) => {
+  test.skip(!ACADEMIC_PRESENTATION, "Only the academic presentation disables submission.");
+  const posts: string[] = [];
+  page.on("request", (request) => { if (request.method() !== "GET") posts.push(request.url()); });
+  await page.goto("/verificar");
+  await expect(page.getByRole("heading", { name: "La verificación automática no está disponible" })).toBeVisible();
+  const button = page.getByRole("button", { name: "Verificación no disponible" });
+  await expect(button).toBeDisabled();
+  await expect(button).toHaveAccessibleDescription(/El envío está desactivado/);
+  const input = page.getByLabel("Pega el enlace del video");
+  await input.fill("https://www.tiktok.com/@demo/video/1");
+  await input.press("Enter");
+  await page.locator("form.desk-form").dispatchEvent("submit");
+  await expect(page).toHaveURL("/verificar");
+  await expect(page.locator(".state-panel")).toHaveCount(0);
+  expect(posts).toEqual([]);
+  await page.getByRole("link", { name: "casos preparados" }).click();
+  await expect(page).toHaveURL("/casos");
+});

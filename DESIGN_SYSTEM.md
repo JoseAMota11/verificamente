@@ -114,3 +114,13 @@ The proposal is in `design/e01/`. Open its design board as described in `design/
 - **Status glyphs:** non-color encodings are a solid bar for supported, a half-filled bar for partial, a broken bar for unsupported and a dashed outline for insufficient. Each glyph always appears with a text label.
 - **Claim map:** each claim is a numbered fragment in source order, tilted like noise, connected to its status lane. Lanes show counts, link to each explanation and include an equivalent table. Mobile shows lanes only. The summary shows the unsupported percentage with its denominator and coverage. `N/D` and the no-claims state are visually distinct from 0%.
 - **E01-D follow-ups:** Fonts are self-hosted. Automated accessibility checks run with axe-core in Playwright. Adding `eslint-plugin-jsx-a11y` 6.10.2 and `eslint-plugin-react` 7.37.5 is blocked, because their peer ranges stop at ESLint 9 and the project uses ESLint 10 with strict peer dependencies. The production UI pairs the mark SVG with live text, so it ships no SVG containing text. Outlining the text in the standalone `logo*.svg` exports remains open until those files are published. Manual screen reader and 200% zoom checks remain open.
+
+## 10. Academic presentation identity (D33) — pending owner visual approval
+
+Where this section differs from §2, §4 and §9, this section applies to the `feat/academic-presentation` work. The E01 proposal stays archived in `design/e01/`.
+
+- **Brand colour:** INTEC's published red `#E4002B`, wine `#93070A`, gray `#63666A` and their 10 % tints, with warm white, near-black ink and a deep wine for headlines and dark fields. Red is an accent and the primary action; most surfaces are neutral.
+- **Result colour is not brand colour:** supported `#1D6B4F`, partial `#7D5200`, unsupported `#5B3A94`, insufficient `#465A6B`. Each keeps its glyph and text label. Form errors use a separate interface token.
+- **Type:** EB Garamond for display, Lato for text, following the serif and web body face named in INTEC's public guidance.
+- **Mark:** the «Filtro V» symbol and the illustration family are recoloured, not redrawn. No university logo, seal or emblem is used, and no endorsement is implied.
+- **Compositions:** `/` leads to `/casos` and `/fuentes`. A case shows the synthetic publication with marked statements, then one conclusion, explanation, wording note, evidence and limit per statement. `/fuentes` is an editorial bibliography grouped by topic, with educational support kept apart from verifier evidence.

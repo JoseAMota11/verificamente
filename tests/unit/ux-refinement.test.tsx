@@ -31,13 +31,12 @@ const failedBecause = (reason: FailureReason, textInput = false) => {
   };
 };
 const reel = "https://www.instagram.com/reels/Synthetic1";
-const academic = [{ id: "academic-tiktok", platform: "tiktok" as const, academicText: "Texto sintético." }];
-const render = (state: DeskState, { platform = "instagram", value = reel, liveAnalysis = null, examples = academic }:
-  { platform?: Platform; value?: string; liveAnalysis?: LiveAnalysis; examples?: typeof academic } = {}) =>
+const render = (state: DeskState, { platform = "instagram", value = reel, liveAnalysis = null }:
+  { platform?: Platform; value?: string; liveAnalysis?: LiveAnalysis } = {}) =>
   renderToStaticMarkup(
     <VerificationView
-      state={state} platform={platform} value={value} examples={examples} liveAnalysis={liveAnalysis}
-      onPlatformChange={noop} onValueChange={noop} onSubmit={noop} onExample={noop}
+      state={state} platform={platform} value={value} liveAnalysis={liveAnalysis}
+      onPlatformChange={noop} onValueChange={noop} onSubmit={noop}
       onCancel={noop} onReset={noop} onRetry={noop}
     />,
   );
@@ -112,17 +111,19 @@ describe("failure explanations", () => {
     expect(markup).toContain('id="st-unavailable-detail"');
   });
 
-  it("offers prepared examples only when there are some", () => {
-    expect(render(unavailableBecause("link_not_prepared"))).toContain('href="#ejemplos-titulo"');
-    expect(render(unavailableBecause("link_not_prepared"), { examples: [] })).not.toContain('href="#ejemplos-titulo"');
+  it("sends an unavailable analysis to the prepared cases, never to cards on this page", () => {
+    const markup = render(unavailableBecause("link_not_prepared"));
+    expect(markup).toContain('href="/casos"');
+    expect(markup).not.toContain('href="#ejemplos-titulo"');
   });
 });
 
 describe("mode and data-handling copy", () => {
-  it("demo: precomputed results, no live analysis and nothing sent to external services", () => {
+  it("unavailable: says so, points to the cases and sends nothing to external services", () => {
     const markup = render({ kind: "idle" });
-    expect(markup).toContain("Modo demostración.");
-    expect(markup).toContain("resultados precalculados, sin análisis en vivo");
+    expect(markup).toContain("La verificación automática no está disponible");
+    expect(markup).toContain('href="/casos"');
+    expect(markup).not.toMatch(/precalculad|Ejemplo de|Ver resultado de|<details/);
     expect(markup).toContain("el contenido no se envía a servicios externos");
     expect(markup).toContain("No descargamos videos");
     expect(markup).not.toMatch(/Gemini|Faster-Whisper|análisis en vivo\.<\/strong>/);
@@ -288,5 +289,5 @@ it("describes text-only authorization without probing the transcriber or exposin
   expect(markup).toContain("números de teléfono, encabezados del chat");
   expect(markup).toContain("retención cero");
   expect(markup).not.toMatch(/lo transcribe|se descarga temporalmente|private-groq-canary/);
-  expect(render({ kind: "idle" }, { platform: "instagram", liveAnalysis })).toContain("Modo demostración.");
+  expect(render({ kind: "idle" }, { platform: "instagram", liveAnalysis })).toContain("Este tipo de contenido no se analiza.");
 });

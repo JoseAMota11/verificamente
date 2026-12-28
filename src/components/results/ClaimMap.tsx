@@ -32,13 +32,13 @@ function OrderColumn({ claims }: { claims: PublicAnalysisResult["claims"] }) {
         const insufficient = claim.status === "INSUFFICIENT_EVIDENCE";
         return (
           <g key={claim.id}>
-            <text x="6" y={y + 4} fontSize="13" fontWeight="600" fill="#52635D" style={{ fontFamily: "var(--vm-font-sans)" }}>
+            <text x="6" y={y + 4} fontSize="13" fontWeight="600" fill="#565A5F" style={{ fontFamily: "var(--vm-font-sans)" }}>
               {index + 1}
             </text>
             <path
               d={`M84 ${y}C170 ${y} 180 ${laneY} 266 ${laneY}`}
               fill="none"
-              stroke="#7A8681"
+              stroke="#7D8085"
               strokeWidth="1.25"
               strokeDasharray={insufficient ? "3 4" : undefined}
             />
