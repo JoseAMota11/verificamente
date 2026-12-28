@@ -11,6 +11,7 @@ import { HOSTED_MEDIA_BUDGET_MS, loadHostedLiveMedia } from "@/lib/analysis/host
 import { describeLiveAnalysis } from "@/lib/analysis/live-mode";
 import { s2OutputSchema } from "@/lib/analysis/safeguard";
 import { groqConfigured } from "@/lib/providers/groq-analysis";
+import { createGroqQuota, MINUTE } from "@/lib/providers/groq-quota";
 import { ACQUIRE_LEASE_SCRIPT } from "@/lib/quota/shared-lease";
 import { OBSERVE_SCRIPT, RESERVE_SCRIPT } from "@/lib/quota/shared-groq-quota";
 import { publicAnalysisResultSchema, type FailureReason } from "@/types/analysis";
@@ -52,7 +53,7 @@ const groqReply = (claims = [claim]) => Response.json({
 
 /** Stands in for the store's replies only. The Lua itself is tested against Redis in shared-quota.test.ts. */
 type Step = "lease" | "precheck" | "reserve" | "observe" | "release";
-let store: Partial<Record<Step, () => unknown>>;
+let store: Partial<Record<Step, (args: unknown[]) => unknown>>;
 let observed: unknown[];
 let firewall: () => Response;
 let transcription: () => Response | Promise<Response>;
@@ -66,7 +67,7 @@ function storeReply(command: unknown[]) {
   if (name === "EVAL" && ![ACQUIRE_LEASE_SCRIPT, OBSERVE_SCRIPT, RESERVE_SCRIPT].includes(script)) throw new Error("Unknown script");
   calls.push(step);
   if (step === "observe") observed = args;
-  const override = store[step]?.();
+  const override = store[step]?.(args);
   if (override instanceof Response) return override;
   return Response.json({ result: override ?? (step === "reserve" ? [1, args[0], 1_000] : 1) });
 }
@@ -192,6 +193,48 @@ it("verifies pasted text under the same shared limits without the transcription 
   expect(calls).toEqual(["lease", "reserve", "groq", "observe", "release"]);
 });
 
+it("publishes a valid insufficient-evidence judgment after one call", async () => {
+  groq = () => groqReply([{ ...claim, status: "INSUFFICIENT_EVIDENCE", explanation: "insufficient_context" }]);
+  const response = await post(message);
+  expect(response.status).toBe(200);
+  expect(publicAnalysisResultSchema.parse(await response.json()).claims[0].status).toBe("INSUFFICIENT_EVIDENCE");
+  expect(calls).toEqual(["lease", "reserve", "groq", "observe", "release"]);
+});
+
+it.each([true, false])("refuses a second S2 reservation in the same minute, with next candidate valid=%s", async (valid) => {
+  const quota = createGroqQuota(() => clock);
+  store.reserve = ([tokens]) => {
+    expect(tokens).toBe(7_590);
+    const reservation = quota.reserve(Number(tokens));
+    return reservation ? [reservation.sequence, reservation.total, reservation.at] : 0;
+  };
+  const invented = "Private synthetic quotation absent from the input.";
+  const invalidClaim = { ...claim, originalText: invented };
+  const scripted = vi.fn()
+    .mockReturnValueOnce(groqReply([invalidClaim]))
+    .mockReturnValueOnce(groqReply(valid ? [claim] : [invalidClaim]));
+  groq = scripted;
+
+  const invalidOutput = await expectFailure(await post(message), 502, "verification_failed");
+  expect(calls).toEqual(["lease", "reserve", "groq", "observe", "release"]);
+  calls.length = 0;
+  const refusal = await expectFailure(await post(message), 503, "provider_rate_limited");
+  expect(calls).toEqual(["lease", "reserve", "release"]);
+  expect(scripted).toHaveBeenCalledOnce();
+
+  clock += MINUTE;
+  calls.length = 0;
+  const next = await post(message);
+  expect(next.status).toBe(valid ? 200 : 502);
+  expect(calls).toEqual(["lease", "reserve", "groq", "observe", "release"]);
+  expect(scripted).toHaveBeenCalledTimes(2);
+  const body = await next.json();
+  if (valid) expect(publicAnalysisResultSchema.parse(body).claims[0].originalText).toBe(sentence);
+  else expect(body).toEqual(invalidOutput);
+  expect(JSON.stringify([invalidOutput, refusal])).not.toMatch(/Private synthetic|palpitaciones|span_unresolved|local_quota/);
+  expect(diagnosticLines().join("\n")).not.toMatch(/Private synthetic|palpitaciones|fake-/);
+});
+
 it.each([
   { originalText: sentence, segmentIds: ["unknown"], spanFailure: "unknown_segment" },
   { originalText: sentence, segmentIds: ["s1", "unknown"], spanFailure: "unknown_segment" },
@@ -280,13 +323,21 @@ it("records an upstream 429 and its Retry-After in the shared store", async () =
   expect(observed[3]).toBe(90_000);
 });
 
-it("keeps the 429 hold on the instance when the store cannot record it", async () => {
+it.each(["throws", "returns an unexpected acknowledgement"])("keeps the 429 hold on the instance when the store %s", async (failure) => {
   groq = () => new Response(null, { status: 429, headers: { "retry-after": "90" } });
-  store.observe = () => { throw new Error("offline"); };
+  store.observe = () => {
+    if (failure === "throws") throw new Error("offline");
+    return "OK";
+  };
   await expectFailure(await post(message), 503, "provider_rate_limited");
   calls.length = 0;
   await expectFailure(await post(message), 503, "provider_rate_limited");
   expect(calls).toEqual(["lease", "release"]);
+  clock += 90_000;
+  calls.length = 0;
+  groq = groqReply;
+  expect((await post(message)).status).toBe(200);
+  expect(calls).toEqual(["lease", "reserve", "groq", "observe", "release"]);
 });
 
 it("returns the result when only the outcome report fails", async () => {
@@ -300,6 +351,18 @@ it("releases capacity when the caller cancels during the service call", async ()
   transcription = () => { stop.abort(); return Promise.reject(new DOMException("aborted", "AbortError")); };
   await expectFailure(await post(link, stop.signal), 504);
   expect(calls).toEqual(["lease", "precheck", "service", "release"]);
+});
+
+it.each(["caller cancellation", "verification deadline"])("releases the text lease after %s during verification", async (kind) => {
+  const stop = new AbortController();
+  groq = () => {
+    if (kind === "caller cancellation") stop.abort(new Error("private abort reason"));
+    else clock += 30_000;
+    return groqReply();
+  };
+  const body = await expectFailure(await post(message, stop.signal), 504);
+  expect(calls).toEqual(["lease", "reserve", "groq", "observe", "release"]);
+  expect(JSON.stringify(body) + diagnosticLines().join("\n")).not.toContain("private abort reason");
 });
 
 it.each([

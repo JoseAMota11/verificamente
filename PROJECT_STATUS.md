@@ -1819,69 +1819,12 @@ B01 and B02 are ready for independent AGY review under the Audit Standard and QA
 
 B05 scientific classification consistency remains open and was outside this assignment. The exact cause of the reported span failure remains unresolved. G05 remains BLOCKED.
 
-## Academic presentation redesign (D33) — 2026-12-16
+### B02 hosted verification reliability — 2026-12-14
 
-Worktree `verificamente-academic-presentation`, branch `feat/academic-presentation`, baseline `8867a83`. Not committed, not deployed. Implementation by Claude Code. Independent review: NOT RUN.
+E05 follow-up on `fix/hosted-verification-reliability` at `8867a834a42973934bb44f795b0dbf29c6c3a5b2` (PR #9 merge, matching local `origin/main`). The owner reports that PR #9 is deployed. This follow-up is local and uncommitted.
 
-**Delivered:** new tokens and typography, recoloured mark and illustrations, six-item navigation, reworked home, `/casos` with six cases at `/casos/[slug]`, `/fuentes`, and a `/verificar` without example cards. The analysis API, example fixtures, catalogs, policies and providers are unchanged. The only server copy change is in failure guidance, which now points to the cases.
-
-**Scientific content provenance**
-
-- The bibliography is a read-only projection of catalog revision `academic-2` (`src/lib/evidence/public-sources.ts`): 6 sources, 30 criteria, all draft. 4 sources and 24 criteria are eligible for the verifier; 2 sources support education only. Revision `academic-1` statements are contained unchanged.
-- `src/content/source-notes.ts` adds relevance text, APA author names and, for the two NIMH pages, the revision year and publication number that the catalog records in its own notes.
-- `src/content/cases.ts` holds synthetic publications and authored conclusions. Each cites catalog criteria; tests enforce eligibility, topic and that abstentions cite no deciding criterion. The three earlier academic examples are carried over with the same conclusions. They are not output of the S2 verifier or of any experiment.
-- On 2026-12-16 the six source pages were read: titles, visible dates and publication number matched the catalog.
-
-**Limitations**
-
-- No criterion, explanation or case has professional review.
-- NCCIH date: the official page prints «Last Updated: September 2024» (read from its raw HTML on 2026-12-16). It is recorded in `src/content/source-notes.ts`; the scientific catalog is unchanged and still undated.
-- «Si sientes palpitaciones, seguro es ansiedad» and «Si ya no disfrutas tu pasatiempo favorito, tienes depresión» are «Evidencia insuficiente» by owner decision (2026-12-16): an isolated symptom does not establish a diagnosis. The partial CBT claim rests on «diversos» versus «todos».
-- Debate mode uses the CSS `:has()` selector. Automated browser checks ran in Chromium only.
-
-**Checks (offline, no provider credentials)**
-
-| Command | Result |
-|---|---|
-| `npm run typecheck` | Exit 0 |
-| `npm run lint` | Exit 0 |
-| `npm run test` | 36 files, 822 passed, 12 skipped |
-| `npm run build` | Exit 0, 16 static pages generated |
-| `npx playwright test` | 40 passed, Chromium, includes axe checks and 320 px reflow |
-
-Owner manual checks pending: Firefox, Edge, 200 % zoom, assistive technology, projector legibility.
-
-**Open owner decisions:** approve the visual identity and compositions; confirm use of the INTEC palette and name as a student project; accept or change the CBT classification above; keep or hide the preview form on `/verificar`; decide how this branch integrates with `fix/hosted-verification-reliability`, which also edits `PROJECT_STATUS.md`.
-
-### Responsive navigation fix — 2026-12-16
-
-The mobile menu laid its links out in a row: `.site-header .wrap` also matched the menu list, so at 320 and 390 px the last links sat off screen. The header row now has its own class, the panel lists one destination per row with an icon and active indicator, and the panel is used below `62em` (992 px at default text size). Focus returns to the toggle when a menu link is followed.
-
-Checks, run on a copy of the worktree: `npm run typecheck` and `npm run lint` exit 0; `npm run build` then `npx playwright test -g "menu|navigation|reflows|accessibility|skip link|presentation path"`: 33 passed, Chromium. 200 % zoom was emulated as a 640 px viewport. The unit suite and full browser suite were not rerun. Owner manual checks remain pending.
-
-### Final presentation polish — 2026-12-16
-
-Statistics on `/fuentes` now align; the two isolated-symptom claims are «Evidencia insuficiente»; the NCCIH reference is dated September 2024; Aprende shows dates in Spanish long format (`src/lib/format-date.ts`). No scientific logic or catalog data changed.
-
-Checks, offline: `npm run typecheck` and `npm run lint` exit 0; `npx vitest run` on `presentation`, `pages` and `ux-refinement`: 70 passed; `npm run build` (16 static pages) and `npx playwright test tests/e2e/smoke.spec.ts`: 52 passed, Chromium, run on a copy of the worktree. Every page was screenshotted at 390, 768 and 1280 px, with an automated overflow check also at 320 and 1024 px. The rest of the unit and integration suite was not rerun. Independent review NOT RUN. G05 remains BLOCKED.
-
-### Academic demo deployment preparation — 2026-12-16
-
-- `vercel.json` declares a standard Next.js project (`framework: nextjs`) with no services, bindings or rewrites, and sets `git.deploymentEnabled: false`. The restriction applies to any branch that contains this configuration; it does not act retroactively on `main`. `.vercelignore` leaves the container Dockerfile, transcription and acquisition sources out of the upload. The sources remain in the repository. **Merging this `vercel.json` into `main` would remove the Services deployment and disable automatic deployments there.**
-- Demo-only lock: `src/lib/analysis/academic-presentation.ts`. The analysis route wires no live processing, `next.config.ts` forces the existing `VERIFICAMENTE_DEMO_ONLY` restriction, and `/verificar` shows the form with submission disabled. No environment variable can override it.
-- The universal therapy claim stays «Parcialmente respaldada» (§4 of the methodology: supported core, scope the source does not reach).
-- Checks, offline with fake credentials: typecheck and lint exit 0; 10 relevant unit and integration files, 346 passed; a build without the ignored paths succeeded (16 static pages, no tool files traced); Playwright 36 passed, 17 form-submission tests skipped while locked. A server started with contradictory live settings made no outbound connection or child process. Control with the lock off in a scratch copy: 52 passed, 1 skipped, and the same trap recorded calls to the shared store.
-- Not done: no Vercel build or deployment; independent review NOT RUN. G05 remains BLOCKED.
-
-### Academic release audit remediation — 2026-12-16
-
-Audited candidate (owner-supplied): tracked diff SHA-256 `9613e8da3b26bad23c034834a6471406b2bdecb7fb770cf75f570e2ec44e6e8d`, combined manifest `151c16adba9078b53aaa62257698e95d420286b46699106faecb58398db13c21`.
-
-| Finding | Disposition |
-|---|---|
-| AUD-AP-01 Branch isolation | Owner decision recorded (D34). Deployment restriction preserved. No merge. |
-| AUD-AP-02 Deployment compatibility | `maxDuration` 10 (live mode needs 300). Services project options and Node version documented in README. Hosted compatibility NOT VERIFIED. |
-| AUD-AP-03 Documentation | README and this header describe the academic branch. |
-| AUD-AP-04 Debate mode | The takeaway section is hidden with the other conclusions (`display: none`), with browser assertions. |
-| AUD-AP-05 Spanish agreement | Tallies and the evaluated-claims sentence agree in number. |
-| AUD-AP-06 NCCIH date | Presentation-layer date unchanged. Catalog unchanged. |
+- **Quota reproduction PASS.** Redis retains each full reservation for the 60-second and daily windows, including after valid or invalid output. The short synthetic S2 input serialized to 4,006 tokens and reserved 7,590 (4,006 + 512 framing + 3,072 completion). Two calls require 15,180 TPM. A 5,120-token usage report leaves the reservation intact under current policy. Even charging exactly 5,120 would leave 2,880 TPM, below the 3,584 framing-plus-completion reserve alone. The empty-source sizing probe, which is outside accepted inputs, already reserved 7,570. A repeat request was refused before dispatch within the minute and accepted for inference after rollover with no competing usage or active hold. Hosted refusals are consistent with this policy. The production event alone cannot distinguish rolling windows, provider hints and holds.
+- **Corrective retry BLOCKED.** QA16 specifies one attempt. Request counters would need two admissions under the existing 30 RPM and 1,000 RPD limits, as well as 200,000 TPD capacity. Two sequential calls could occupy one existing lease, but the 60-second text budget leaves no time beyond two full 30-second attempts. Media would require 240 + 30 + 30 + 10 = 310 seconds at the existing stage bounds, beyond the 280-second request budget and the 300-second function limit. The existing manual resubmission path can use a new reservation after capacity recovers. Invalid-to-valid and invalid-to-invalid synthetic sequences were exercised across fresh requests. Automatic replacement and two-call token reconciliation are NOT RUN because no corrective retry is feasible under these bounds.
+- **Backoff fix PASS.** A mock store returned HTTP 200 with an unexpected acknowledgement for the 429 observation, and baseline dispatched another inference during the hold. The shared quota now requires the Lua script's expected numeric acknowledgement and otherwise applies the existing instance-local hold. The shared hold still depends on a working store. Tests cover expiry, distributed backoff, lease release, cancellation, verification deadline, redaction and valid insufficient-evidence output. The S2 prompt, schema, model, catalog, safeguards, literal matching, scoring and public contract match the baseline.
+- **Targeted checks, exit 0.** `npm test -- --reporter=dot --no-cache tests/integration/hosted-live.test.ts tests/unit/groq-analysis.test.ts tests/unit/groq-quota.test.ts tests/unit/scientific-pipeline.test.ts tests/unit/source-segments.test.ts tests/unit/live-media-diagnostics.test.ts` passed 130/130. `npm test -- --reporter=dot --no-cache tests/integration/shared-quota.test.ts` passed 13/13 with `TEST_REDIS_PORT` set to a disposable loopback Redis 8 from the local image. `npm test -- --reporter=dot --no-cache tests/integration/live-media.test.ts -t 'publishes S2|builds public explanations|rejects distinct occurrences|fails closed on tampering|applies the exact S2 request budget|bounds active text verification|releases text capacity|applies the shared quota'` passed 11 with 101 filtered out. `npm run lint`, `npm run typecheck` and `git diff --check` passed. The pre-fix regression probe exited 1 with the unexpected-acknowledgement case failing and both quota replay cases passing. The first typecheck exited 2 on implicit return types in the new test table, and the rerun passed after simplifying the table. Checks used a scrubbed environment and, apart from the loopback Redis test, a network namespace.
+- **Gate.** G05 remains BLOCKED. Independent AGY review requested through the owner under the Audit Standard and QA Plan. Live inference, media acquisition, hosting changes, full regression, builds, browser checks, commits, pushes, merges and deployments were outside this follow-up. B05 remains out of scope. `CAPABILITY_CONSTRAINTS_AUDIT.md` remains untracked with its original SHA-256. Await owner authorization.
