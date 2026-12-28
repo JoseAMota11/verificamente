@@ -77,7 +77,9 @@ export const publicAnalysisResultSchema = z.strictObject({
  */
 export const publicErrorCategorySchema = z.enum([
   "invalid_input",           // fix what was typed in the field
-  "temporarily_unavailable", // the same request can succeed later
+  "temporarily_unavailable", // the analysis failed, and the same request can succeed later
+  "temporary_limit",         // nothing failed: wait for capacity, then retry by hand
+  "daily_limit",             // nothing failed: no more analyses for now; prepared examples are an alternative
   "analysis_unavailable",    // not offered for this content; prepared examples are an alternative
   "content_too_large",       // shorten or use lighter content
   "content_not_supported",   // use different content
@@ -91,8 +93,10 @@ export type ExternalService = { conditions: string; termsUrl: string; privacyUrl
 export type LiveAnalysis = {
   /** Receives the text to verify it. */
   verification: ExternalService;
-  /** Present when enrolled videos can be analyzed. */
+  /** Present when videos can be analyzed. */
   media?: {
+    /** Any public Reel is accepted (local installations only). Absent means only the enrolled ones. */
+    anyPublicReel?: true;
     sizeLimit: string;
     /** Receives the video. Absent when it is transcribed on this device. */
     transcription?: ExternalService;
@@ -104,6 +108,8 @@ export type LiveAnalysis = {
   hosted?: true;
 } | null;
 
+const retrySeconds = z.number().int().positive().max(600);
+
 export const analyzeErrorSchema = z.strictObject({
   status: z.literal("error"),
   code: z.enum([
@@ -114,7 +120,20 @@ export const analyzeErrorSchema = z.strictObject({
   category: publicErrorCategorySchema.optional(),
   /** What the person can do next. Sent with every categorized failure that is not about the field. */
   next: nonemptyText.optional(),
+  /** Seconds until a retry fits the limits. Sent only when that time is known. */
+  retryAfterSeconds: retrySeconds.optional(),
 });
+
+/**
+ * Progress of a running analysis that has to wait for capacity. Sent as NDJSON lines before the final response,
+ * and only to a client that accepts `application/x-ndjson`.
+ */
+export const PROGRESS_MEDIA_TYPE = "application/x-ndjson";
+export const analyzeProgressSchema = z.discriminatedUnion("status", [
+  z.strictObject({ status: z.literal("waiting"), retryAfterSeconds: retrySeconds }),
+  z.strictObject({ status: z.literal("processing") }),
+]);
+export type AnalyzeProgress = z.infer<typeof analyzeProgressSchema>;
 
 export const analyzeResponseSchema = z.discriminatedUnion("status", [publicAnalysisResultSchema, analyzeErrorSchema]);
 export type AnalyzeError = z.infer<typeof analyzeErrorSchema>;

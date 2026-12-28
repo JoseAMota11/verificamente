@@ -1,5 +1,7 @@
 // The academic presentation deployment: Next.js only, and demo-only on the server whatever the environment says.
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ACADEMIC_PRESENTATION } from "@/lib/analysis/academic-presentation";
@@ -100,4 +102,36 @@ it("renders the verification form with submission disabled despite live settings
   expect(markup).toContain("Verificación no disponible");
   expect(markup).toContain('href="/casos"');
   expect(outbound).not.toHaveBeenCalled();
+});
+
+it("ignores a local authorization for any public Reel while the lock is on", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "verificamente-lock-"));
+  try {
+    mkdirSync(join(directory, "local"));
+    writeFileSync(join(directory, "local/live-media.json"), JSON.stringify({
+      version: 1, ownerAuthorizedLocalDemonstration: true, allowAnyPublicInstagramReel: true, allowWhatsAppText: true, enrolled: [],
+    }), { mode: 0o600 });
+    vi.spyOn(process, "cwd").mockReturnValue(directory);
+    vi.stubEnv("VERCEL", "");
+    vi.stubEnv("VERIFICAMENTE_DEMO_ONLY", "");
+    const response = await post({ platform: "instagram", inputType: "url", content: reel });
+    expect(response.status).toBe(422);
+    expect(outbound).not.toHaveBeenCalled();
+    const { default: VerifyPage } = await import("@/app/verificar/page");
+    expect(renderToStaticMarkup(await VerifyPage())).toContain("Verificación no disponible");
+  } finally {
+    vi.restoreAllMocks();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+it("bakes the demo-only restriction into the Amplify build even if the lock were off, and keeps the local command on loopback", async () => {
+  const { scripts } = JSON.parse(readFileSync("package.json", "utf8"));
+  expect(scripts["build:amplify"]).toBe("VERIFICAMENTE_DEMO_ONLY=1 adapter-nextjs");
+  expect(readFileSync("amplify.jsonc", "utf8")).toContain("npm run build:amplify");
+  expect(scripts["dev:local"]).toBe("next dev --hostname 127.0.0.1");
+  vi.doMock("../../src/lib/analysis/academic-presentation", () => ({ ACADEMIC_PRESENTATION: false }));
+  vi.stubEnv("VERIFICAMENTE_DEMO_ONLY", "1");
+  const { default: config } = await import("../../next.config");
+  expect(config.env).toEqual({ VERIFICAMENTE_DEMO_ONLY: "1" });
 });

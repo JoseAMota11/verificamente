@@ -31,3 +31,6 @@ __pycache__/
 # Local Faster-Whisper environment and cached weights (installed by the owner, never committed)
 /tools/transcription/venv
 /tools/transcription/models/
+
+# Private academic documents kept beside the project
+/*.pdf

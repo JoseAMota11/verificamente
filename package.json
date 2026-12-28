@@ -9,6 +9,7 @@
   "packageManager": "npm@11.21.3",
   "scripts": {
     "dev": "next dev",
+    "dev:local": "next dev --hostname 127.0.0.1",
     "build": "next build",
     "build:amplify": "VERIFICAMENTE_DEMO_ONLY=1 adapter-nextjs",
     "start": "next start",

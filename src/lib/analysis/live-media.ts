@@ -7,13 +7,13 @@ import { LiveMediaError, MediaAcquisitionError, type MediaFailure } from "../med
 import type { RemoteTranscription } from "../media/remote-transcription";
 import { normalizeTranscript } from "../media/transcript";
 import { LIVE_CAPACITY, type CapacityKind, type ReleaseLease } from "../quota/shared-lease";
-import { ProviderError, verificationProviderReason } from "../providers/analysis-provider";
+import { ProviderError, verificationProviderReason, type QuotaHold } from "../providers/analysis-provider";
 import { requestGeminiTranscription } from "../providers/gemini-transcription";
 import type { MediaTranscript, RequestTranscription } from "../media/transcript-contract";
 import { selectTranscriptionProvider, transcriptionConfigured } from "../media/transcription-provider";
 import { requestWhisperTranscription, WHISPER_DEADLINE_MS } from "../media/whisper-transcription";
 import { prepareSourceSegments } from "./source-segments";
-import { ClaimLimitError, type VerificationMetrics, type VerifyAcademicContent } from "./verify-content";
+import { ClaimLimitError, type ContentInput, type VerificationMetrics, type VerifyAcademicContent } from "./verify-content";
 
 /**
  * End-to-end budget of the controlled local audiovisual analysis: acquisition hard limit (which includes
@@ -22,11 +22,15 @@ import { ClaimLimitError, type VerificationMetrics, type VerifyAcademicContent }
  * The published 60 s budget still governs demo and text requests.
  */
 export const TRANSCRIPTION_STAGE_MS = WHISPER_DEADLINE_MS;
-export const LIVE_MEDIA_BUDGET_MS = ACQUISITION_DEADLINE_MS + TRANSCRIPTION_STAGE_MS + 30_000 + 10_000;
+/** Reserved at the end of the budget for the provider request and the response. A quota wait never uses it. */
+export const VERIFICATION_RESERVE_MS = 30_000 + 10_000;
+export const LIVE_MEDIA_BUDGET_MS = ACQUISITION_DEADLINE_MS + TRANSCRIPTION_STAGE_MS + VERIFICATION_RESERVE_MS;
 
 export type LiveMediaConfig = {
-  /** Canonical enrolled publication URLs. Anything else is never acquired. */
+  /** Canonical enrolled publication URLs. Anything else is acquired only under `allowAnyPublicInstagramReel`. */
   enrolled: readonly string[];
+  /** Local enrollment file only (D35). Ignored for a hosted configuration. */
+  allowAnyPublicInstagramReel?: true;
   allowWhatsAppText?: boolean;
   acquire?: MediaAcquirer;
   /** Server wiring only. Defaults to the server environment selection, which defaults to local Whisper. */
@@ -43,12 +47,18 @@ export type LiveMediaConfig = {
   admit?: (request: Request) => Promise<void>;
 };
 
+/** The local-only opt-in. No hosted configuration can use it, whatever its fields say. */
+export function acceptsAnyPublicReel(config: LiveMediaConfig | undefined): true | undefined {
+  return config?.allowAnyPublicInstagramReel === true && !config.hosted && !process.env.VERCEL ? true : undefined;
+}
+
 /** What a request must hold before it runs. */
 export type Admission = { lease?: LiveMediaConfig["lease"]; admit?: () => Promise<void> };
 
 export type LiveAcademicVerifier = {
-  verify: VerifyAcademicContent;
-  checkMediaQuota?: () => Promise<void>;
+  verify: (input: ContentInput & { quotaHold?: QuotaHold }) => Promise<AnalysisResult>;
+  /** Refuses a video whose verification could not start in time. `maxWaitMs` is how long it may still wait. */
+  checkMediaQuota?: (maxWaitMs?: number) => Promise<void>;
 };
 
 const acquisitionFailures = {
@@ -86,7 +96,7 @@ function explain(stageName: DiagnosticStage, error: unknown, provider?: Transcri
   }
   if (error instanceof ProviderError) {
     const code = error.code === "ANALYSIS_CANCELLED" ? "ANALYSIS_TIMEOUT" : error.code;
-    return new LiveMediaError(code, error.detail?.category, providerReason(stageName, error));
+    return new LiveMediaError(code, error.detail?.category, providerReason(stageName, error), error.detail?.retryAfterMs);
   }
   if (error instanceof ClaimLimitError) return new LiveMediaError("INPUT_TOO_LONG", "claim_limit", "too_many_claims");
   return error;
@@ -204,10 +214,10 @@ async function transcribeHere(
   }
 }
 
-/** Acquire, transcribe and verify one enrolled publication with one attempt per stage. */
+/** Acquire, transcribe and verify one authorized publication with one attempt per stage. */
 export async function runLiveMediaAnalysis(
   canonicalUrl: string, config: LiveMediaConfig, verifier: LiveAcademicVerifier | undefined, signal: AbortSignal,
-  verificationReady: () => boolean = () => true, admit?: Admission["admit"],
+  verificationReady: () => boolean = () => true, admit?: Admission["admit"], quotaHold?: QuotaHold,
 ): Promise<AnalysisResult> {
   return withLiveSlot("media", async () => {
     let release: ReleaseLease | undefined;
@@ -222,7 +232,7 @@ export async function runLiveMediaAnalysis(
         const transcriber = config.remoteTranscribe ? { provider: "whisper" as const, request: undefined } : resolveTranscriber(config);
         release = await config.lease?.("media");
         signal.throwIfAborted();
-        await verifier.checkMediaQuota?.();
+        await verifier.checkMediaQuota?.(quotaHold && quotaHold.until - performance.now());
         signal.throwIfAborted();
         await admit?.();
         signal.throwIfAborted();
@@ -237,7 +247,7 @@ export async function runLiveMediaAnalysis(
         (value) => value ? { normalizedChars: value.content.length, sourceSegments: prepareSourceSegments(value.content).length } : {});
       // The second request happens only when speech was transcribed in full.
       const metrics: VerificationMetrics = {};
-      const result = await stage("verification", () => verifyContent({ content, inputOrigin: "transcript", signal, metrics }),
+      const result = await stage("verification", () => verifyContent({ content, inputOrigin: "transcript", signal, metrics, quotaHold }),
         (result) => ({
           proposedClaims: metrics.proposedClaims, validatedClaims: result?.summary.totalClaims,
           evaluatedClaims: result?.summary.evaluatedClaims, insufficientClaims: result?.summary.insufficientEvidence,

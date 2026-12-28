@@ -129,3 +129,62 @@ it("honors a valid retry-after even if it exceeds the local daily window", () =>
   advance(1_000);
   expect(quota.reserve(1)).toBeDefined();
 });
+
+it("reports the exact wait of the minute window, and that wait is enough", () => {
+  const { quota, advance } = clock();
+  expect(quota.refusal(8_000)).toBeUndefined();
+  quota.reserve(3_000);
+  advance(20_000);
+  quota.reserve(4_800);
+  // 3,000 tokens fit once the first reservation leaves. The full window needs the second one to leave too.
+  expect(quota.refusal(200)).toBeUndefined();
+  expect(quota.refusal(3_000)).toEqual({ retryAfterMs: 40_000 });
+  expect(quota.refusal(7_800)).toEqual({ retryAfterMs: minute });
+  advance(minute - 1);
+  expect(quota.refusal(7_800)).toEqual({ retryAfterMs: 1 });
+  expect(quota.reserve(7_800)).toBeUndefined();
+  advance(1);
+  expect(quota.refusal(7_800)).toBeUndefined();
+  expect(quota.reserve(7_800)).toBeDefined();
+});
+
+it("never reports a wait shorter than any limit that applies", () => {
+  const { quota, advance } = clock();
+  quota.observe(quota.reserve(100)!, new Response(null, { headers: {
+    "x-ratelimit-limit-tokens": "8000", "x-ratelimit-remaining-tokens": "50", "x-ratelimit-reset-tokens": "7.66s",
+  } }));
+  expect(quota.refusal(60)).toEqual({ retryAfterMs: 7_660 });
+  quota.observe(quota.reserve(10)!, new Response(null, { status: 429, headers: { "retry-after": "90" } }));
+  expect(quota.refusal(7_950)).toEqual({ retryAfterMs: 90_000 });
+  advance(90_000);
+  expect(quota.reserve(7_950)).toBeDefined();
+});
+
+it("separates a daily limit from a short wait and gives it no time", () => {
+  const tokens = clock();
+  for (let count = 0; count < 25; count++) {
+    expect(tokens.quota.reserve(8_000)).toBeDefined();
+    tokens.advance(minute);
+  }
+  expect(tokens.quota.refusal(1)).toEqual({ dailyLimit: true });
+
+  const requests = clock();
+  requests.quota.observe(requests.quota.reserve(1)!, new Response(null, { headers: {
+    "x-ratelimit-limit-requests": "1000", "x-ratelimit-remaining-requests": "0", "x-ratelimit-reset-requests": "3h",
+  } }));
+  expect(requests.quota.refusal(1)).toEqual({ dailyLimit: true });
+
+  const held = clock();
+  held.quota.observe(held.quota.reserve(1)!, new Response(null, { status: 429, headers: { "retry-after": "7200" } }));
+  expect(held.quota.refusal(1)).toEqual({ dailyLimit: true });
+});
+
+it("reports no time when the provider gave none, or when the request can never fit", () => {
+  const { quota } = clock();
+  expect(quota.refusal(8_001)).toEqual({});
+  quota.observe(quota.reserve(1)!, new Response(null, { status: 429 }));
+  expect(quota.refusal(1)).toEqual({});
+  // A later usable time that ends after the assumed minute replaces it.
+  quota.observe({ at: 0, sequence: 1, tokens: 1, total: 1 }, new Response(null, { status: 429, headers: { "retry-after": "75" } }));
+  expect(quota.refusal(1)).toEqual({ retryAfterMs: 75_000 });
+});

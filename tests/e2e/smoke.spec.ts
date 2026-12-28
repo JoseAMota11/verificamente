@@ -674,6 +674,127 @@ submissionTest("explains typed failures, keeps the link, offers the right recove
   await expect(page).toHaveURL("/orientacion");
 });
 
+submissionTest("counts down a short limit, never resends by itself and allows one manual retry", async ({ page }) => {
+  let requests = 0;
+  await page.clock.install();
+  await page.route(analyzeEndpoint, (route) => {
+    requests += 1;
+    return requests > 1 ? route.fulfill({ json: browserResult("mixed") }) : route.fulfill({ status: 503, json: {
+      status: "error", code: "SERVICE_UNAVAILABLE", category: "temporary_limit", retryAfterSeconds: 42,
+      message: "El servicio de análisis está al máximo.", next: "Cuando pase la espera, vuelve a intentarlo.",
+    } });
+  });
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/verificar");
+  await submitReel(page);
+  const panel = page.locator(".state-panel");
+  await expect(panel).toBeFocused();
+  await expect(panel.getByRole("heading", { name: "Hay que esperar un momento" })).toBeVisible();
+  await expect(panel).not.toContainText("No pudimos completar el análisis");
+  await expect(panel.locator(".countdown")).toHaveText("0:42");
+  const retry = panel.getByRole("button", { name: "Intentar de nuevo" });
+  await expect(retry).toBeDisabled();
+  await expectNoHorizontalOverflow(page);
+  await expectNoAxeViolations(page);
+  await page.clock.runFor(30_000);
+  await expect(panel.locator(".countdown")).toHaveText("0:12");
+  await expect(panel.getByRole("status")).toBeEmpty();
+  await page.clock.runFor(13_000);
+  await expect(panel.locator(".countdown")).toHaveCount(0);
+  await expect(panel.getByRole("status")).toHaveText("Ya puedes intentarlo de nuevo.");
+  await expect(retry).toBeEnabled();
+  await page.clock.runFor(120_000);
+  expect(requests).toBe(1);
+  await retry.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Catálogo científico · Versión académica 1")).toBeVisible();
+  expect(requests).toBe(2);
+});
+
+submissionTest("offers the prepared cases and no retry on a daily limit", async ({ page }) => {
+  await page.route(analyzeEndpoint, (route) => route.fulfill({ status: 503, json: {
+    status: "error", code: "SERVICE_UNAVAILABLE", category: "daily_limit",
+    message: "Se alcanzó el límite diario.", next: "Vuelve a intentarlo más tarde o mañana.",
+  } }));
+  await page.goto("/verificar");
+  await submitReel(page);
+  const panel = page.locator(".state-panel");
+  await expect(panel.getByRole("heading", { name: "Se alcanzó el límite de análisis de hoy" })).toBeVisible();
+  await expect(panel.getByRole("button")).toHaveCount(0);
+  await expect(panel.getByRole("link", { name: "Ver casos de análisis" })).toHaveAttribute("href", "/casos");
+  await expectNoAxeViolations(page);
+});
+
+submissionTest("shows a paused analysis as waiting, then as processing, then its result", async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = window.fetch;
+    window.fetch = async (input, init) => {
+      if (!String(input).endsWith("/api/analyze")) return original(input, init);
+      const encoder = new TextEncoder();
+      return new Response(new ReadableStream({
+        start(controller) {
+          Object.assign(window, { emit: (event: unknown, last: boolean) => {
+            controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
+            if (last) controller.close();
+          } });
+        },
+      }), { headers: { "Content-Type": "application/x-ndjson" } });
+    };
+  });
+  const emit = (event: unknown, last = false) => page.evaluate(
+    ([value, end]) => (window as unknown as { emit: (event: unknown, last: unknown) => void }).emit(value, end), [event, last]);
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/verificar");
+  await submitReel(page);
+  const panel = page.locator(".state-panel");
+  await expect(panel.getByRole("heading", { name: "Analizando el contenido…" })).toBeVisible();
+  await emit({ status: "waiting", retryAfterSeconds: 50 });
+  await expect(panel.getByRole("heading", { name: "En espera: tu análisis sigue en curso" })).toBeVisible();
+  await expect(panel.locator(".countdown")).toHaveText(/^0:(50|4\d)$/);
+  await expect(page.getByRole("status").first()).toHaveText(/En espera por el límite por minuto/);
+  await expect(page.getByRole("button", { name: "En espera" })).toBeDisabled();
+  await expect(panel.getByRole("button", { name: "Cancelar análisis" })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await expectNoAxeViolations(page);
+  await emit({ status: "processing" });
+  await expect(panel.getByRole("heading", { name: "Analizando el contenido…" })).toBeVisible();
+  await emit(browserResult("mixed"), true);
+  await expect(page.getByText("Catálogo científico · Versión académica 1")).toBeVisible();
+});
+
+submissionTest("stops the transfer after an unreadable progress line or a cancellation, and accepts a new request", async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = window.fetch;
+    const cancelled: number[] = [];
+    let count = 0;
+    window.fetch = async (input, init) => {
+      if (!String(input).endsWith("/api/analyze")) return original(input, init);
+      const id = ++count;
+      return new Response(new ReadableStream({
+        start(controller) {
+          Object.assign(window, { cancelled, write: (text: string) => controller.enqueue(new TextEncoder().encode(text)) });
+          init?.signal?.addEventListener("abort", () => { cancelled.push(id); controller.error(init.signal!.reason); });
+        },
+        cancel() { cancelled.push(id); },
+      }), { headers: { "Content-Type": "application/x-ndjson" } });
+    };
+  });
+  const write = (text: string) => page.evaluate((value) => (window as unknown as { write: (text: string) => void }).write(value), text);
+  const cancelled = () => page.evaluate(() => (window as unknown as { cancelled: number[] }).cancelled);
+  await page.goto("/verificar");
+  await submitReel(page);
+  const panel = page.locator(".state-panel");
+  await write('{"status":"waiting","retryAfterSeconds":50}\n{"status":\n');
+  await expect(panel.getByRole("heading", { name: "No pudimos completar el análisis" })).toBeVisible();
+  expect(await cancelled()).toEqual([1]);
+  await panel.getByRole("button", { name: "Intentar de nuevo" }).click();
+  await write('{"status":"waiting","retryAfterSeconds":50}\n');
+  await expect(panel.getByRole("heading", { name: "En espera: tu análisis sigue en curso" })).toBeVisible();
+  await panel.getByRole("button", { name: "Cancelar análisis" }).click();
+  await expect(panel).toHaveCount(0);
+  expect(await cancelled()).toEqual([1, 2]);
+});
+
 submissionTest("shows the readable catalog revision and no digest at 320 px", async ({ page }) => {
   await page.route(analyzeEndpoint, (route) => route.fulfill({ json: browserResult("mixed") }));
   await page.setViewportSize({ width: 320, height: 720 });

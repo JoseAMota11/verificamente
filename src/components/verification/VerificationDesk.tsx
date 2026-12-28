@@ -10,7 +10,9 @@ import { Icon } from "@/components/ui/Icon";
 import { Illustration } from "@/components/ui/Illustration";
 import { MAX_MEDIA_DURATION_SECONDS } from "@/lib/media/public-limits";
 import type { AnalyzeRequest } from "@/lib/validation/analyze-request";
-import { analyzeResponseSchema, type AnalyzeError, type LiveAnalysis, type Platform, type PublicAnalysisResult } from "@/types/analysis";
+import type { AnalyzeError, LiveAnalysis, Platform, PublicAnalysisResult } from "@/types/analysis";
+import { ANALYZE_ACCEPT, readAnalysis } from "./analysis-response";
+import { Countdown, useSecondsUntil } from "./Countdown";
 import { platformMeta, platforms } from "./platforms";
 import { PrivacyNotice } from "./PrivacyNotice";
 import { ResponsibleUse } from "./ResponsibleUse";
@@ -20,8 +22,10 @@ export type DeskState =
   | { kind: "idle" }
   | { kind: "invalid"; message: string }
   | { kind: "processing" }
+  /** The same running analysis, paused by the server until the service has capacity. `until` is a `Date.now()` time. */
+  | { kind: "waiting"; until: number }
   | ({ kind: "unavailable" } & Partial<PublicFailure>)
-  | ({ kind: "error"; message: string } & Omit<Partial<PublicFailure>, "message">)
+  | ({ kind: "error"; message: string; retryAt?: number } & Omit<Partial<PublicFailure>, "message">)
   | { kind: "result"; result: PublicAnalysisResult };
 
 /** What the server says about a failure. */
@@ -50,6 +54,34 @@ function ProcessingPanel({ onCancel, title }: { onCancel: () => void; title: str
       <div>
         <h2>{title}</h2>
         <button className="btn secondary small" type="button" onClick={onCancel}>Cancelar análisis</button>
+      </div>
+    </div>
+  );
+}
+
+/** An hourglass-like dial, still on purpose: nothing is being analyzed during a wait. */
+function WaitArt() {
+  return (
+    <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false" className="state-art">
+      <circle cx="100" cy="100" r="76" fill="#FBF9F7" stroke="#3A1619" strokeWidth="4" />
+      <path d="M100 100V52M100 100l32 20" fill="none" stroke="#93070A" strokeWidth="10" strokeLinecap="round" />
+      <circle cx="100" cy="100" r="8" fill="#3A1619" />
+    </svg>
+  );
+}
+
+/** The analysis is still running and continues by itself. */
+function WaitingPanel({ until, onCancel }: { until: number; onCancel: () => void }) {
+  return (
+    <div className="state-panel quiet">
+      <WaitArt />
+      <div>
+        <h2>En espera: tu análisis sigue en curso</h2>
+        <p className="failure-message">El servicio de análisis admite una cantidad limitada de contenido por minuto.</p>
+        <p>El video ya está transcrito. El análisis continuará solo en <Countdown until={until} />. No tienes que hacer nada.</p>
+        <div className="actions">
+          <button className="btn secondary small" type="button" onClick={onCancel}>Cancelar análisis</button>
+        </div>
       </div>
     </div>
   );
@@ -100,6 +132,45 @@ type FailurePanelProps = PanelProps & {
   state: Extract<DeskState, { kind: "unavailable" | "error" }>;
   onRetry: () => void;
 };
+
+/** A limit of the service, not a failure of the analysis or of the content. */
+function LimitPanel({ panelRef, state, onRetry }: FailurePanelProps & { state: { kind: "error" } }) {
+  const daily = state.category === "daily_limit";
+  const seconds = useSecondsUntil(state.retryAt);
+  const id = daily ? "st-daily-limit" : "st-wait";
+  return (
+    <div
+      className="state-panel quiet" role="group" tabIndex={-1} ref={panelRef}
+      aria-labelledby={id} aria-describedby={`${id}-detail`}
+    >
+      {daily ? <Illustration name="empty-state" /> : <WaitArt />}
+      <div>
+        <h2 id={id}>{daily ? "Se alcanzó el límite de análisis de hoy" : "Hay que esperar un momento"}</h2>
+        <div id={`${id}-detail`}>
+          <p className="failure-message">{state.message}</p>
+          <p>{state.next}</p>
+        </div>
+        {!daily && state.retryAt !== undefined && (
+          <>
+            {seconds > 0 && <p>Podrás intentarlo de nuevo en <Countdown until={state.retryAt} />.</p>}
+            {/* Announced once, when the wait ends. The ticking time is not a live region. */}
+            <p role="status">{seconds > 0 ? "" : "Ya puedes intentarlo de nuevo."}</p>
+          </>
+        )}
+        <p className="small muted">Lo que compartiste sigue en el formulario.</p>
+        <div className="actions">
+          {daily ? <Link className="btn" href="/casos">Ver casos de análisis</Link> : (
+            <button className="btn" type="button" onClick={onRetry} disabled={seconds > 0}>
+              <Icon name="reset" />
+              Intentar de nuevo
+            </button>
+          )}
+          <a href="#entrada">Revisar lo que compartiste</a>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /** One panel for every failure. A categorized one is explained; otherwise the copy says the cause is unknown. */
 function FailurePanel({ panelRef, state, onRetry }: FailurePanelProps) {
@@ -174,12 +245,19 @@ function ModeNotice({ liveAnalysis, platform }: { liveAnalysis: LiveAnalysis; pl
         </p>
       ) : media ? (
         <div>
-          <p><strong>Prueba {where} de análisis en vivo.</strong></p>
+          {media.anyPublicReel ? (
+            <p>
+              <strong>Puedes probar con cualquier Reel público de Instagram. No garantizamos un resultado:</strong>{" "}
+              el análisis puede fallar, no encontrar afirmaciones sobre ansiedad o depresión, o no hallar evidencia suficiente.
+            </p>
+          ) : <p><strong>Prueba {where} de análisis en vivo.</strong></p>}
           <ul className="mode-list">
-            <li><b>Reels habilitados:</b> son los únicos que se intentan analizar.</li>
+            {media.anyPublicReel
+              ? <li><b>Reels privados o que piden iniciar sesión:</b> no se procesan.</li>
+              : <li><b>Reels habilitados:</b> son los únicos que se intentan analizar.</li>}
             <li><b>Transcripción:</b> automática y sin revisión profesional.</li>
             <li><b>Verificación:</b> con criterios académicos pendientes de revisión profesional.</li>
-            <li><b>Fiabilidad:</b> en fase de prueba, puede fallar o abstenerse.</li>
+            {!media.anyPublicReel && <li><b>Fiabilidad:</b> en fase de prueba, puede fallar o abstenerse.</li>}
           </ul>
         </div>
       ) : (
@@ -223,9 +301,10 @@ function inputHint(platform: Platform, liveAnalysis: LiveAnalysis) {
   }
   const address = `Usa la dirección completa (https://www.${platform}.com/…). No seguimos enlaces acortados.`;
   if (platform === "instagram" && liveAnalysis?.media) {
-    const limits = `${address} Solo se descargan los Reels que habilitó el equipo, con un máximo de ${liveAnalysis.media.sizeLimit} y ${MAX_MEDIA_DURATION_SECONDS} segundos.`;
+    const { anyPublicReel, sizeLimit } = liveAnalysis.media;
+    const limits = `${address} ${anyPublicReel ? "Solo se descargan Reels públicos" : "Solo se descargan los Reels que habilitó el equipo"}, con un máximo de ${sizeLimit} y ${MAX_MEDIA_DURATION_SECONDS} segundos.`;
     return liveAnalysis.shortInputGuidance
-      ? `${limits} Elige un Reel con poco contenido hablado. Aun dentro de esos límites, la transcripción puede ser demasiado extensa para analizarla completa.`
+      ? `${limits} Elige un Reel con poco contenido hablado${anyPublicReel ? ": para empezar, menos de un minuto" : ""}. Aun dentro de esos límites, la transcripción puede ser demasiado extensa para analizarla completa.`
       : limits;
   }
   return `${address} No descargamos videos de estos enlaces.`;
@@ -271,8 +350,10 @@ export function VerificationView(props: VerificationViewProps) {
     );
   }
 
-  const busy = state.kind === "processing";
+  const waiting = state.kind === "waiting";
+  const busy = state.kind === "processing" || waiting;
   const processingLabel = "Analizando el contenido…";
+  const limited = state.kind === "error" && (state.category === "temporary_limit" || state.category === "daily_limit");
   const invalid = state.kind === "invalid";
   const isText = platform === "whatsapp";
   const liveText = isText && liveAnalysis?.allowWhatsAppText === true;
@@ -292,7 +373,9 @@ export function VerificationView(props: VerificationViewProps) {
               {liveText
                 ? `Pega un fragmento educativo sin datos personales para probar su verificación en esta demostración ${liveAnalysis?.hosted ? "controlada" : "local"}.`
                 : media
-                ? "Comparte el enlace directo de un Reel habilitado por el equipo del proyecto."
+                ? media.anyPublicReel
+                  ? "Comparte el enlace directo de un Reel público de Instagram."
+                  : "Comparte el enlace directo de un Reel habilitado por el equipo del proyecto."
                 : liveAnalysis
                 ? "Este tipo de contenido no se analiza en la prueba actual."
                 : "Así se introducirá un contenido para contrastarlo con la evidencia."}
@@ -423,7 +506,7 @@ export function VerificationView(props: VerificationViewProps) {
               >
                 {submissionDisabled ? "Verificación no disponible" : busy ? (
                   <>
-                    Analizando
+                    {waiting ? "En espera" : "Analizando"}
                     <span className="spinner-dots" aria-hidden="true">
                       <i />
                       <i />
@@ -464,9 +547,11 @@ export function VerificationView(props: VerificationViewProps) {
           </aside>
 
           <div className={state.kind === "result" ? "status-col wide" : "status-col"}>
-            <div className="sr-only" role="status">{busy ? processingLabel : ""}</div>
+            <div className="sr-only" role="status">{waiting ? "En espera por el límite por minuto del servicio. El análisis continuará solo." : busy ? processingLabel : ""}</div>
             {state.kind === "processing" && <ProcessingPanel onCancel={props.onCancel} title={processingLabel} />}
-            {(state.kind === "unavailable" || state.kind === "error") && (
+            {state.kind === "waiting" && <WaitingPanel until={state.until} onCancel={props.onCancel} />}
+            {state.kind === "error" && limited && <LimitPanel panelRef={panelRef} state={state} onRetry={props.onRetry} />}
+            {(state.kind === "unavailable" || (state.kind === "error" && !limited)) && (
               <FailurePanel panelRef={panelRef} state={state} onRetry={props.onRetry} />
             )}
             {state.kind === "result" && (
@@ -486,7 +571,7 @@ export function VerificationDesk({ liveAnalysis, submissionDisabled = false }: {
   liveAnalysis?: LiveAnalysis; submissionDisabled?: boolean;
 }) {
   const [state, setState] = useState<DeskState>({ kind: "idle" });
-  const [platform, setPlatform] = useState<Platform>("tiktok");
+  const [platform, setPlatform] = useState<Platform>(liveAnalysis?.media?.anyPublicReel ? "instagram" : "tiktok");
   const [value, setValue] = useState("");
   const pending = useRef<AbortController | null>(null);
   const lastRequest = useRef<AnalyzeRequest | null>(null);
@@ -534,17 +619,18 @@ export function VerificationDesk({ liveAnalysis, submissionDisabled = false }: {
     try {
       const response = await fetch("/api/analyze", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Accept: ANALYZE_ACCEPT },
         body: JSON.stringify(request),
         signal: controller.signal,
         cache: "no-store",
       });
-      const parsed = analyzeResponseSchema.safeParse(await response.json());
+      const data = await readAnalysis(response, (progress) => {
+        if (pending.current !== controller) return;
+        go(progress.status === "waiting"
+          ? { kind: "waiting", until: Date.now() + progress.retryAfterSeconds * 1_000 }
+          : { kind: "processing" });
+      });
       if (pending.current !== controller) return;
-      if (!parsed.success || response.ok !== (parsed.data.status === "completed")) {
-        throw new Error("Invalid analysis response");
-      }
-      const data = parsed.data;
       if (data.status === "completed") {
         lastRequest.current = null;
         setPlatform(request.platform);
@@ -555,7 +641,10 @@ export function VerificationDesk({ liveAnalysis, submissionDisabled = false }: {
         // Only problems with what was typed belong to the field. A long transcript is not one of them.
         go({ kind: "invalid", message: data.message }, "error");
       } else {
-        go({ kind: "error", message: data.message, category: data.category, next: data.next }, "panel");
+        go({
+          kind: "error", message: data.message, category: data.category, next: data.next,
+          ...(data.retryAfterSeconds ? { retryAt: Date.now() + data.retryAfterSeconds * 1_000 } : {}),
+        }, "panel");
       }
     } catch {
       if (pending.current === controller) {

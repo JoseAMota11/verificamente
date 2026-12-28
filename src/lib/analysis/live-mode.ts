@@ -2,6 +2,7 @@ import "server-only";
 import type { ExternalService, LiveAnalysis } from "../../types/analysis";
 import { GEMINI_MEDIA_SIZE_LIMIT_LABEL, MEDIA_SIZE_LIMIT_LABEL } from "../media/limits";
 import { hostedLiveRequested } from "./hosted-gate";
+import { acceptsAnyPublicReel } from "./live-media";
 import { loadLiveMedia } from "./hosted-live";
 import { selectTranscriptionProvider, transcriptionConfigured } from "../media/transcription-provider";
 import { whisperInstalled } from "../media/whisper-transcription";
@@ -40,7 +41,8 @@ export function describeLiveAnalysis(
   if (!config) return null;
   const provider = config.transcriptionProvider ?? selectTranscriptionProvider();
   // The hosted service carries its own model: there is nothing to look for on the application's side.
-  const transcriptionProvider = config.enrolled.length && provider
+  const anyPublicReel = acceptsAnyPublicReel(config);
+  const transcriptionProvider = (config.enrolled.length || anyPublicReel) && provider
     && (config.remoteTranscribe || transcriptionConfigured(provider, installed)) ? provider : undefined;
   if (!transcriptionProvider && !config.allowWhatsAppText) return null;
   const media = transcriptionProvider === "gemini"
@@ -48,7 +50,7 @@ export function describeLiveAnalysis(
     : transcriptionProvider ? { sizeLimit: MEDIA_SIZE_LIMIT_LABEL } : undefined;
   return {
     verification: SERVICES[verification.name],
-    ...(media ? { media } : {}),
+    ...(media ? { media: { ...media, ...(anyPublicReel ? { anyPublicReel } : {}) } } : {}),
     ...(config.allowWhatsAppText ? { allowWhatsAppText: true } : {}),
     ...(verification.name === "groq" ? { shortInputGuidance: true } : {}),
     ...(config.hosted ? { hosted: true } : {}),

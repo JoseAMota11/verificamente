@@ -101,3 +101,25 @@ it("accepts explicit WhatsApp opt-in with no enrolled media and rejects a non-bo
   expect(loadLocalLiveMedia(write({ ...valid, allowWhatsAppText: "true" }))).toBeUndefined();
   expect(loadLocalLiveMedia(write({ ...valid, allowWhatsAppText: true, enrolled: [] }, 0o666))).toBeUndefined();
 });
+
+it("accepts any public Reel only through an explicit true, with or without listed publications", () => {
+  expect(loadLocalLiveMedia(write(valid))).not.toHaveProperty("allowAnyPublicInstagramReel");
+  expect(loadLocalLiveMedia(write({ ...valid, allowAnyPublicInstagramReel: false }))).not.toHaveProperty("allowAnyPublicInstagramReel");
+  expect(loadLocalLiveMedia(write({ ...valid, enrolled: [], allowAnyPublicInstagramReel: true })))
+    .toEqual({ enrolled: [], allowAnyPublicInstagramReel: true });
+  expect(loadLocalLiveMedia(write({ ...valid, enrolled: [], allowAnyPublicInstagramReel: false }))).toBeUndefined();
+  for (const value of ["true", 1, null]) {
+    expect(loadLocalLiveMedia(write({ ...valid, allowAnyPublicInstagramReel: value }))).toBeUndefined();
+  }
+});
+
+it("keeps every other safeguard of the file when any public Reel is accepted", () => {
+  const open = { ...valid, allowAnyPublicInstagramReel: true };
+  expect(loadLocalLiveMedia(write({ ...open, ownerAuthorizedLocalDemonstration: false }))).toBeUndefined();
+  expect(loadLocalLiveMedia(write(open, 0o666))).toBeUndefined();
+  vi.stubEnv("VERIFICAMENTE_DEMO_ONLY", "1");
+  expect(loadLocalLiveMedia(write(open))).toBeUndefined();
+  vi.stubEnv("VERIFICAMENTE_DEMO_ONLY", "");
+  vi.stubEnv("VERCEL", "1");
+  expect(loadLocalLiveMedia(write(open))).toBeUndefined();
+});

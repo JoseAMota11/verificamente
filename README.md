@@ -62,7 +62,7 @@ For design review, the development server alone accepts `/verificar?estado=<stat
 
 ## Controlled local audiovisual demonstration
 
-The default mode uses prepared examples. On Linux/WSL the controlled path requires exact Instagram Reels enrolled by the owner in the git-ignored `local/live-media.json`, `ANALYSIS_MODE=ai`, and both selected providers configured. Vercel ignores local enrollment and uses the [hosted configuration](#vercel-services). Stage the pinned acquisition asset with `tools/media-acquisition/fetch-ytdlp.sh` and install Faster-Whisper `small` (INT8, CPU) per `tools/transcription/requirements.txt` and `tools/transcription/fetch_model.py`. The [technical specification](TECHNICAL_SPEC.md#controlled-local-audiovisual-demonstration) defines permissions, the enrollment format and media limits. The Python offline suites are `npm run test:acquisition` and `npm run test:transcription`.
+The default mode uses prepared examples. On Linux/WSL the controlled path requires a git-ignored `local/live-media.json` created by the owner, with exact Instagram Reels or the [any public Reel](#any-public-reel-local-only) opt-in, `ANALYSIS_MODE=ai`, and both selected providers configured. Vercel ignores local enrollment and uses the [hosted configuration](#vercel-services). Stage the pinned acquisition asset with `tools/media-acquisition/fetch-ytdlp.sh` and install Faster-Whisper `small` (INT8, CPU) per `tools/transcription/requirements.txt` and `tools/transcription/fetch_model.py`. The [technical specification](TECHNICAL_SPEC.md#controlled-local-audiovisual-demonstration) defines permissions, the enrollment format and media limits. The Python offline suites are `npm run test:acquisition` and `npm run test:transcription`.
 
 `LIVE_TRANSCRIPTION_PROVIDER` defaults to `whisper` and accepts `gemini` for the alternative. `LIVE_VERIFICATION_PROVIDER` defaults to `gemini` when absent and accepts `groq`; an explicit empty or invalid verifier disables verification. Use the applicable server-only key for each provider. Gemini transcription requires `GEMINI_API_KEY` even with Groq verification. With Whisper, media remains local and the verifier receives normalized text and scientific criteria. With Gemini transcription, Google receives the video and the selected verifier receives the normalized text and criteria.
 
@@ -76,14 +76,36 @@ GROQ_API_KEY=<server-side secret>
 ```
 
 ```bash
-npm run dev -- --hostname 127.0.0.1
+npm run dev:local
 ```
+
+`dev:local` listens only on `127.0.0.1`. The application has no authentication, so do not expose a live installation to the network.
 
 Whisper + Groq requires no Gemini key. The authorized WhatsApp and Instagram paths use S2 and all 24 eligible draft criteria in one verification request. Admission counts the complete serialized request, 512 framing tokens and 3,072 completion tokens against an 8,000-token local budget. The form recommends brief WhatsApp excerpts and Reels with less speech. For an initial WhatsApp excerpt, start with about 900 characters as a conservative guideline. Admission is not guaranteed. Actual capacity varies with text complexity, the evidence criteria included and the total serialized request size. The separate 5,000-unit text and 8,000-unit transcript ceilings do not guarantee admission. A 413 calls for a briefer excerpt that preserves context or an enrolled Reel with less speech. A temporary capacity error permits a manual retry. Before Instagram acquisition, the server checks whether current quota can accommodate at least the fixed S2 reserves. The check holds no capacity. The server reserves the exact request after transcription and before dispatch. Local counters cover one process. Restarting it resets those counters only. The 30-second verification deadline, 130-second media deadline and single-attempt policy apply.
 
-The server admits one local media request and up to two local text requests concurrently, subject to shared provider capacity. A slot is reusable immediately after its request settles. The browser keeps one active request per form, with cancellation and stale-result protection. The server keeps no queue. Groq's rolling and daily reservations and upstream backoff still apply. An S2 request can consume nearly the full estimated 8,000-token minute budget, so successive requests in the same minute can still receive a temporary capacity error.
+The server admits one local media request and up to two local text requests concurrently, subject to shared provider capacity. A slot is reusable immediately after its request settles. The browser keeps one active request per form, with cancellation and stale-result protection. The server keeps no queue. A Reel submitted while the minute quota is full starts anyway and, if needed, waits for it before verification, within the same 130 seconds. Text gets a countdown and a manual retry. Groq's rolling and daily reservations and upstream backoff still apply. An S2 request can consume nearly the full estimated 8,000-token minute budget, so expect about one analysis per minute and 25 per day, rehearsals included. Restarting the server does not restore Groq's quota.
 
 S2 filters citations by fit to the supplied characterization. A supported, partial or unsupported claim without an applicable citation becomes an abstention. S2 can still miss claims or context, mischaracterize a statement or select a semantically weak criterion. Integrated live inference was outside this verification. See the [open gate record](PROJECT_STATUS.md#final-s2-product-integration--2026-12-12) for owner checks and release requirements.
+
+### Any public Reel (local only)
+
+By default only listed Reels are analyzed. To accept any public Instagram Reel on this machine (D35), the owner adds one line to `local/live-media.json`:
+
+```json
+{
+  "version": 1,
+  "ownerAuthorizedLocalDemonstration": true,
+  "allowWhatsAppText": true,
+  "allowAnyPublicInstagramReel": true,
+  "enrolled": []
+}
+```
+
+Existing `enrolled` entries can stay. Remove the line or set it to `false` to return to listed Reels only; the file is read on every request. By enabling it the owner accepts responsibility for platform terms, rights over the content and sending its transcript to the verification provider.
+
+It accepts `/reel/` and `/reels/` addresses. TikTok, `/p/` and `/tv/` posts, short links, and private or login-restricted Reels are not processed. A public Reel can still fail: Instagram may refuse access, the video may exceed 180 seconds or 20 MiB, or its speech may be too long for one request (roughly 1,200 to 1,500 characters fit). Hosted builds ignore this setting.
+
+The presentation lock must also be off in the working copy (`ACADEMIC_PRESENTATION = false`). That edit is local: never commit it. `tests/integration/academic-deployment.test.ts` fails while it is present, which is the intended warning.
 
 ## Controlled local WhatsApp text
 
@@ -100,7 +122,7 @@ After separate owner authorization, use `ANALYSIS_MODE=ai` and a configured serv
 }
 ```
 
-Keep the file private (`chmod 600 local/live-media.json`). Omit the flag or set it to `false` to disable live WhatsApp text. Text-only use requires no transcription tools. Start locally with `npm run dev -- --hostname 127.0.0.1` after approval. In the form, check the provider notice and the guidance to remove identifying and personal health details. An authorized text result has no transcript panel. Disabling the flag restores the demo behavior for new text. Reconfirm provider terms, quota, no paid billing and applicable retention settings before any authorized live use. See [technical safeguards](TECHNICAL_SPEC.md#controlled-academic-whatsapp-text).
+Keep the file private (`chmod 600 local/live-media.json`). Omit the flag or set it to `false` to disable live WhatsApp text. Text-only use requires no transcription tools. Start locally with `npm run dev:local` after approval. In the form, check the provider notice and the guidance to remove identifying and personal health details. An authorized text result has no transcript panel. Disabling the flag restores the demo behavior for new text. Reconfirm provider terms, quota, no paid billing and applicable retention settings before any authorized live use. See [technical safeguards](TECHNICAL_SPEC.md#controlled-academic-whatsapp-text).
 
 ## Preparing reviewed video examples
 
